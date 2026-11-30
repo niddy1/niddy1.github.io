@@ -27,9 +27,10 @@
     kraven: 'Kraven the Hunter',
     hissy: 'Hissy Fit',
     bop: 'Bop',
-    scrollmaster: 'Scroll Master'
+    scrollmaster: 'Scroll Master',
+    rocket: 'Mookie in Space'
   };
-  var EGG_ORDER = ['konami', 'flyby', 'chirp', 'marathon', 'blessing', 'purr', 'laser', 'rainbow', 'kraven', 'hissy', 'bop', 'scrollmaster'];
+  var EGG_ORDER = ['konami', 'flyby', 'chirp', 'marathon', 'blessing', 'purr', 'laser', 'rainbow', 'kraven', 'hissy', 'bop', 'scrollmaster', 'rocket'];
   var eggsFound = {};
   var eggQueue = [];
   var eggBusy = false;
@@ -1520,6 +1521,238 @@
     } else {
       konamiAt = key === KONAMI[0] ? 1 : 0;
     }
+  });
+
+  // Fun: press "r" and a pixel rocket launches from the bottom of the screen with Mookie looking
+  // out of the porthole. It rumbles on the pad in a cloud of pixel smoke, then blasts off the top,
+  // leaving a trail of puffs behind it. One rocket at a time.
+  var ROCKET_ROWS = [
+    '............krk............',
+    '..........krrrRRk..........',
+    '..........krrrRRk..........',
+    '.........krrrrrRRk.........',
+    '.........koorrrRRk.........',
+    '........koorrrrrRRk........',
+    '........koorrrrrRRk........',
+    '.......koorrrrrrrRRk.......',
+    '.......koorrrrrrrRRk.......',
+    '......koorrrrrrrrrRRk......',
+    '......koorrrrrrrrrRRk......',
+    '......koorrrrrrrrrRRk......',
+    '.....koorrrrrrrrrrrRRk.....',
+    '.....koorrrrrrrrrrrRRk.....',
+    '.....koorrrrrrrrrrrRRk.....',
+    '....koorrrrrrrrrrrrrRRk....',
+    '....koorrrrrrrrrrrrrRRk....',
+    '....kkkkkkkkkkkkkkkkkkk....',
+    '....kwswwwwwwwwwwwwssSk....',
+    '....kwsSwwwwwwwwwwwSsSk....',
+    '....kwswwwwwwYwwwwwssSk....',
+    '....kwswwwYkkkkkYwwssSk....',
+    '....kwswYkkgggggkkYssSk....',
+    '....kwsYkdgggggggdkysSk....',
+    '....kwskgddgggggdhhksSk....',
+    '....kwYkgdmdgggdmdhkySk....',
+    '....kwkggdmcccccmdggkSk....',
+    '....kwkgccmmmmmmmccgkSk....',
+    '....kYkgcceemmmeeccgkyk....',
+    '....kwkgccmmmmmmmccgkSk....',
+    '....kwkggcmmmnmmmcggkSk....',
+    '....kwYkgccmmmmmccgkySk....',
+    '....kwskggccmmmccggksSk....',
+    '....kwsYkggcccccggkysSk....',
+    '....kwswykkgggggkkyssSk....',
+    '....kwswwwykkkkkywwssSk....',
+    '....kwswwwwwwywwwwwssSk....',
+    '...kkwswwwwwwwwwwwwssSkk...',
+    '...kkwsSwwwwwwwwwwwSsSkk...',
+    '...kkwswwwwwwwwwwwwssSkk...',
+    '..krkwswwwwwwwwwwwwssSkRk..',
+    '..krkwswwwwwwwwwwwwssSkRk..',
+    '..krkrrrrrrrrrrrrrrRRRkRk..',
+    '.krrkrrrrrrrrrrrrrrRRRkRRk.',
+    '.krrkwswwwwwwwwwwwwssSkRRk.',
+    '.krrkwswwwwwwwwwwwwssSkRRk.',
+    'krrrkwswwwwwwwwwwwwssSkRRRk',
+    'krrrkwswwwwwwwwwwwwssSkRRRk',
+    'krrrkkkkkkkkkkkkkkkkkkkRRRk',
+    'kkkk....kYYYYyyyyyk....kkkk',
+    '........kYYYYyyyyyk........',
+    '.......kYYYYYyyyyyyk.......',
+    '.......kYYYYYyyyyyyk.......',
+    '.......kkkkkkkkkkkkk.......'
+  ];
+  var ROCKET_PAL = { k: '#1b130c', w: '#f2efe8', s: '#c9c3b8', S: '#9a948a', r: '#e0383e', R: '#a2202c', o: '#ff8a3d', g: '#a9e1f2', h: '#ffffff', y: '#586070', Y: '#969eb0', c: '#c0b19a', m: '#816d52', d: '#422907', e: '#6fd0ea', n: '#8a1c4a' };
+  // three flame frames, swapped quickly so the exhaust flickers (w white-hot, y yellow, o orange, r red)
+  var FLAME_FRAMES = [
+    ['.oyywwwyyo.', '.oyywwwyyo.', '.ooyywyyoo.', '..oyywyyo..', '..ooyyyoo..', '..roooyor..', '...rooor...', '...rroor...', '....ror....', '....rr.....', '.....r.....'],
+    ['.oyywwwyyo.', '.oyywwwyyo.', '.ooyywwyoo.', '.roywwyyor.', '..ooyyyyo..', '..rooyyoo..', '...rooyor..', '...roooor..', '....rooo...', '....rror...', '.....rr....', '.....r.....', '......r....'],
+    ['.oyywwwyyo.', '.oyyywwyyo.', '.ooyywyyoo.', '..oyyyyyo..', '..rooyyor..', '...rooor...', '...rroo....', '....ror....', '....r......']
+  ];
+  var FLAME_PAL = { w: '#fff6c2', y: '#ffd23f', o: '#ff8a1f', r: '#e8402a' };
+  function pixelUrl(rows, pal, w, h) {
+    var c = document.createElement('canvas');
+    c.width = w || rows[0].length; c.height = h || rows.length;
+    var g = c.getContext('2d');
+    rows.forEach(function (row, y) {
+      for (var x = 0; x < row.length; x++) {
+        if (pal[row[x]]) { g.fillStyle = pal[row[x]]; g.fillRect(x, y, 1, 1); }
+      }
+    });
+    return c.toDataURL();
+  }
+  // a round pixel puff of smoke: light on the top left, shaded on the bottom right
+  function puffUrl(r, light, mid, dark) {
+    var n = r * 2 + 1, rows = [];
+    for (var y = 0; y < n; y++) {
+      var row = '';
+      for (var x = 0; x < n; x++) {
+        var dx = x - r, dy = y - r;
+        if (dx * dx + dy * dy > r * r + r * 0.6) { row += '.'; continue; }
+        var shade = dx + dy;
+        row += shade < -r * 0.6 ? 'l' : shade > r * 0.7 ? 'd' : 'm';
+      }
+      rows.push(row);
+    }
+    return pixelUrl(rows, { l: light, m: mid, d: dark });
+  }
+  var rocketArt = null;
+  function rocketImages() {
+    if (rocketArt) return rocketArt;
+    rocketArt = {
+      body: pixelUrl(ROCKET_ROWS, ROCKET_PAL),
+      flames: FLAME_FRAMES.map(function (f) { return pixelUrl(f, FLAME_PAL, 11, 13); }),
+      puffs: [
+        puffUrl(2, '#ffffff', '#e4e1db', '#bdb8b0'),
+        puffUrl(3, '#ffffff', '#e4e1db', '#bdb8b0'),
+        puffUrl(4, '#f4f2ee', '#d3cfc8', '#a9a49c'),
+        puffUrl(3, '#c9c5be', '#a39e96', '#7f7a73')
+      ]
+    };
+    return rocketArt;
+  }
+  // the engine: a low rumble of filtered noise that swells at lift-off and fades as it climbs away
+  function rocketRumble(seconds) {
+    try {
+      var ctx = unlockAudio();
+      if (!ctx) return;
+      var t0 = ctx.currentTime + 0.02;
+      var n = ctx.createBufferSource(); n.buffer = noiseBuffer(ctx, seconds + 0.2);
+      var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 0.7;
+      lp.frequency.setValueAtTime(180, t0);
+      lp.frequency.linearRampToValueAtTime(420, t0 + 1.0);
+      lp.frequency.linearRampToValueAtTime(900, t0 + 1.4);
+      lp.frequency.exponentialRampToValueAtTime(150, t0 + seconds);
+      var gn = ctx.createGain();
+      gn.gain.setValueAtTime(0.0001, t0);
+      gn.gain.exponentialRampToValueAtTime(0.35, t0 + 0.3);
+      gn.gain.setValueAtTime(0.35, t0 + 0.9);
+      gn.gain.exponentialRampToValueAtTime(0.8, t0 + 1.15);
+      gn.gain.exponentialRampToValueAtTime(0.0001, t0 + seconds);
+      n.connect(lp); lp.connect(gn); gn.connect(ctx.destination);
+      n.start(t0); n.stop(t0 + seconds + 0.1);
+    } catch (err) {}
+  }
+  var rocketFlying = false;
+  function launchRocket() {
+    if (rocketFlying) return;
+    rocketFlying = true;
+    var art = rocketImages();
+    var px = window.innerWidth <= 700 ? 3 : 5;             // size of one rocket pixel on screen
+    var rw = 27 * px, rh = ROCKET_ROWS.length * px;
+    var fw = 11 * px, fh = 13 * px;
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var x = Math.round(vw * (0.25 + Math.random() * 0.5) - rw / 2);
+    var padY = vh - rh;                                     // sitting on the bottom edge
+    var rocket = document.createElement('div');
+    rocket.className = 'rocket';
+    rocket.setAttribute('aria-hidden', 'true');
+    rocket.style.width = rw + 'px';
+    rocket.style.height = (rh + fh) + 'px';
+    var flame = document.createElement('div');
+    flame.className = 'rocket-flame';
+    flame.style.width = fw + 'px';
+    flame.style.height = fh + 'px';
+    flame.style.left = (8 * px) + 'px';
+    flame.style.top = (rh - px) + 'px';
+    var body = document.createElement('div');
+    body.className = 'rocket-body';
+    body.style.width = rw + 'px';
+    body.style.height = rh + 'px';
+    body.style.backgroundImage = 'url(' + art.body + ')';
+    rocket.appendChild(flame);
+    rocket.appendChild(body);
+    document.body.appendChild(rocket);
+
+    function puff(cx, cy, dx, dy, life, big) {
+      var kind = big ? 1 + Math.floor(Math.random() * 3) : Math.floor(Math.random() * 4);
+      var size = [5, 7, 9, 7][kind] * px;
+      var p = document.createElement('div');
+      p.className = 'rocket-puff';
+      p.setAttribute('aria-hidden', 'true');
+      p.style.width = p.style.height = size + 'px';
+      p.style.left = Math.round(cx - size / 2) + 'px';
+      p.style.top = Math.round(cy - size / 2) + 'px';
+      p.style.backgroundImage = 'url(' + art.puffs[kind] + ')';
+      p.style.setProperty('--dx', Math.round(dx) + 'px');
+      p.style.setProperty('--dy', Math.round(dy) + 'px');
+      p.style.setProperty('--grow', (1.4 + Math.random() * 0.9).toFixed(2));
+      p.style.animationDuration = life + 'ms';
+      document.body.appendChild(p);
+      setTimeout(function () { p.remove(); }, life);
+    }
+
+    var IGNITE = 1100;                                      // ms of rumbling on the pad before lift-off
+    var start = performance.now();
+    var lastPuff = 0;
+    var y = padY, vy = 0;
+    rocketRumble(4.2);
+    function tick(now) {
+      var t = now - start;
+      var frame = Math.floor(t / 70) % 3;
+      flame.style.backgroundImage = 'url(' + art.flames[frame] + ')';
+      var nozzleX = x + rw / 2;
+      var nozzleY = y + rh + px * 2;
+      var shake = 0;
+      if (t < IGNITE) {
+        // on the pad: shaking, flame growing, smoke billowing out sideways along the ground
+        shake = (Math.random() < 0.5 ? -1 : 1) * (t > IGNITE * 0.4 ? px : 0);
+        flame.style.transform = 'scaleY(' + (0.25 + 0.75 * t / IGNITE).toFixed(2) + ')';
+        if (now - lastPuff > 45) {
+          lastPuff = now;
+          var side = Math.random() < 0.5 ? -1 : 1;
+          puff(nozzleX + side * Math.random() * rw * 0.3, vh - px * 3, side * (60 + Math.random() * vw * 0.18), -(10 + Math.random() * 50), 1500 + Math.random() * 900, true);
+        }
+      } else {
+        // lift-off: speeds up all the way to the top, dropping a trail of puffs behind it
+        var dt = Math.min(0.05, (now - (tick.last || now)) / 1000);
+        vy += vh * 1.1 * dt;
+        y -= vy * dt;
+        flame.style.transform = 'scaleY(' + (1 + Math.random() * 0.25).toFixed(2) + ')';
+        if (now - lastPuff > 30 && y + rh > -fh) {
+          lastPuff = now;
+          puff(nozzleX + (Math.random() - 0.5) * rw * 0.35, nozzleY + fh * 0.6, (Math.random() - 0.5) * 70, 20 + Math.random() * 40, 1400 + Math.random() * 1000, false);
+          if (t < IGNITE + 500) puff(nozzleX + (Math.random() - 0.5) * rw, vh - px * 3, (Math.random() < 0.5 ? -1 : 1) * (100 + Math.random() * vw * 0.2), -(20 + Math.random() * 40), 1800 + Math.random() * 800, true);
+        }
+      }
+      tick.last = now;
+      rocket.style.transform = 'translate(' + (x + shake) + 'px,' + Math.round(y) + 'px)';
+      if (y + rh + fh < 0) {
+        rocket.remove();
+        // let the last of the smoke drift away before another rocket can go
+        setTimeout(function () { rocketFlying = false; }, 400);
+        return;
+      }
+      requestAnimationFrame(tick);
+    }
+    rocket.style.transform = 'translate(' + x + 'px,' + padY + 'px)';
+    requestAnimationFrame(tick);
+    foundEgg('rocket');
+  }
+  window.addEventListener('keydown', function (e) {
+    if ((e.key !== 'r' && e.key !== 'R') || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.target && e.target.closest && e.target.closest('input, textarea, select, [contenteditable]')) return;
+    launchRocket();
   });
 
   // Fun: when you switch to another tab, the tab's title tries to get you back.

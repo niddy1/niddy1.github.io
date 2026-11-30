@@ -919,6 +919,36 @@ p {
   filter: drop-shadow(0 0 6px rgba(80, 255, 200, 0.9));
 }
 
+/* the rocket ("r"): Mookie in the porthole, a flickering flame, and pixel smoke */
+.rocket {
+  position: fixed;
+  left: 0; top: 0;
+  z-index: 28;
+  pointer-events: none;
+}
+.rocket-body, .rocket-flame, .rocket-puff {
+  position: absolute;
+  image-rendering: pixelated;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+.rocket-body { left: 0; top: 0; }
+.rocket-flame {
+  transform-origin: 50% 0;
+  filter: drop-shadow(0 0 10px rgba(255, 170, 60, 0.85));
+}
+.rocket-puff {
+  position: fixed;
+  z-index: 27;
+  pointer-events: none;
+  animation: rocket-puff 2s ease-out forwards;
+}
+@keyframes rocket-puff {
+  0%   { transform: translate(0, 0) scale(0.5); opacity: 0.95; }
+  60%  { opacity: 0.8; }
+  100% { transform: translate(var(--dx), var(--dy)) scale(var(--grow)); opacity: 0; }
+}
+
 /* a bird that has been shot: wings stop flapping */
 .bird.is-hit .bird-sprite {
   animation: none;

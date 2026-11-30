@@ -20,7 +20,7 @@ Ian is not a web developer anymore and isn't looking for work. The site is for f
 - `blackjack2/`: separate page, "Blackjack 2" (a polished rebuild of Ian's 2015 game, with roast notes). Has its own `js/engine.js` (rules), `js/app.js`, `js/roasts.js`.
 - Ian's original blackjack lives in a different repo (`niddy1/Blackjack`, branch `gh-pages`, served at /blackjack). It is a relic: only change is one fancy "the REAL one" chip linking to /blackjack2/. Leave the rest alone.
 
-## Easter eggs (the notepad lists 12; names are the visitor-facing list, triggers are secret)
+## Easter eggs (the notepad lists 13; names are the visitor-facing list, triggers are secret)
 | Name on the list | How it's triggered |
 |---|---|
 | Konami Code | up up down down left right left right B A: Commando Mookie runs across the bottom firing a 5-way spread |
@@ -35,6 +35,7 @@ Ian is not a web developer anymore and isn't looking for work. The site is for f
 | Hissy Fit | the footer cat hisses (running cat meets him) |
 | Bop | running cat jumps over the footer cat (up arrow) |
 | Scroll Master | click the "scroll" link in the footer |
+| Mookie in Space | press `r`: a pixel rocket with Mookie in the porthole rumbles on the bottom edge in pixel smoke, then blasts off the top. Art is drawn from strings in `scripts.js` (`ROCKET_ROWS`, `FLAME_FRAMES`) |
 - Also: typing "cat" rains cats (doesn't count for Purr Factory); 3 right-arrow taps summon the running cat; tab-title mischief; the footer cat peeks up at the end of the page.
 - Notepad: `EGGS` / `EGG_ORDER` / `foundEgg(id)` near the top of `scripts.js`. Add a new egg by adding a name, appending to `EGG_ORDER`, and calling `foundEgg('id')` where it triggers. Crossings queue so they animate one after another.
 
