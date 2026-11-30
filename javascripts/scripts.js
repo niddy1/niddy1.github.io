@@ -1812,9 +1812,11 @@
     return space;
   }
   var finaleOn = false;
+  var finaleSeen = false;
   function spaceFinale() {
     if (finaleOn) return;
     finaleOn = true;
+    finaleSeen = true;
     unlockAudio();
     try { if (document.fonts) document.fonts.load('20px "Press Start 2P"'); } catch (err) {}   // so the message is ready in pixels
     var px = window.innerWidth <= 700 ? 3 : 5;
@@ -1841,6 +1843,14 @@
   }
   // For Ian, to see the finale without finding all 12: open the page with #liftoff on the end.
   if (location.hash === '#liftoff') setTimeout(spaceFinale, 800);
+  // Once the finale has played (by finding everything, or #liftoff), "r" launches it again,
+  // as often as you like, one launch at a time. Before that, "r" does nothing.
+  window.addEventListener('keydown', function (e) {
+    if ((e.key !== 'r' && e.key !== 'R') || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (!finaleSeen || finaleOn) return;
+    if (e.target && e.target.closest && e.target.closest('input, textarea, select, [contenteditable]')) return;
+    spaceFinale();
+  });
 
   // Fun: when you switch to another tab, the tab's title tries to get you back.
   var homeTitle = document.title;

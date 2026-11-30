@@ -35,7 +35,7 @@ Ian is not a web developer anymore and isn't looking for work. The site is for f
 | Hissy Fit | the footer cat hisses (running cat meets him) |
 | Bop | running cat jumps over the footer cat (up arrow) |
 | Scroll Master | click the "scroll" link in the footer |
-- Finale (not on the list): once all 12 are crossed off, the notepad closes, the screen darkens into pixel space (dithered canvas + twinkling stars, `.space`), a pixel rocket launches with Mookie in the porthole, then "Houston, we have a Mookie" flashes in Press Start 2P. Open the page with `#liftoff` to see it without finding everything. Art is drawn from strings in `scripts.js` (`ROCKET_ROWS`, `FLAME_FRAMES`).
+- Finale (not on the list): once all 12 are crossed off, the notepad closes, the screen darkens into pixel space (dithered canvas + twinkling stars, `.space`), a pixel rocket launches with Mookie in the porthole, then "Houston, we have a Mookie" flashes in Press Start 2P. Open the page with `#liftoff` to see it without finding everything. Once it has played, pressing `r` replays it (one at a time; refresh resets this). Art is drawn from strings in `scripts.js` (`ROCKET_ROWS`, `FLAME_FRAMES`).
 - Also: typing "cat" rains cats (doesn't count for Purr Factory); 3 right-arrow taps summon the running cat; tab-title mischief; the footer cat peeks up at the end of the page.
 - Notepad: `EGGS` / `EGG_ORDER` / `foundEgg(id)` near the top of `scripts.js`. Add a new egg by adding a name, appending to `EGG_ORDER`, and calling `foundEgg('id')` where it triggers. Crossings queue so they animate one after another.
 
