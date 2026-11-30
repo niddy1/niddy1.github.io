@@ -20,7 +20,7 @@ Ian is not a web developer anymore and isn't looking for work. The site is for f
 - `blackjack2/`: separate page, "Blackjack 2" (a polished rebuild of Ian's 2015 game, with roast notes). Has its own `js/engine.js` (rules), `js/app.js`, `js/roasts.js`.
 - Ian's original blackjack lives in a different repo (`niddy1/Blackjack`, branch `gh-pages`, served at /blackjack). It is a relic: only change is one fancy "the REAL one" chip linking to /blackjack2/. Leave the rest alone.
 
-## Easter eggs (the notepad lists 12; names are the visitor-facing list, triggers are secret)
+## Easter eggs (the notepad lists 16; names are the visitor-facing list, triggers are secret)
 | Name on the list | How it's triggered |
 |---|---|
 | Konami Code | up up down down left right left right B A: Commando Mookie runs across the bottom firing a 5-way spread |
@@ -35,7 +35,14 @@ Ian is not a web developer anymore and isn't looking for work. The site is for f
 | Hissy Fit | the footer cat hisses (running cat meets him) |
 | Bop | running cat jumps over the footer cat (up arrow) |
 | Scroll Master | click the "scroll" link in the footer |
-- Finale (not on the list): once all 12 are crossed off, the notepad closes, the screen darkens into pixel space (dithered canvas + twinkling stars, `.space`), a pixel rocket launches with Mookie in the porthole, then "Houston, we have a Mookie" flashes in Press Start 2P. Open the page with `#liftoff` to see it without finding everything. Once it has played, pressing `r` replays it (one at a time; refresh resets this). Art is drawn from strings in `scripts.js` (`ROCKET_ROWS`, `FLAME_FRAMES`).
+| Gravity Check | rest the mouse on a band's words 3s (or tap them 4 times): a pixel paw pokes them twice, swats them off; they bounce along the bottom, then pop back |
+| Cat Nap | no input for 60s: Mookie walks in bottom-left, curls up, Zs float. Crossed off when any input wakes him (chirp, trots off) |
+| If I Fits, I Sits | a cardboard box slides up bottom-left (first 25-50s after load, then every 90-180s, stays 30s). Click it: Mookie runs in, hops inside, box wiggles |
+| Keyboard Cat | mash 10+ keys (4+ different) within ~1.2s: Mookie strolls along the bottom with gibberish typing out behind him, sits on the keys halfway, letters fall off after |
+- Finale (not on the list): once all 16 are crossed off, the notepad closes, the screen darkens into pixel space (dithered canvas + twinkling stars, `.space`), a pixel rocket launches with Mookie in the porthole, then "Houston, we have a Mookie" flashes in Press Start 2P, then a capsule parachutes down, lands, and Mookie hops out ("I'm home!"). Open the page with `#liftoff` to see it without finding everything. Once it has played, pressing `r` replays it (one at a time; refresh resets this). Art is drawn from strings in `scripts.js` (`ROCKET_ROWS`, `FLAME_FRAMES`).
+- 3am zoomies (not on the list): visiting 2-4am local time, Mookie tears back and forth at random heights, 7 passes, once per load. Skipped for reduced-motion.
+- Christmas (not on the list): all December, Santa hats on every pixel Mookie (runner sheet re-drawn at load and set as `--runner-sheet`; nap loaf and box cat via `HAT_SPOTS`) and on the blessing nun, plus pixel snow (skipped for reduced-motion).
+- Test links, combinable with `+`: `#liftoff`, `#nap` (4s idle), `#box` (box right away), `#zoomies`, `#xmas`. New art is strings in the "More Mookie" section of `scripts.js` (`ART`, `MOOKIE_PAL`); walkers reuse the runner frames via `.walker`.
 - Also: typing "cat" rains cats (doesn't count for Purr Factory); 3 right-arrow taps summon the running cat; tab-title mischief; the footer cat peeks up at the end of the page.
 - Notepad: `EGGS` / `EGG_ORDER` / `foundEgg(id)` near the top of `scripts.js`. Add a new egg by adding a name, appending to `EGG_ORDER`, and calling `foundEgg('id')` where it triggers. Crossings queue so they animate one after another.
 

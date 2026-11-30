@@ -27,9 +27,13 @@
     kraven: 'Kraven the Hunter',
     hissy: 'Hissy Fit',
     bop: 'Bop',
-    scrollmaster: 'Scroll Master'
+    scrollmaster: 'Scroll Master',
+    gravity: 'Gravity Check',
+    nap: 'Cat Nap',
+    box: 'If I Fits, I Sits',
+    keyboard: 'Keyboard Cat'
   };
-  var EGG_ORDER = ['konami', 'flyby', 'chirp', 'marathon', 'blessing', 'purr', 'laser', 'rainbow', 'kraven', 'hissy', 'bop', 'scrollmaster'];
+  var EGG_ORDER = ['konami', 'flyby', 'chirp', 'marathon', 'blessing', 'purr', 'laser', 'rainbow', 'kraven', 'hissy', 'bop', 'scrollmaster', 'gravity', 'nap', 'box', 'keyboard'];
   var eggsFound = {};
   var eggQueue = [];
   var eggBusy = false;
@@ -655,7 +659,7 @@
 
     document.addEventListener('click', function (e) {
       if (mookieOpen) return;
-      if (e.target.closest('a, button, #mookie, .footer-cat')) return;
+      if (e.target.closest('a, button, #mookie, .footer-cat, .mookie-box')) return;
       clickCount++;
       if (clickCount === 1) unlockAudio(); // sound can only start from a click, so get ready early
       if (clickCount === 6) new Image().src = 'css/images/mookie.webp'; // get him ready
@@ -1062,7 +1066,7 @@
   var chase = null;   // the chase state while Mookie is out on the screen
 
   function isInteractive(t) {
-    return !!(t && t.closest && t.closest('a, button, #mookie, .footer-cat, input, textarea, select'));
+    return !!(t && t.closest && t.closest('a, button, #mookie, .footer-cat, .mookie-box, input, textarea, select'));
   }
   function cancelPress() { clearTimeout(birdTimer); clearTimeout(laserTimer); }
   function mookieIsOpen() { return typeof mookieOpen !== 'undefined' && mookieOpen; }
@@ -1834,15 +1838,20 @@
           document.body.appendChild(msg);
           setTimeout(function () {
             msg.classList.add('is-leaving');
-            space.classList.remove('is-on');
-            setTimeout(function () { msg.remove(); space.remove(); finaleOn = false; }, 1400);
+            setTimeout(function () { msg.remove(); }, 1400);
           }, 4200);
+          setTimeout(function () {                           // and then he floats back down
+            mookieComesHome(function () {
+              space.classList.remove('is-on');
+              setTimeout(function () { space.remove(); finaleOn = false; }, 1400);
+            });
+          }, 1600);
         }, 500);
       });
     }, 1100);
   }
-  // For Ian, to see the finale without finding all 12: open the page with #liftoff on the end.
-  if (location.hash === '#liftoff') setTimeout(spaceFinale, 800);
+  // For Ian, to see the finale without finding everything: open the page with #liftoff on the end.
+  if (hashHas('liftoff')) setTimeout(spaceFinale, 800);
   // Once the finale has played (by finding everything, or #liftoff), "r" launches it again,
   // as often as you like, one launch at a time. Before that, "r" does nothing.
   window.addEventListener('keydown', function (e) {
@@ -1851,6 +1860,884 @@
     if (e.target && e.target.closest && e.target.closest('input, textarea, select, [contenteditable]')) return;
     spaceFinale();
   });
+
+  // ===================== More Mookie =====================
+  // The newer tricks. Their art is drawn from strings of letters like the rocket: each letter is
+  // one pixel and MOOKIE_PAL says its colour (the same browns and creams as the running cat).
+  // Test links (they can be combined, like #xmas+box): #nap, #box, #zoomies, #xmas.
+  var MOOKIE_PAL = { k: '#1b130c', c: '#422907', m: '#816d52', d: '#c0b19a', D: '#553f1f', b: '#6dc7de', B: '#4d9caf', e: '#8c1f56', E: '#3a2303', w: '#ffffff', W: '#d9e2ea', r: '#d8263a', R: '#9c1626', o: '#c8925a', O: '#9a6a3a', q: '#e2b27a', g: '#f5f0e0', s: '#e0383e', S: '#a2202c', y: '#586070', Y: '#969eb0', G: '#a9e1f2' };
+  var ART = {
+    paw: [
+      '.....kkkkkk..',
+      '...kkccccccmk',
+      '..kcccccccmmd',
+      '.kcccccccccmd',
+      'kkkccccccccmd',
+      'kcccccccccmdd',
+      'kkkccccccccmd',
+      'kcccccccccmdd',
+      'kkkccccccccmd',
+      '.kcccccccccmd',
+      '..kcccccccmmd',
+      '...kkccccccmk',
+      '.....kkkkkk..'
+    ],
+    loaf: [
+      '..................................',
+      '..................................',
+      '.....................k......k.....',
+      '....................kck....kck....',
+      '....................kck.kkkkck....',
+      '........kkkkkkkkkkkkccckdddccck...',
+      '.....kkkmmmmmmmmmmmkkkdddddddkk...',
+      '....kmmmmmmmmmmmmmmmmmdddddddddk..',
+      '...kmmmmmmmmmmmmmmmmdddmmmmmdddk..',
+      '..kdddddmmmmmmmdddddddmmmmmmmdddk.',
+      '.kdddddddddddddddddddmkmkmkmkmddk.',
+      '.kdddddddddddddddddddmmkmmmkmmddk.',
+      '.kdddddddddddddddddddmmmcecmmmddk.',
+      '.kddddddddddddddddddddmmcccmmddk..',
+      '..kcdddddddddddddddddddmmmmmdddk..',
+      '...kccccccccccccccccccdcccccckk...',
+      '....kcccccccccccccccccccccccck....',
+      '.....kkkdddddddddddkkkkkkkkkk.....'
+    ],
+    z: [
+      '.kkkkk.',
+      'kwwwwwk',
+      '.kkkwwk',
+      '..kwwk.',
+      '.kwwkk.',
+      'kwwwwwk',
+      '.kkkkk.'
+    ],
+    box: [
+      '..............................',
+      '..............................',
+      'kkkk......................kkkk',
+      'Oqqqk....................kqqqO',
+      'Oqqqqk..................kqqqqO',
+      'kOqqqqk................kqqqqOk',
+      'kOqqqqqk..............kqqqqqOk',
+      '.kOqqqqqk............kqqqqqOk.',
+      '.kOqqqqqqkkkkkkkkkkkkqqqqqqOk.',
+      '..kOOOOOOOOOOOqqOOOOOOOOOOOk..',
+      '..kooOooooOoooqqooooOooooOOk..',
+      '..koooooooooooqqooooooooooOk..',
+      '..koooooooooooqqooooooooooOk..',
+      '..koooooooooooqqooooooooooOk..',
+      '..koooooooooooooooooooooooOk..',
+      '..koooooooooooooooooooooooOk..',
+      '..koooooooooooooooooooooooOk..',
+      '..koooooOOOooooooooOOOooooOk..',
+      '..koooooOoOooooooooOoOooooOk..',
+      '..koooooooooooooooooooooooOk..',
+      '..koooooooooooooooooooooooOk..',
+      '..koooooooooooooooooooooooOk..',
+      '..koooooooooooooooooooooooOk..',
+      '...kkkkkkkkkkkkkkkkkkkkkkkk...'
+    ],
+    boxcat: [
+      '..............................',
+      '...........k.....k............',
+      'kkkk......kdk...kdk.......kkkk',
+      'Oqqqk....kdddk.kDdk......kqqqO',
+      'Oqqqqk...kDdDkkkkDk.....kqqqqO',
+      'kOqqqqk..kDDkddddkk....kqqqqOk',
+      'kOqqqqqk.kkkddmmmdk...kqqqqqOk',
+      '.kOqqqqqkddddbmmmbdk.kqqqqqOk.',
+      '.kOqqqqqqdddmBmccBmkkqqqqqqOk.',
+      '..kOOOOOOOOOOOqqOOOOOOOOOOOk..',
+      '..kooOooooOoooqqooooOooooOOk..',
+      '..koooooooooooqqooooooooooOk..',
+      '..koooooooooooqqooooooooooOk..',
+      '..koooooooooooqqooooooooooOk..',
+      '..koooooooooooooooooooooooOk..',
+      '..koooooooooooooooooooooooOk..',
+      '..koooooooooooooooooooooooOk..',
+      '..koooooOOOooooooooOOOooooOk..',
+      '..koooooOoOooooooooOoOooooOk..',
+      '..koooooooooooooooooooooooOk..',
+      '..koooooooooooooooooooooooOk..',
+      '..koooooooooooooooooooooooOk..',
+      '..koooooooooooooooooooooooOk..',
+      '...kkkkkkkkkkkkkkkkkkkkkkkk...'
+    ],
+    capsule: [
+      '.........kkk.........',
+      '......kkkyyykkk......',
+      '.....kYYYYYYyyyk.....',
+      '.....kYYYYYYyyyk.....',
+      '....kYYYYYYYYyyyk....',
+      '....kYYYYYYYYyyyk....',
+      '....kYYYYYYYYyyyk....',
+      '...kYYYYYkkkYYyyyk...',
+      '...kYYYkkGGGkkyyyk...',
+      '...kYYkGcGGGcGkyyk...',
+      '...kYYkGccGccGkyyk...',
+      '..kYYkGddmmmddGkyyk..',
+      '..kYYkGdbmmmbdGkyyk..',
+      '..kYYkGdmmemmdGkyyk..',
+      '.kYYYYkGdmmmdGkYyyyk.',
+      '.kYYYYkGGGGGGGkYyyyk.',
+      '.kYYYYYkkGGGkkYYyyyk.',
+      'kYYYYYYYYkkkYYYYYyyyk',
+      'kYYYYYYYYYYYYYYYYyyyk',
+      'kYsssssssssssssssssyk',
+      'YYSSSSSSSSSSSSSSSSSyy',
+      'kkkkkkkkkkkkkkkkkkkkk'
+    ],
+    chute: [
+      '.........kkkkkkrkkkkkk.........',
+      '......kkkrrggggrrrrrggkkk......',
+      '....kkrrrrrggggrrrrrgggggkk....',
+      '...kgrrrrrrrgggrrrrgggggggrk...',
+      '..kggggrrrrrrggrrrggggggrrrrk..',
+      '.kgggggggrrrrggrrrggggrrrrrrrk.',
+      'kgggggggggrrrrgrrggggrrrrrrrrrk',
+      'kgggggggggggrrgrrggrrrrrrrrrrrk',
+      'kWWWWWWWWWWWWWRRWRRRRRRRRRRRRRk',
+      'kEkkkkkkEkkkkkkEkkkkkkEkkkkkkEk',
+      '..E......E.....E.....E......E..',
+      '....E....E.....E.....E....E....',
+      '.....E....E....E....E....E.....',
+      '......E....E...E...E....E......',
+      '.......E...E...E...E...E.......',
+      '.........E..E..E..E..E.........',
+      '..........E.E..E..E.E..........',
+      '...........E.E.E.E.E...........',
+      '............E.EEE.E............',
+      '..............EEE..............',
+      '...............E...............'
+    ],
+    hat: [
+      '.kkk.........',
+      'kwwwk........',
+      'kwwwkkkk.....',
+      '.kkkrrrrkk...',
+      '...krrrrrrkk.',
+      '..kwwwwwwwwwk',
+      '..kWWWWWWWWWk',
+      '...kkkkkkkkk.'
+    ]
+  };
+  var ARM_COLUMN = ['k', 'd', 'd', 'd', 'd', 'd', 'd', 'm', 'D', 'k'];   // the paw's arm, one pixel wide, repeated
+  function hashHas(word) { return location.hash.slice(1).toLowerCase().split(/[^a-z]+/).indexOf(word) >= 0; }
+  var XMAS = new Date().getMonth() === 11 || hashHas('xmas');
+  var HAT_SPOTS = { loaf: [18, 0], boxcat: [8, -2], box: null };   // where the Santa hat sits in December
+  function artPx() { return window.innerWidth <= 700 ? 3 : 6; }
+  function artRows(name) {
+    var rows = ART[name];
+    if (!XMAS || !(name in HAT_SPOTS)) return rows;
+    var w = rows[0].length, g = [];
+    for (var i = 0; i < 3; i++) g.push(new Array(w + 1).join('.').split(''));   // room on top for the hat
+    rows.forEach(function (r) { g.push(r.split('')); });
+    var spot = HAT_SPOTS[name];
+    if (spot) {
+      ART.hat.forEach(function (r, j) {
+        for (var i = 0; i < r.length; i++) {
+          var x = spot[0] + i, y = spot[1] + 3 + j;
+          if (r[i] !== '.' && g[y] && x >= 0 && x < w) g[y][x] = r[i];
+        }
+      });
+    }
+    return g.map(function (r) { return r.join(''); });
+  }
+  var artCache = {};
+  function artUrl(name) { return artCache[name] || (artCache[name] = pixelUrl(artRows(name), MOOKIE_PAL)); }
+  function artSize(name, P) { var r = artRows(name); return [r[0].length * P, r.length * P]; }
+  function setArt(d, name, P) {
+    var s = artSize(name, P);
+    d.style.width = s[0] + 'px';
+    d.style.height = s[1] + 'px';
+    d.style.backgroundImage = 'url(' + artUrl(name) + ')';
+  }
+  function artDiv(name, P, cls) {
+    var d = document.createElement('div');
+    d.className = 'pixel-art ' + (cls || '');
+    d.setAttribute('aria-hidden', 'true');
+    setArt(d, name, P);
+    return d;
+  }
+  // a pixel Mookie that walks/runs using the running cat's frames (38 x 32 pixels each)
+  function makeWalker(P, cls) {
+    var el = document.createElement('div');
+    el.className = 'walker ' + (cls || '');
+    el.setAttribute('aria-hidden', 'true');
+    el.style.setProperty('--fw', (38 * P) + 'px');
+    el.style.setProperty('--fh', (32 * P) + 'px');
+    var s = document.createElement('div');
+    s.className = 'walker-sprite';
+    el.appendChild(s);
+    document.body.appendChild(el);
+    return el;
+  }
+  function placeWalker(el, x, y) { el.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)'; }
+  function popWord(text, x, y) {
+    var w = document.createElement('div');
+    w.className = 'cat-sfx is-mew';
+    w.setAttribute('aria-hidden', 'true');
+    w.textContent = text;
+    w.style.left = Math.round(x) + 'px';
+    w.style.top = Math.round(y) + 'px';
+    document.body.appendChild(w);
+    setTimeout(function () { w.remove(); }, 1300);
+  }
+  function pick(list) { return list[Math.floor(Math.random() * list.length)]; }
+  function inputish(t) { return !!(t && t.closest && t.closest('input, textarea, select, [contenteditable]')); }
+  function bigShowOn() { return finaleOn || (typeof mookieOpen !== 'undefined' && mookieOpen); }
+  // a soft little bump, for things landing
+  function buildThud(ctx, out, t0) {
+    var o = ctx.createOscillator();
+    var gn = ctx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(170, t0);
+    o.frequency.exponentialRampToValueAtTime(48, t0 + 0.13);
+    gn.gain.setValueAtTime(0.0001, t0);
+    gn.gain.exponentialRampToValueAtTime(0.9, t0 + 0.006);
+    gn.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.18);
+    o.connect(gn); gn.connect(out);
+    o.start(t0); o.stop(t0 + 0.2);
+    return [o];
+  }
+  // a puff of pixel dust (the rocket's smoke puffs, small)
+  function dustPuff(cx, cy, dx, dy, life, size, front) {
+    var p = document.createElement('div');
+    p.className = 'rocket-puff' + (front ? ' is-front' : '');
+    p.setAttribute('aria-hidden', 'true');
+    p.style.width = p.style.height = Math.round(size) + 'px';
+    p.style.left = Math.round(cx - size / 2) + 'px';
+    p.style.top = Math.round(cy - size / 2) + 'px';
+    p.style.backgroundImage = 'url(' + rocketImages().puffs[Math.floor(Math.random() * 3)] + ')';
+    p.style.setProperty('--dx', Math.round(dx) + 'px');
+    p.style.setProperty('--dy', Math.round(dy) + 'px');
+    p.style.setProperty('--grow', (1.2 + Math.random() * 0.6).toFixed(2));
+    p.style.animationDuration = life + 'ms';
+    document.body.appendChild(p);
+    setTimeout(function () { p.remove(); }, life);
+  }
+
+  // --- Gravity Check: rest the mouse on a band's words for 3 seconds (or tap them 4 times) and a
+  // paw reaches in from the side, pokes them twice, then swats them off. They tumble and bounce
+  // along the bottom of the screen, then the words pop back into place.
+  var knocking = false;
+  var hoverP = null;
+  var hoverTimer = null;
+  function bandText(t) { return t && t.closest ? t.closest('#loop .blocks > p') : null; }
+  document.addEventListener('mousemove', function (e) {
+    var p = bandText(e.target);
+    clearTimeout(hoverTimer);
+    hoverP = p;
+    if (!p || knocking) return;
+    hoverTimer = setTimeout(function () { if (hoverP === p) knockOff(p); }, 3000);
+  }, { passive: true });
+  var tapP = null, tapN = 0, tapAt = 0;
+  document.addEventListener('touchend', function (e) {
+    var p = bandText(e.target);
+    var now = performance.now();
+    if (!p || isInteractive(e.target)) { tapN = 0; return; }
+    if (p === tapP && now - tapAt < 1200) tapN++; else { tapP = p; tapN = 1; }
+    tapAt = now;
+    if (tapN >= 4) { tapN = 0; knockOff(p); }
+  }, { passive: true });
+  var armUrlCache = null;
+  function knockOff(p) {
+    if (knocking || bigShowOn() || p.style.visibility === 'hidden') return;
+    var range = document.createRange();
+    range.selectNodeContents(p);
+    var r = range.getBoundingClientRect();
+    var vw = window.innerWidth, vh = window.innerHeight;
+    if (!r.width || r.top < 0 || r.bottom > vh) return;
+    knocking = true;
+    var P = artPx();
+    var cs = getComputedStyle(p);
+    var txt = document.createElement('div');
+    txt.className = 'knocked';
+    txt.setAttribute('aria-hidden', 'true');
+    txt.innerHTML = p.innerHTML;
+    txt.style.width = Math.ceil(r.width + 2) + 'px';
+    txt.style.height = Math.ceil(r.height) + 'px';
+    txt.style.font = cs.font;
+    txt.style.lineHeight = Math.ceil(r.height) + 'px';
+    txt.style.color = cs.color;
+    txt.style.letterSpacing = cs.letterSpacing;
+    txt.style.transform = 'translate(' + r.left + 'px,' + r.top + 'px)';
+    document.body.appendChild(txt);
+    p.style.visibility = 'hidden';
+
+    var arm = document.createElement('div');
+    arm.className = 'paw-arm';
+    arm.setAttribute('aria-hidden', 'true');
+    arm.style.height = (10 * P) + 'px';
+    arm.style.top = Math.round(r.top + r.height / 2 - 5 * P) + 'px';
+    if (!armUrlCache) armUrlCache = pixelUrl(ARM_COLUMN, MOOKIE_PAL);
+    arm.style.backgroundImage = 'url(' + armUrlCache + ')';
+    arm.style.backgroundSize = P + 'px ' + (10 * P) + 'px';
+    var hand = artDiv('paw', P, 'paw-hand');
+    hand.style.top = (-2 * P) + 'px';
+    arm.appendChild(hand);
+    document.body.appendChild(arm);
+    var reach = Math.max(10 * P, vw - r.right + P);
+    var armTo = function (w, ms, snappy) {
+      arm.style.transition = 'width ' + ms + 'ms ' + (snappy ? 'ease-in' : 'cubic-bezier(0.3, 0.7, 0.4, 1)');
+      arm.style.width = Math.round(w) + 'px';
+    };
+    var nudge = function () {
+      txt.classList.remove('is-nudged');
+      void txt.offsetWidth;
+      txt.classList.add('is-nudged');
+    };
+    arm.style.width = '0px';
+    void arm.offsetWidth;
+    armTo(reach, 450);
+    setTimeout(function () { armTo(reach + 2 * P, 90, true); nudge(); }, 700);
+    setTimeout(function () { armTo(reach, 120); }, 800);
+    setTimeout(function () { armTo(reach + 2 * P, 90, true); nudge(); }, 1100);
+    setTimeout(function () { armTo(reach - 6 * P, 300); }, 1220);           // wind up...
+    setTimeout(function () { armTo(reach + 9 * P, 110, true); }, 1650);     // ...SWAT
+    setTimeout(function () { launch(); }, 1720);
+    setTimeout(function () { armTo(0, 550); }, 1950);
+    setTimeout(function () { arm.remove(); }, 2600);
+
+    function launch() {
+      foundEgg('gravity');
+      txt.classList.remove('is-nudged');
+      var w = r.width, h = r.height;
+      var cx = r.left + w / 2, cy = r.top + h / 2;
+      var vx = -(560 + Math.random() * 340), vy = -(560 + Math.random() * 260);
+      var ang = 0, spin = -(280 + Math.random() * 260);
+      var settled = false, last = performance.now();
+      var fly = function (now) {
+        var dt = Math.min(0.04, (now - last) / 1000);
+        last = now;
+        var rad = ang * Math.PI / 180;
+        var halfH = (Math.abs(w * Math.sin(rad)) + Math.abs(h * Math.cos(rad))) / 2;
+        var halfW = (Math.abs(w * Math.cos(rad)) + Math.abs(h * Math.sin(rad))) / 2;
+        if (!settled) {
+          vy += 2300 * dt;
+          cy += vy * dt;
+          ang += spin * dt;
+        }
+        cx += vx * dt;
+        if (cx - halfW < 0) { cx = halfW; vx = -vx * 0.5; }
+        if (cx + halfW > vw) { cx = vw - halfW; vx = -vx * 0.5; }
+        if (cy + halfH >= vh) {
+          cy = vh - halfH;
+          if (!settled && vy > 0) {
+            if (vy > 170) {
+              playCatSound(buildThud, Math.min(0.5, vy / 1800));
+              vy = -vy * 0.42; vx *= 0.72; spin *= 0.35;
+            } else {
+              settled = true; vy = 0;
+            }
+          }
+        }
+        if (settled) {
+          vx *= Math.max(0, 1 - 5 * dt);
+          var flat = Math.round(ang / 180) * 180;               // lie flat (maybe upside down)
+          ang += (flat - ang) * Math.min(1, 10 * dt);
+        }
+        txt.style.transform = 'translate(' + (cx - w / 2).toFixed(1) + 'px,' + (cy - h / 2).toFixed(1) + 'px) rotate(' + ang.toFixed(1) + 'deg)';
+        if (settled && Math.abs(vx) < 6) {
+          setTimeout(function () {
+            txt.classList.add('is-gone');
+            setTimeout(function () {
+              txt.remove();
+              p.style.visibility = '';
+              p.classList.add('is-back');
+              setTimeout(function () { p.classList.remove('is-back'); knocking = false; }, 600);
+            }, 700);
+          }, 2200);
+          return;
+        }
+        requestAnimationFrame(fly);
+      };
+      requestAnimationFrame(fly);
+    }
+  }
+
+  // --- Cat Nap: leave the page alone for a minute and Mookie wanders in at the bottom left,
+  // curls up and dozes (Zs float up). Touch anything and he wakes with a chirp and trots off.
+  var NAP_AFTER = hashHas('nap') ? 4000 : 60000;
+  var lastActive = performance.now();
+  var nap = null;
+  function poke() {
+    lastActive = performance.now();
+    if (nap && nap.state !== 'waking') wakeNap();
+  }
+  ['mousemove', 'mousedown', 'keydown', 'wheel', 'touchstart', 'scroll'].forEach(function (ev) {
+    window.addEventListener(ev, poke, { passive: true });
+  });
+  setInterval(function () {
+    if (nap || document.hidden || bigShowOn() || knocking) return;
+    if (performance.now() - lastActive >= NAP_AFTER) startNap();
+  }, 1000);
+  function startNap() {
+    var P = artPx(), fw = 38 * P, fh = 32 * P;
+    var w = makeWalker(P);
+    w.style.setProperty('--pace', '1000ms');
+    var x = -fw, target = Math.round(window.innerWidth * 0.05);
+    nap = { state: 'walking', el: w, P: P, x: x };
+    var last = performance.now();
+    var walk = function (now) {
+      if (!nap || nap.state !== 'walking') return;
+      var dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      nap.x = Math.min(target, nap.x + fw * 0.9 * dt);
+      placeWalker(w, nap.x, window.innerHeight - fh);
+      if (nap.x >= target) { fallAsleep(); return; }
+      requestAnimationFrame(walk);
+    };
+    placeWalker(w, x, window.innerHeight - fh);
+    requestAnimationFrame(walk);
+  }
+  function fallAsleep() {
+    var P = nap.P, vh = window.innerHeight;
+    nap.state = 'asleep';
+    var loaf = artDiv('loaf', P, 'nap-loaf');
+    var size = artSize('loaf', P);
+    var lx = nap.x + 2 * P;
+    loaf.style.left = Math.round(lx) + 'px';
+    loaf.style.top = Math.round(vh - size[1]) + 'px';
+    document.body.appendChild(loaf);
+    nap.el.hidden = true;
+    nap.loaf = loaf;
+    var headX = lx + 25 * P, headY = vh - size[1] + (XMAS ? 6 : 3) * P;
+    var z = function () {
+      var d = artDiv('z', P, 'nap-z');
+      d.style.left = Math.round(headX) + 'px';
+      d.style.top = Math.round(headY) + 'px';
+      document.body.appendChild(d);
+      setTimeout(function () { d.remove(); }, 2600);
+    };
+    z();
+    nap.zTimer = setInterval(z, 1200);
+  }
+  function wakeNap() {
+    var wasAsleep = nap.state === 'asleep';
+    nap.state = 'waking';
+    clearInterval(nap.zTimer);
+    var P = nap.P, fw = 38 * P, fh = 32 * P, w = nap.el;
+    var x = nap.x, vh = window.innerHeight;
+    if (nap.loaf) nap.loaf.remove();
+    w.hidden = false;
+    w.classList.add('is-standing');
+    placeWalker(w, x, vh - fh);
+    if (wasAsleep) {
+      foundEgg('nap');
+      playSample('chirp', 0.9);
+      popWord('chrrp?', x + fw * 0.75, vh - fh - 30);
+    }
+    setTimeout(function () {
+      w.classList.remove('is-standing');
+      w.style.setProperty('--pace', '720ms');
+      var last = performance.now();
+      var run = function (now) {
+        var dt = Math.min(0.05, (now - last) / 1000);
+        last = now;
+        x += fw * 1.6 * dt;
+        placeWalker(w, x, window.innerHeight - fh);
+        if (x > window.innerWidth) { w.remove(); nap = null; lastActive = performance.now(); return; }
+        requestAnimationFrame(run);
+      };
+      requestAnimationFrame(run);
+    }, wasAsleep ? 1100 : 250);
+  }
+
+  // --- If I Fits, I Sits: a cardboard box slides up in the bottom-left corner now and then (first
+  // time 25-50 seconds after the page loads). Click it and Mookie runs in and hops inside.
+  var boxEl = null;
+  var boxState = 'away';
+  var boxTimer = null;
+  function showBox() {
+    if (boxEl) return;
+    if (bigShowOn() || document.hidden) { boxTimer = setTimeout(showBox, 20000); return; }
+    var P = artPx();
+    boxEl = artDiv('box', P, 'mookie-box');
+    boxEl.style.left = Math.round(window.innerWidth * 0.04) + 'px';
+    boxEl.addEventListener('click', boxClicked);
+    document.body.appendChild(boxEl);
+    void boxEl.offsetWidth;
+    boxEl.classList.add('is-up');
+    boxState = 'empty';
+    boxTimer = setTimeout(hideBox, 30000);
+  }
+  function hideBox() {
+    if (!boxEl || boxState === 'filling') return;
+    var b = boxEl;
+    boxEl = null;
+    boxState = 'away';
+    b.classList.remove('is-up', 'is-wiggle');
+    setTimeout(function () { b.remove(); }, 900);
+    boxTimer = setTimeout(showBox, 90000 + Math.random() * 90000);
+  }
+  function boxClicked() {
+    if (boxState !== 'empty') return;
+    boxState = 'filling';
+    clearTimeout(boxTimer);
+    unlockAudio();
+    var P = artPx(), fw = 38 * P, fh = 32 * P;
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var b = boxEl.getBoundingClientRect();
+    var w = makeWalker(P, 'is-left');
+    var targetX = b.left + b.width / 2 - fw / 2;
+    var x = vw, y = vh - fh, phase = 'run', t0 = 0, fromX = 0;
+    var last = performance.now();
+    var tick = function (now) {
+      var dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      if (phase === 'run') {
+        x -= fw * 2.2 * dt;
+        if (x <= targetX + fw * 1.1) { phase = 'hop'; t0 = now; fromX = x; w.classList.add('is-airborne'); }
+      } else {
+        var t = Math.min(1, (now - t0) / 650);
+        x = fromX + (targetX - fromX) * t;
+        y = vh - fh - 4 * b.height * 1.05 * t * (1 - t) + t * t * fh * 0.75;   // up over the rim, then down inside
+        if (t >= 1) {
+          w.remove();
+          setArt(boxEl, 'boxcat', P);
+          boxEl.classList.add('is-wiggle');
+          boxState = 'full';
+          playSample('chirp', 0.9);
+          popWord('mrrp!', b.left + b.width / 2, b.top - 40);
+          foundEgg('box');
+          boxTimer = setTimeout(hideBox, 7000);     // off he goes, box and all
+          return;
+        }
+      }
+      placeWalker(w, x, y);
+      requestAnimationFrame(tick);
+    };
+    placeWalker(w, x, y);
+    requestAnimationFrame(tick);
+  }
+  boxTimer = setTimeout(showBox, hashHas('box') ? 1000 : 25000 + Math.random() * 25000);
+
+  // --- 3am zoomies (not on the list): visit between 2 and 4 in the morning, your time, and Mookie
+  // tears back and forth across the screen at all heights. Once per visit.
+  function zoomies() {
+    if (bigShowOn()) { setTimeout(zoomies, 10000); return; }
+    var P = artPx(), fw = 38 * P, fh = 32 * P;
+    var w = makeWalker(P, 'is-zoomy');
+    w.style.setProperty('--pace', '300ms');
+    var passes = 7, dir = -1;
+    var nextPass = function () {
+      if (!passes--) { w.remove(); return; }
+      var vw = window.innerWidth, vh = window.innerHeight;
+      dir = -dir;
+      w.classList.toggle('is-left', dir < 0);
+      var x = dir > 0 ? -fw : vw;
+      var y = Math.round(vh * 0.08 + Math.random() * (vh * 0.92 - fh - vh * 0.08));
+      var speed = fw * (5 + Math.random() * 2.5);
+      var said = Math.random() < 0.45, lastPuff = 0, last = performance.now();
+      var run = function (now) {
+        var dt = Math.min(0.05, (now - last) / 1000);
+        last = now;
+        x += dir * speed * dt;
+        var bob = -Math.abs(Math.sin(now / 80)) * P * 3;
+        placeWalker(w, x, y + bob);
+        if (now - lastPuff > 60) {
+          lastPuff = now;
+          dustPuff(dir > 0 ? x + fw * 0.1 : x + fw * 0.9, y + fh - P * 2, -dir * (20 + Math.random() * 40), -(5 + Math.random() * 20), 600, P * 5);
+        }
+        if (!said && x + fw / 2 > vw * 0.35 && x + fw / 2 < vw * 0.65) {
+          said = true;
+          popWord(pick(['nyoom!', 'zoom!', 'brrrt!', '3am!!', 'wheee']), x + fw / 2, y - 24);
+        }
+        if ((dir > 0 && x > vw) || (dir < 0 && x < -fw)) { setTimeout(nextPass, 150 + Math.random() * 450); return; }
+        requestAnimationFrame(run);
+      };
+      requestAnimationFrame(run);
+    };
+    nextPass();
+  }
+  var hourNow = new Date().getHours();
+  if ((hourNow >= 2 && hourNow < 4 && !reduceMotion) || hashHas('zoomies')) setTimeout(zoomies, 4000);
+
+  // --- Keyboard Cat: mash the keyboard (10+ keys in about a second) and Mookie strolls along the
+  // bottom of the screen with gibberish typing itself out behind him. Halfway he stops and sits on
+  // the keys for a moment. When he's gone the letters fall off the page.
+  var mashTimes = [], mashKeys = [];
+  var kbdCatOn = false;
+  window.addEventListener('keydown', function (e) {
+    if (e.key.length !== 1 || e.key === ' ' || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+    if (inputish(e.target)) return;
+    var now = performance.now();
+    mashTimes.push(now);
+    mashKeys.push(e.key.toLowerCase());
+    while (mashTimes.length && now - mashTimes[0] > 1200) { mashTimes.shift(); mashKeys.shift(); }
+    var distinct = {};
+    mashKeys.forEach(function (k) { distinct[k] = true; });
+    if (mashTimes.length >= 10 && Object.keys(distinct).length >= 4) {
+      mashTimes = []; mashKeys = [];
+      keyboardCat();
+    }
+  });
+  function gibberish() {
+    var rowsOfKeys = ['asdfghjkl;', 'qwertyuiop', 'zxcvbnm,./', '1234567890'];
+    var out = '';
+    while (out.length < 300) {
+      if (Math.random() < 0.3) {
+        out += new Array(3 + Math.floor(Math.random() * 6)).join(pick('asdfjkl;mnbvgh'.split('')));
+      } else {
+        var row = pick(rowsOfKeys);
+        var s = Math.floor(Math.random() * (row.length - 3));
+        out += row.substr(s, 2 + Math.floor(Math.random() * 4));
+      }
+    }
+    return out;
+  }
+  function keyboardCat() {
+    if (kbdCatOn || bigShowOn()) return;
+    kbdCatOn = true;
+    foundEgg('keyboard');
+    try { if (document.fonts) document.fonts.load('20px "Press Start 2P"'); } catch (err) {}
+    var P = artPx(), fw = 38 * P, fh = 32 * P;
+    var font = Math.max(11, Math.round(2.6 * P));
+    var charW = font * 1.05;
+    var w = makeWalker(P);
+    w.style.setProperty('--pace', '1000ms');
+    var gib = gibberish(), gi = 0;
+    var x = -fw, cursor = 6, sitCursor = 0, sitUntil = 0, satDown = false, nextSitKey = 0;
+    var letters = [];
+    var addLetter = function (ch, lx, ly) {
+      var s = document.createElement('span');
+      s.className = 'kbd-key';
+      s.setAttribute('aria-hidden', 'true');
+      s.textContent = ch;
+      s.style.fontSize = font + 'px';
+      s.style.left = Math.round(lx) + 'px';
+      s.style.top = Math.round(ly) + 'px';
+      document.body.appendChild(s);
+      letters.push(s);
+    };
+    var last = performance.now();
+    var tick = function (now) {
+      var dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      var vw = window.innerWidth, vh = window.innerHeight;
+      var lineY = vh - fh * 0.62;
+      if (!satDown && x + fw / 2 > vw * 0.5) {
+        satDown = true;
+        sitUntil = now + 1400;
+        sitCursor = x + fw * 0.2;
+        w.classList.add('is-standing');
+      }
+      var sitting = now < sitUntil;
+      if (sitting) {
+        if (now >= nextSitKey && sitCursor < x + fw * 0.9) {       // sat on the keys: one letter, lots of times
+          nextSitKey = now + 45;
+          addLetter(gib.charAt(gi % gib.length), sitCursor, lineY - font * 1.6);
+          sitCursor += charW;
+        }
+      } else {
+        if (w.classList.contains('is-standing')) { w.classList.remove('is-standing'); gi++; }
+        x += fw * 0.85 * dt;
+        while (cursor + charW <= x + fw * 0.3) {                   // typed out behind him as he walks
+          addLetter(gib.charAt(gi % gib.length), cursor, lineY + (Math.random() < 0.15 ? P : 0));
+          gi++;
+          cursor += charW;
+        }
+      }
+      placeWalker(w, x, vh - fh);
+      if (x > vw) {
+        w.remove();
+        setTimeout(function () {
+          letters.forEach(function (s) {
+            s.style.setProperty('--spin', (Math.random() * 120 - 60).toFixed(0) + 'deg');
+            s.style.animationDelay = (Math.random() * 0.5).toFixed(2) + 's';
+            s.classList.add('is-falling');
+          });
+          setTimeout(function () { letters.forEach(function (s) { s.remove(); }); kbdCatOn = false; }, 1600);
+        }, 1800);
+        return;
+      }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+
+  // --- Mookie comes home (end of the finale): a capsule with a striped parachute floats down
+  // under the stars, lands with a bump, and Mookie hops out and trots off. Then space fades.
+  function mookieComesHome(done) {
+    var P = window.innerWidth <= 700 ? 3 : 5;
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var pod = document.createElement('div');
+    pod.className = 'homecoming';
+    pod.setAttribute('aria-hidden', 'true');
+    var W = 31 * P, H = 42 * P;
+    pod.style.width = W + 'px';
+    pod.style.height = H + 'px';
+    var chute = artDiv('chute', P, 'homecoming-chute');
+    var cap = artDiv('capsule', P, 'homecoming-capsule');
+    cap.style.left = (5 * P) + 'px';
+    cap.style.top = (20 * P) + 'px';
+    pod.appendChild(chute);
+    pod.appendChild(cap);
+    document.body.appendChild(pod);
+    var baseX = vw * (0.3 + Math.random() * 0.4) - W / 2;
+    var y = -H, landY = vh - H;
+    var speed = (landY + H) / 5;                    // five seconds down
+    var start = performance.now(), last = start, x = baseX;
+    var fall = function (now) {
+      var dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      var t = (now - start) / 1000;
+      y += speed * dt;
+      x = baseX + Math.sin(t * 1.5 - 0.6) * W * 0.25;
+      var sway = Math.sin(t * 1.5) * 7 * Math.min(1, (landY - y) / (H * 0.5) + 0.1);
+      if (y >= landY) {
+        pod.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(landY) + 'px)';
+        touchdown(x);
+        return;
+      }
+      pod.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px) rotate(' + sway.toFixed(1) + 'deg)';
+      requestAnimationFrame(fall);
+    };
+    requestAnimationFrame(fall);
+    function touchdown(px) {
+      playCatSound(buildThud, 0.5);
+      var baseY = vh - P * 2, midX = px + W / 2;
+      for (var i = 0; i < 10; i++) {
+        var side = i % 2 ? 1 : -1;
+        dustPuff(midX + side * Math.random() * W * 0.3, baseY, side * (40 + Math.random() * 120), -(5 + Math.random() * 30), 1200 + Math.random() * 600, P * (6 + Math.random() * 3), true);
+      }
+      pod.classList.add('is-landed');
+      setTimeout(function () {                      // Mookie hops out from behind the capsule
+        var fw = 38 * P, fh = 32 * P;
+        var dir = midX < vw / 2 ? 1 : -1;
+        var wk = makeWalker(P, 'is-homecoming' + (dir < 0 ? ' is-left' : ''));
+        wk.classList.add('is-airborne');
+        var fromX = midX - fw / 2, toX = fromX + dir * fw * 0.95;
+        var t0 = performance.now(), last2 = t0, wx = fromX, hopping = true;
+        playSample('meow', 0.9, function () { playCatSound(buildMeow, 0.8); });
+        var step = function (now) {
+          var dt = Math.min(0.05, (now - last2) / 1000);
+          last2 = now;
+          var wy;
+          if (hopping) {
+            var t = Math.min(1, (now - t0) / 600);
+            wx = fromX + (toX - fromX) * t;
+            wy = vh - fh + fh * 0.6 * (1 - t) * (1 - t) - 4 * fh * 0.55 * t * (1 - t);
+            if (t >= 1) {
+              hopping = false;
+              wk.classList.remove('is-airborne');
+              popWord("I'm home!", wx + fw / 2, vh - fh - 34);
+            }
+          } else {
+            wx += dir * fw * 1.4 * dt;
+            wy = vh - fh;
+          }
+          placeWalker(wk, wx, wy);
+          if (wx > vw || wx < -fw) {
+            wk.remove();
+            pod.classList.add('is-fading');
+            done();
+            setTimeout(function () { pod.remove(); }, 1400);
+            return;
+          }
+          requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      }, 900);
+    }
+  }
+
+  // --- Christmas: all of December, every pixel Mookie wears a Santa hat (the running cats, the
+  // napper, the box cat) and so does the blessed nun Mookie, and light pixel snow falls.
+  function setupXmas() {
+    var sheet = new Image();
+    sheet.onload = function () {
+      var hat = new Image();
+      hat.onload = function () {
+        var c = document.createElement('canvas');
+        c.width = sheet.naturalWidth; c.height = sheet.naturalHeight;
+        var g = c.getContext('2d');
+        g.drawImage(sheet, 0, 0);
+        var data = g.getImageData(0, 0, c.width, c.height).data;
+        g.imageSmoothingEnabled = false;
+        for (var f = 0; f < 6; f++) {                  // find the ear tips in each frame and put the hat on
+          var top = 7;
+          search: for (var ay = 0; ay < 32; ay++) {
+            for (var ax = 22; ax < 38; ax++) {
+              if (data[((ay * 4 + 1) * c.width + f * 152 + ax * 4 + 1) * 4 + 3] > 128) { top = ay; break search; }
+            }
+          }
+          g.drawImage(hat, f * 152 + 22 * 4, (top - 3) * 4, 13 * 4, 8 * 4);
+        }
+        document.documentElement.style.setProperty('--runner-sheet', 'url(' + c.toDataURL() + ')');
+      };
+      hat.src = pixelUrl(ART.hat, MOOKIE_PAL);
+    };
+    sheet.src = 'css/images/runner.png';
+
+    // the nun's hat sits on top of her habit, and drops in with her
+    var stage = document.querySelector('.mookie-stage');
+    var img = document.querySelector('.mookie-img');
+    if (stage && img) {
+      var nunHat = document.createElement('div');
+      nunHat.className = 'pixel-art mookie-hat';
+      nunHat.setAttribute('aria-hidden', 'true');
+      nunHat.style.backgroundImage = 'url(' + pixelUrl(ART.hat, MOOKIE_PAL) + ')';
+      stage.appendChild(nunHat);
+      var placeHat = function () {
+        var iw = img.offsetWidth, ih = img.offsetHeight;
+        var dw = Math.min(iw, ih * 870 / 960), dh = dw * 960 / 870;
+        var left = img.offsetLeft + (iw - dw) / 2, top = img.offsetTop + (ih - dh) / 2;
+        var hw = dw * 0.5;
+        nunHat.style.width = Math.round(hw) + 'px';
+        nunHat.style.height = Math.round(hw * 8 / 13) + 'px';
+        nunHat.style.left = Math.round(left + dw * 0.1) + 'px';
+        nunHat.style.top = Math.round(top + dh * 0.02 - hw * 8 / 13 * 0.4) + 'px';
+        nunHat.style.rotate = '-8deg';
+      };
+      new MutationObserver(function () {
+        if (mookie.classList.contains('is-on')) placeHat();
+      }).observe(document.getElementById('mookie'), { attributes: true, attributeFilter: ['class'] });
+    }
+    if (!reduceMotion) startSnow();
+  }
+  function startSnow() {
+    var cv = document.createElement('canvas');
+    cv.className = 'snow';
+    cv.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(cv);
+    var g = cv.getContext('2d');
+    var P = 4, W = 0, H = 0;
+    var size = function () {
+      P = window.innerWidth <= 700 ? 3 : 4;
+      W = cv.width = window.innerWidth;
+      H = cv.height = window.innerHeight;
+    };
+    size();
+    window.addEventListener('resize', size);
+    var flakes = [];
+    var n = window.innerWidth <= 700 ? 35 : 70;
+    for (var i = 0; i < n; i++) {
+      flakes.push({ x: Math.random() * W, y: Math.random() * H, v: 18 + Math.random() * 32, s: Math.random() < 0.3 ? 2 : 1, ph: Math.random() * 6.3 });
+    }
+    var last = performance.now();
+    var tick = function (now) {
+      var dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      g.clearRect(0, 0, W, H);
+      flakes.forEach(function (f) {
+        f.y += f.v * dt;
+        f.ph += dt * 0.8;
+        if (f.y > H + 10) { f.y = -10; f.x = Math.random() * W; }
+        var x = Math.round((f.x + Math.sin(f.ph) * 14) / P) * P;
+        var y = Math.round(f.y / P) * P;
+        var s = f.s * P;
+        g.fillStyle = 'rgba(70, 100, 150, 0.45)';     // a pixel of shadow so it shows on the light bands
+        g.fillRect(x, y + P, s, s);
+        g.fillStyle = '#ffffff';
+        g.fillRect(x, y, s, s);
+      });
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+  if (XMAS) setupXmas();
 
   // Fun: when you switch to another tab, the tab's title tries to get you back.
   var homeTitle = document.title;
