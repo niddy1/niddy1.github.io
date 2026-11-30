@@ -919,7 +919,7 @@ p {
   filter: drop-shadow(0 0 6px rgba(80, 255, 200, 0.9));
 }
 
-/* the rocket ("r"): Mookie in the porthole, a flickering flame, and pixel smoke */
+/* the finale rocket (every easter egg found): Mookie in the porthole, a flickering flame, pixel smoke */
 .rocket {
   position: fixed;
   left: 0; top: 0;
@@ -947,6 +947,61 @@ p {
   0%   { transform: translate(0, 0) scale(0.5); opacity: 0.95; }
   60%  { opacity: 0.8; }
   100% { transform: translate(var(--dx), var(--dy)) scale(var(--grow)); opacity: 0; }
+}
+
+/* the finale's sky: a pixel canvas of dithered dark + stars, faded in and out in hard steps */
+.space {
+  position: fixed;
+  inset: 0;
+  z-index: 26;
+  pointer-events: none;
+  image-rendering: pixelated;
+  background-repeat: no-repeat;
+  opacity: 0;
+  transition: opacity 1.2s steps(6, end);
+}
+.space.is-on { opacity: 1; }
+.space-star {
+  position: absolute;
+  image-rendering: pixelated;
+  background-size: 100% 100%;
+  animation: star-twinkle 1.4s steps(2, jump-none) infinite alternate;
+}
+@keyframes star-twinkle {
+  from { opacity: 1; }
+  to   { opacity: 0.15; }
+}
+.houston {
+  position: fixed;
+  left: 50%; top: 32%;
+  z-index: 29;
+  width: max-content;
+  max-width: 90vw;
+  transform: translateX(-50%);
+  pointer-events: none;
+  text-align: center;
+  font-family: 'Press Start 2P', monospace;
+  font-size: clamp(15px, 3.4vw, 42px);
+  line-height: 1.6;
+  color: #ffd23f;
+  text-shadow: 4px 4px 0 #a2202c, -2px -2px 0 #1b130c, 2px -2px 0 #1b130c, -2px 2px 0 #1b130c;
+  -webkit-font-smoothing: none;
+  font-smooth: never;
+  animation: houston-flash 1.2s steps(1, end) 1 both;
+}
+.houston.is-leaving { animation: houston-out 1.2s steps(6, end) forwards; }
+@keyframes houston-flash {
+  0%   { opacity: 1; }
+  17%  { opacity: 0; }
+  33%  { opacity: 1; }
+  50%  { opacity: 0; }
+  67%  { opacity: 1; }
+  83%  { opacity: 0; }
+  100% { opacity: 1; }
+}
+@keyframes houston-out {
+  from { opacity: 1; }
+  to   { opacity: 0; }
 }
 
 /* a bird that has been shot: wings stop flapping */

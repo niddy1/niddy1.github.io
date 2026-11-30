@@ -27,16 +27,16 @@
     kraven: 'Kraven the Hunter',
     hissy: 'Hissy Fit',
     bop: 'Bop',
-    scrollmaster: 'Scroll Master',
-    rocket: 'Mookie in Space'
+    scrollmaster: 'Scroll Master'
   };
-  var EGG_ORDER = ['konami', 'flyby', 'chirp', 'marathon', 'blessing', 'purr', 'laser', 'rainbow', 'kraven', 'hissy', 'bop', 'scrollmaster', 'rocket'];
+  var EGG_ORDER = ['konami', 'flyby', 'chirp', 'marathon', 'blessing', 'purr', 'laser', 'rainbow', 'kraven', 'hissy', 'bop', 'scrollmaster'];
   var eggsFound = {};
   var eggQueue = [];
   var eggBusy = false;
   var eggPad = null;
   var eggItems = {};
   var eggHideTimer = null;
+  var finaleDone = false;
   function buildEggPad() {
     eggPad = document.createElement('div');
     eggPad.className = 'egg-pad';
@@ -60,6 +60,15 @@
   function runEggQueue() {
     if (eggBusy) return;
     if (!eggQueue.length) {
+      if (Object.keys(eggsFound).length === EGG_ORDER.length && !finaleDone) {
+        // the whole list is crossed off: give it a moment to sink in, then the space finale
+        finaleDone = true;
+        eggHideTimer = setTimeout(function () {
+          if (eggPad) eggPad.classList.remove('is-open');
+          setTimeout(spaceFinale, 600);
+        }, 1800);
+        return;
+      }
       eggHideTimer = setTimeout(function () { if (eggPad) eggPad.classList.remove('is-open'); }, 4500);
       return;
     }
@@ -1523,9 +1532,10 @@
     }
   });
 
-  // Fun: press "r" and a pixel rocket launches from the bottom of the screen with Mookie looking
-  // out of the porthole. It rumbles on the pad in a cloud of pixel smoke, then blasts off the top,
-  // leaving a trail of puffs behind it. One rocket at a time.
+  // The finale: once every easter egg on the notepad is crossed off, the screen goes dark like
+  // space with pixel stars across the top, and a pixel rocket launches from the bottom with Mookie
+  // looking out of the porthole. It rumbles on the pad in pixel smoke, blasts off the top, and then
+  // "Houston, we have a Mookie" flashes up before space fades away again. Not on the list itself.
   var ROCKET_ROWS = [
     '............krk............',
     '..........krrrRRk..........',
@@ -1654,7 +1664,7 @@
     } catch (err) {}
   }
   var rocketFlying = false;
-  function launchRocket() {
+  function launchRocket(onGone) {
     if (rocketFlying) return;
     rocketFlying = true;
     var art = rocketImages();
@@ -1741,19 +1751,96 @@
         rocket.remove();
         // let the last of the smoke drift away before another rocket can go
         setTimeout(function () { rocketFlying = false; }, 400);
+        if (onGone) onGone();
         return;
       }
       requestAnimationFrame(tick);
     }
     rocket.style.transform = 'translate(' + x + 'px,' + padY + 'px)';
     requestAnimationFrame(tick);
-    foundEgg('rocket');
   }
-  window.addEventListener('keydown', function (e) {
-    if ((e.key !== 'r' && e.key !== 'R') || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
-    if (e.target && e.target.closest && e.target.closest('input, textarea, select, [contenteditable]')) return;
-    launchRocket();
-  });
+
+  // Space: one small canvas, scaled up with hard pixels. Dark at the top, thinning out toward the
+  // bottom with an ordered (checkerboard-ish) dither so even the fade is made of pixels, a little
+  // darker round the sides, and stars sprinkled where it's dark. A few bigger stars twinkle.
+  var BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
+  function buildSpace(px) {
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var w = Math.ceil(vw / px), h = Math.ceil(vh / px);
+    var c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    var g = c.getContext('2d');
+    var LEVELS = [0, 0.3, 0.55, 0.78, 0.93];
+    for (var y = 0; y < h; y++) {
+      for (var x = 0; x < w; x++) {
+        var down = y / h;
+        var edge = Math.abs(x / w - 0.5) * 2;                       // 0 in the middle, 1 at the sides
+        var dark = Math.max(0, 1 - down / 0.9) + edge * edge * 0.45 * (1 - down * 0.4);
+        dark = Math.min(1, dark) * (LEVELS.length - 1);
+        var lo = Math.floor(dark), frac = dark - lo;
+        var lvl = frac * 16 > BAYER[y % 4][x % 4] ? lo + 1 : lo;
+        var a = LEVELS[Math.min(lvl, LEVELS.length - 1)];
+        if (!a) continue;
+        g.fillStyle = 'rgba(8, 8, 30,' + a + ')';
+        g.fillRect(x, y, 1, 1);
+        if (a >= 0.78 && Math.random() < 0.012) {
+          var tints = ['#ffffff', '#fff3b0', '#bfe3ff', '#ffd0e8'];
+          g.fillStyle = tints[Math.floor(Math.random() * tints.length)];
+          g.fillRect(x, y, 1, 1);
+        }
+      }
+    }
+    var space = document.createElement('div');
+    space.className = 'space';
+    space.setAttribute('aria-hidden', 'true');
+    space.style.backgroundImage = 'url(' + c.toDataURL() + ')';
+    space.style.backgroundSize = (w * px) + 'px ' + (h * px) + 'px';
+    // twinkling plus-shaped stars, mostly up top
+    var starUrl = pixelUrl(['..w..', '..y..', 'wyWyw', '..y..', '..w..'], { W: '#ffffff', y: '#fff3b0', w: '#9fb6ff' });
+    var count = vw < 700 ? 9 : 18;
+    for (var i = 0; i < count; i++) {
+      var s = document.createElement('div');
+      s.className = 'space-star';
+      s.style.width = s.style.height = (5 * px) + 'px';
+      s.style.left = (Math.floor(Math.random() * (w - 5)) * px) + 'px';
+      s.style.top = (Math.floor(Math.pow(Math.random(), 1.6) * h * 0.55) * px) + 'px';
+      s.style.backgroundImage = 'url(' + starUrl + ')';
+      s.style.animationDelay = (-Math.random() * 1.6).toFixed(2) + 's';
+      s.style.animationDuration = (1 + Math.random() * 1.2).toFixed(2) + 's';
+      space.appendChild(s);
+    }
+    return space;
+  }
+  var finaleOn = false;
+  function spaceFinale() {
+    if (finaleOn) return;
+    finaleOn = true;
+    unlockAudio();
+    try { if (document.fonts) document.fonts.load('20px "Press Start 2P"'); } catch (err) {}   // so the message is ready in pixels
+    var px = window.innerWidth <= 700 ? 3 : 5;
+    var space = buildSpace(px);
+    document.body.appendChild(space);
+    void space.offsetWidth;
+    space.classList.add('is-on');                            // fades in, in chunky steps
+    setTimeout(function () {
+      launchRocket(function () {
+        var msg = document.createElement('div');
+        msg.className = 'houston';
+        msg.setAttribute('role', 'status');
+        msg.textContent = 'Houston, we have a Mookie';
+        setTimeout(function () {
+          document.body.appendChild(msg);
+          setTimeout(function () {
+            msg.classList.add('is-leaving');
+            space.classList.remove('is-on');
+            setTimeout(function () { msg.remove(); space.remove(); finaleOn = false; }, 1400);
+          }, 4200);
+        }, 500);
+      });
+    }, 1100);
+  }
+  // For Ian, to see the finale without finding all 12: open the page with #liftoff on the end.
+  if (location.hash === '#liftoff') setTimeout(spaceFinale, 800);
 
   // Fun: when you switch to another tab, the tab's title tries to get you back.
   var homeTitle = document.title;
