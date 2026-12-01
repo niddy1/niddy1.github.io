@@ -920,7 +920,12 @@
       if (!cat.width || cat.right < 0 || cat.left > window.innerWidth) return;
       var front = runDir > 0 ? runX + runWidth : runX;
       var gap = runDir > 0 ? cat.left - front : front - cat.right;
-      if (!metFooterCat && gap > 0 && gap <= runWidth * 0.55) meetFooterCat(cat);
+      if (!metFooterCat && gap > 0) {
+        // jumping anywhere on the approach (about 1.3 cat-lengths out) = he sails over him (Bop);
+        // still on the ground when he gets right up close = a startled hop and a hiss
+        if (jumpY > 12 && gap <= runWidth * 1.3) meetFooterCat(cat);
+        else if (gap <= runWidth * 0.3) meetFooterCat(cat);
+      }
       else if (metFooterCat && gap > runWidth * 2) metFooterCat = false; // looped round: ready to meet again
     };
     // If the bird flies close while he's running on the ground, he stops, stares and chirps at it,

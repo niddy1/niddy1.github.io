@@ -33,7 +33,7 @@ Ian is not a web developer anymore and isn't looking for work. The site is for f
 | Taste the Rainbow | change colours 10 times (button or space; the Konami party's automatic swaps don't count): pixel rainbow, then candy rain. Notepad waits until it's gone |
 | Kraven the Hunter | Commando pellets hit the bird: he caws, freezes, falls |
 | Hissy Fit | the footer cat hisses (running cat meets him) |
-| Bop | running cat jumps over the footer cat (up arrow) |
+| Bop | running cat jumps over the footer cat (up arrow). Any jump within ~1.3 cat-lengths of the footer cat counts; on the ground he only does the startled hop + hiss when right up close (0.3 cat-lengths) |
 | Scroll Master | click the "scroll" link in the footer |
 | Gravity Check | rest the mouse on a band's words 3s (or tap them 4 times): a pixel paw pokes them twice, swats them off; they bounce along the bottom, then pop back |
 | Cat Nap | no input for 60s: Mookie walks in bottom-left, curls up, Zs float. Crossed off when any input wakes him (chirp, trots off) |
