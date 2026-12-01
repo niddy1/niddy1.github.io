@@ -17,7 +17,12 @@
   // allowed: the laser and the box can take over the running cat, and the box the napping one.)
   var mookieAct = null;
   function mookieFree() { return !mookieAct; }
-  function claimMookie(name) { if (mookieAct) return false; mookieAct = name; return true; }
+  function claimMookie(name) {
+    if (mookieAct) return false;
+    mookieAct = name;
+    tuckEggPad();                       // a new show: the notepad gets out of the way
+    return true;
+  }
   function releaseMookie(name) { if (mookieAct === name) mookieAct = null; }
   var runnerGoToBox = null;   // set by the running cat's code below
 
@@ -76,8 +81,35 @@
     });
     document.body.appendChild(eggPad);
   }
+  // The notepad never covers a show: it waits until Mookie's off screen (and the bird, the cat
+  // rain and the swatted words are gone) before sliding in, and tucks itself away if a new show
+  // starts while it's out.
+  var eggWaitTimer = null;
+  function screenBusy() {
+    return !mookieFree() || birdActive || rainRunning || knocking;
+  }
+  var eggCrossing = null, eggCrossTimer = null;
+  function tuckEggPad() {
+    if (!eggPad || !eggPad.classList.contains('is-open')) return;
+    clearTimeout(eggHideTimer);
+    if (eggBusy) {                      // interrupted mid-crossing: if the red line wasn't drawn yet, do it again later
+      clearTimeout(eggCrossTimer);
+      if (eggCrossing && !eggCrossing.crossed) eggQueue.unshift(eggCrossing.id);
+      eggCrossing = null;
+      eggBusy = false;
+      clearTimeout(eggWaitTimer);
+      eggWaitTimer = setTimeout(runEggQueue, 400);
+    }
+    eggPad.classList.remove('is-open');
+  }
   function runEggQueue() {
     if (eggBusy) return;
+    if (eggQueue.length && screenBusy()) {
+      tuckEggPad();
+      clearTimeout(eggWaitTimer);
+      eggWaitTimer = setTimeout(runEggQueue, 400);
+      return;
+    }
     if (!eggQueue.length) {
       if (Object.keys(eggsFound).length === EGG_ORDER.length && !finaleDone) {
         // the whole list is crossed off: give it a moment to sink in, then the space finale
@@ -88,7 +120,7 @@
         }, 1800);
         return;
       }
-      eggHideTimer = setTimeout(function () { if (eggPad) eggPad.classList.remove('is-open'); }, 4500);
+      eggHideTimer = setTimeout(function () { if (eggPad) eggPad.classList.remove('is-open'); }, screenBusy() ? 600 : 4500);
       return;
     }
     eggBusy = true;
@@ -96,9 +128,11 @@
     var id = eggQueue.shift();
     var wasOpen = eggPad.classList.contains('is-open');
     eggPad.classList.add('is-open');
-    setTimeout(function () {
+    eggCrossing = { id: id, crossed: false };
+    eggCrossTimer = setTimeout(function () {
       eggItems[id].classList.add('is-crossed');
-      setTimeout(function () { eggBusy = false; runEggQueue(); }, 1300);
+      eggCrossing.crossed = true;
+      eggCrossTimer = setTimeout(function () { eggBusy = false; eggCrossing = null; runEggQueue(); }, 1300);
     }, wasOpen ? 250 : 1000);
   }
   function foundEgg(id) {
@@ -1639,7 +1673,7 @@
     '.......kYYYYYyyyyyyk.......',
     '.......kkkkkkkkkkkkk.......'
   ];
-  var ROCKET_PAL = { k: '#1b130c', w: '#f2efe8', s: '#c9c3b8', S: '#9a948a', r: '#e0383e', R: '#a2202c', o: '#ff8a3d', g: '#a9e1f2', h: '#ffffff', y: '#586070', Y: '#969eb0', c: '#c0b19a', m: '#816d52', d: '#422907', e: '#6fd0ea', n: '#8a1c4a' };
+  var ROCKET_PAL = { k: '#1b130c', w: '#f2efe8', s: '#c9c3b8', S: '#9a948a', r: '#e0383e', R: '#a2202c', o: '#ff8a3d', g: '#a9e1f2', h: '#ffffff', y: '#586070', Y: '#969eb0', c: '#c0b19a', m: '#816d52', d: '#422907', e: '#6fd0ea', n: '#1e120a' };
   // three flame frames, swapped quickly so the exhaust flickers (w white-hot, y yellow, o orange, r red)
   var FLAME_FRAMES = [
     ['.oyywwwyyo.', '.oyywwwyyo.', '.ooyywyyoo.', '..oyywyyo..', '..ooyyyoo..', '..roooyor..', '...rooor...', '...rroor...', '....ror....', '....rr.....', '.....r.....'],
@@ -1920,7 +1954,7 @@
   // The newer tricks. Their art is drawn from strings of letters like the rocket: each letter is
   // one pixel and MOOKIE_PAL says its colour (the same browns and creams as the running cat).
   // Test links (they can be combined, like #xmas+box): #nap, #box, #zoomies, #xmas.
-  var MOOKIE_PAL = { k: '#1b130c', c: '#422907', m: '#816d52', d: '#c0b19a', D: '#553f1f', b: '#6dc7de', B: '#4d9caf', e: '#8c1f56', E: '#3a2303', w: '#ffffff', W: '#d9e2ea', r: '#d8263a', R: '#9c1626', o: '#c8925a', O: '#9a6a3a', q: '#e2b27a', g: '#f5f0e0', s: '#e0383e', S: '#a2202c', y: '#586070', Y: '#969eb0', G: '#a9e1f2' };
+  var MOOKIE_PAL = { k: '#1b130c', c: '#422907', m: '#816d52', d: '#c0b19a', D: '#553f1f', b: '#6dc7de', B: '#4d9caf', e: '#1e120a', E: '#3a2303', w: '#ffffff', W: '#d9e2ea', r: '#d8263a', R: '#9c1626', o: '#c8925a', O: '#9a6a3a', q: '#e2b27a', g: '#f5f0e0', s: '#e0383e', S: '#a2202c', y: '#586070', Y: '#969eb0', G: '#a9e1f2' };
   var ART = {
     paw: [
       '.....kkkkkk..',
@@ -3199,8 +3233,8 @@
     '...kddddddmmmmmmmmmmmmmmmmmmmddddddk..',
     '...kddddddmmmmmmmmmmmmmmmmmmmddddddk..',
     '...kddddddmmmmmmmcmmmcmmmmmmmddddddk..',
-    '....kdddddmmmmmcPeeeeePcmmmmmdddddk...',
-    '....kddWWWWWmmmccPPPPPccmmmmWWWWWdk...',
+    '....kdddddmmmmmcEeeeeeEcmmmmmdddddk...',
+    '....kddWWWWWmmmccEEEEEccmmmmWWWWWdk...',
     '....WWWdddmmmmccccckcccccmmmmddddWWW..',
     '......kdWWWWmmcckkkckkkccmmmWWWWk.....',
     '....WWWWddddmmmcccccccccmmmddddkWWWW..',
