@@ -3245,12 +3245,13 @@
     '...............kkkkkkkkk..............'
   ];
   ART.tongue = [
-    'kpppk',
-    'kpPpk',
-    'kpPpk',
-    'kpPpk',
-    'kpppk',
-    '.kkk.'
+    '..kkkkk..',
+    '.kpppppk.',
+    'kpppPpppk',
+    'kpppPpppk',
+    'kpppPpppk',
+    'kpppppppk',
+    'kpppppppk'
   ];
   ART.fog = [
     '......w......',
@@ -3268,11 +3269,11 @@
     '......w......'
   ];
   ART.smudge = [
-    'w.w.w',
-    '.w.w.',
-    'w.w.w',
-    '.w.w.',
-    '..w..'
+    '.w.w.w.',
+    'w.w.w.w',
+    '.w.w.w.',
+    'w.w.w.w',
+    '.w.w.w.'
   ];
   HAT_SPOTS.roombacat = [21, 0];
   HAT_SPOTS.face = [13, 3];
@@ -3591,7 +3592,7 @@
 
   // --- Nose Print: leave the mouse resting in the middle of the screen for 4 seconds (or tap with
   // two fingers on a phone) and Mookie's big face rises up and presses against the glass: nose
-  // squashed flat, eyes squeezed happily shut, breath fogging it up, then a little blep (mlem),
+  // squashed flat, eyes squeezed happily shut, breath fogging it up, then one big lick up the glass,
   // and he's gone. The pixel smudges he left on the glass fade after.
   var faceTimer = null;
   document.addEventListener('mousemove', function (e) {
@@ -3621,10 +3622,10 @@
     wrap.style.top = top + 'px';
     var img = artDiv('face', P);
     wrap.appendChild(img);
-    // the blep: hangs down out of his mouth, growing from the top
+    // one big lick: the tongue comes up out of his mouth, flat against the glass
     var tongue = artDiv('tongue', P, 'glass-tongue');
-    tongue.style.left = (17 * P) + 'px';
-    tongue.style.top = ((27 + pad) * P) + 'px';
+    tongue.style.left = (15 * P) + 'px';
+    tongue.style.top = ((21 + pad) * P) + 'px';
     wrap.appendChild(tongue);
     document.body.appendChild(wrap);
     void wrap.offsetWidth;
@@ -3644,9 +3645,8 @@
       playSample('purr', 0.5);
       onGlass('fog', 13, 18, 'glass-fog');          // his breath fogging it up
     }, 900);
-    setTimeout(function () { tongue.classList.add('is-out'); popWord('mlem', left + 19.5 * P, top + (14 + pad) * P); }, 1800);
-    setTimeout(function () { tongue.classList.add('is-licking'); }, 2150);
-    setTimeout(function () { tongue.classList.remove('is-out', 'is-licking'); onGlass('smudge', 17, 26, 'glass-smudge'); }, 2900);
+    setTimeout(function () { tongue.classList.add('is-out'); popWord('*lick*', left + 19.5 * P, top + (13 + pad) * P); }, 1800);
+    setTimeout(function () { tongue.classList.remove('is-out'); onGlass('smudge', 16, 21, 'glass-smudge'); }, 2750);
     setTimeout(function () { setArt(img, 'face', P); wrap.classList.remove('is-pressed'); }, 3200);
     setTimeout(function () { wrap.classList.remove('is-up'); }, 3600);
     setTimeout(function () { wrap.remove(); releaseMookie('face'); }, 4300);

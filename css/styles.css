@@ -1237,16 +1237,11 @@ p {
 .glass-face .pixel-art { position: absolute; left: 0; top: 0; }
 .glass-face .glass-tongue {
   left: auto; top: auto;
-  transform-origin: 50% 0;
+  transform-origin: 50% 100%;
   transform: scaleY(0);
-  transition: transform 300ms steps(3, end);
+  transition: transform 400ms steps(4, end);
 }
-.glass-face .glass-tongue.is-out { transform: scaleY(1); }
-.glass-face .glass-tongue.is-licking { animation: mlem 250ms steps(2, end) 3; }
-@keyframes mlem {
-  0%, 100% { transform: scaleY(1); }
-  50% { transform: scaleY(0.6); }
-}
+.glass-face .glass-tongue.is-out { transform: scaleY(1); transition-duration: 550ms; }
 .glass-fog, .glass-smudge {
   position: fixed;
   z-index: 31;
