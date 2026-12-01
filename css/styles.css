@@ -1187,6 +1187,95 @@ p {
 }
 .walker.surfer .walker-sprite { position: absolute; }
 
+/* Roomba Rider */
+.roomba {
+  position: fixed;
+  left: 0; top: 0;
+  z-index: 20;
+}
+.roomba.is-left { scale: -1 1; }
+.roomba.is-bonk { animation: roomba-bonk 450ms steps(4, end); }
+@keyframes roomba-bonk {
+  0%   { rotate: 0deg; }
+  25%  { rotate: -4deg; }
+  50%  { rotate: 2deg; }
+  75%  { rotate: -1deg; }
+  100% { rotate: 0deg; }
+}
+/* Hide and Seek: ears and eyes over the top edge of a band; ducks down out of sight when busy */
+.peek-spot {
+  position: absolute;
+  z-index: 3;
+  overflow: hidden;
+  cursor: pointer;
+}
+.peek-spot .pixel-art {
+  position: absolute;
+  left: 0; top: 0;
+  transition: transform 300ms steps(3, end);
+}
+.peek-spot.is-ducked { pointer-events: none; }
+.peek-spot.is-ducked .pixel-art { transform: translateY(100%); }
+/* Treat Yo Self */
+.treat {
+  position: fixed;
+  left: 0; top: 0;
+  z-index: 21;
+}
+/* Nose Print: the big face on the glass, its fog and lick */
+.glass-face {
+  position: fixed;
+  z-index: 30;
+  pointer-events: none;
+  transform-origin: 50% 100%;
+  transform: translateY(105%);
+  transition: transform 600ms steps(6, end), scale 250ms steps(2, end);
+}
+.glass-face.is-up { transform: translateY(0); }
+.glass-face.is-pressed { scale: 1.07; }
+.glass-face .pixel-art { position: absolute; left: 0; top: 0; }
+.glass-face .glass-tongue {
+  left: auto; top: auto;
+  transform-origin: 50% 0;
+  transition: transform 450ms steps(5, end);
+}
+.glass-fog {
+  position: fixed;
+  z-index: 31;
+  pointer-events: none;
+  opacity: 0.55;
+  image-rendering: pixelated;
+  background-size: 100% 100%;
+  animation: fog-in 1.2s steps(6, end) forwards;
+}
+@keyframes fog-in {
+  from { scale: 0.3; }
+  to   { scale: 1; }
+}
+.lick-streak {
+  position: fixed;
+  z-index: 31;
+  pointer-events: none;
+  background: rgba(205, 238, 255, 0.45);
+  box-shadow: inset 4px 0 0 rgba(255, 255, 255, 0.5);
+}
+.glass-fog.is-gone, .lick-streak.is-gone { transition: opacity 2.5s steps(10, end); opacity: 0; }
+/* Stop, Thief!: the pointer is hidden while he has it in his mouth */
+html.cursor-stolen, html.cursor-stolen * { cursor: none !important; }
+.walker.is-thief { pointer-events: auto; z-index: 26; }
+.stolen-cursor {
+  position: absolute;
+  left: calc(var(--fw) * 0.86);
+  top: calc(var(--fh) * 0.45);
+  display: none;
+}
+.walker.is-left .stolen-cursor { left: calc(var(--fw) * -0.06); scale: -1 1; }
+.walker.is-carrying .stolen-cursor { display: block; }
+.stolen-cursor.is-dropped { display: block; animation: cursor-drop 650ms ease-in forwards; }
+@keyframes cursor-drop {
+  to { translate: 0 120px; rotate: 90deg; opacity: 0; }
+}
+
 /* a bird that has been shot: wings stop flapping */
 .bird.is-hit .bird-sprite {
   animation: none;
