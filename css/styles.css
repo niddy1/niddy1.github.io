@@ -1193,8 +1193,9 @@ p {
   left: 0; top: 0;
   z-index: 20;
 }
-.roomba.is-left { scale: -1 1; }
-.roomba.is-bonk { animation: roomba-bonk 450ms steps(4, end); }
+.roomba-pic { transform-origin: 50% 100%; }
+.roomba-pic.is-left { scale: -1 1; }
+.roomba-pic.is-bonk { animation: roomba-bonk 450ms steps(4, end); }
 @keyframes roomba-bonk {
   0%   { rotate: 0deg; }
   25%  { rotate: -4deg; }
@@ -1275,6 +1276,30 @@ html.cursor-stolen, html.cursor-stolen * { cursor: none !important; }
 @keyframes cursor-drop {
   to { translate: 0 120px; rotate: 90deg; opacity: 0; }
 }
+
+/* Stop, Thief! tug of war: the ghost of your real pointer and the line to his mouth */
+.tug-ghost {
+  position: fixed;
+  left: 0; top: 0;
+  z-index: 27;
+  opacity: 0.55;
+}
+.tug-rope {
+  position: fixed;
+  left: 0; top: 0;
+  z-index: 25;
+  pointer-events: none;
+  transform-origin: 0 50%;
+  background: repeating-linear-gradient(90deg, #ffffff 0 6px, #1b130c 6px 9px);
+  opacity: 0.6;
+}
+.tug-rope.is-taut { opacity: 1; }
+.walker.is-tugging .walker-sprite { animation: tug-shake 160ms steps(2, end) infinite; }
+@keyframes tug-shake {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 3px 0; }
+}
+.walker .walker-sprite { transform-origin: 50% 100%; }
 
 /* a bird that has been shot: wings stop flapping */
 .bird.is-hit .bird-sprite {
