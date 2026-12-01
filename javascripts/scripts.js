@@ -12,6 +12,15 @@
 
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  // Mookie can only be in one place at a time. Each trick that shows him claims him first and
+  // lets go once he's off screen; while one has him, the others can't start. (Two hand-offs are
+  // allowed: the laser and the box can take over the running cat, and the box the napping one.)
+  var mookieAct = null;
+  function mookieFree() { return !mookieAct; }
+  function claimMookie(name) { if (mookieAct) return false; mookieAct = name; return true; }
+  function releaseMookie(name) { if (mookieAct === name) mookieAct = null; }
+  var runnerGoToBox = null;   // set by the running cat's code below
+
   // The easter-egg notepad. Each hidden thing has a name on the list; the first time you find one,
   // a sheet of notepad slides in from the top with all the names (just the names, no hints) and the
   // one you found gets crossed off in red ink. The list starts fresh on every page load.
@@ -641,11 +650,12 @@
       mookie.classList.remove('is-on');
       stopHolySound();
       if (blessingPending) { blessingPending = false; setTimeout(function () { foundEgg('blessing'); }, 900); }
-      mookieHideTimer = setTimeout(function () { mookie.hidden = true; }, 750);
+      mookieHideTimer = setTimeout(function () { mookie.hidden = true; releaseMookie('blessing'); }, 750);
     };
     var blessingPending = false;
     var mookieOpenedAt = 0;
     var openMookie = function () {
+      if (!claimMookie('blessing')) return;
       mookieOpen = true;
       mookieOpenedAt = performance.now();
       blessingPending = true;
@@ -663,7 +673,7 @@
       clickCount++;
       if (clickCount === 1) unlockAudio(); // sound can only start from a click, so get ready early
       if (clickCount === 6) new Image().src = 'css/images/mookie.webp'; // get him ready
-      if (clickCount >= 10) { clickCount = 0; openMookie(); }
+      if (clickCount >= 10 && mookieFree()) { clickCount = 0; openMookie(); }   // (if he's busy elsewhere, the next click does it)
     });
     mookie.addEventListener('click', function () {
       if (performance.now() - mookieOpenedAt < 1500) return;   // fast clickers can't close him before he has really shown up
@@ -971,6 +981,18 @@
       if (!running) return;
       var dt = Math.min(0.05, (now - lastFrame) / 1000);
       lastFrame = now;
+      if (toBox && jumpY === 0 && !leaping && !runner.classList.contains('is-hop')) {
+        // the box was clicked: hand him over (he stops listening to the arrow keys and heads for it)
+        var go = toBox;
+        toBox = null;
+        running = false;
+        chirpHold = 0;
+        runner.classList.remove('is-watching');
+        runner.hidden = true;
+        mookieAct = 'box';
+        go(runX, runWidth);
+        return;
+      }
       var still = chirpHold > 0;           // stopped to chirp at a passing bird
       if (still) {
         chirpHold -= dt;
@@ -982,9 +1004,9 @@
         if (++crossings >= 3) foundEgg('marathon');
       }
       if (runDir > 0 && runX > screenW) {
-        if (heldDir === 1) { runX = -runWidth; } else { stopRunner(); return; }
+        if (heldDir === 1 || toBox) { runX = -runWidth; } else { stopRunner(); return; }
       } else if (runDir < 0 && runX < -runWidth) {
-        if (heldDir === -1) { runX = screenW; } else { stopRunner(); return; }
+        if (heldDir === -1 || toBox) { runX = screenW; } else { stopRunner(); return; }
       }
       runner.style.transform = 'translateX(' + runX.toFixed(1) + 'px)';
       checkFooterCat();
@@ -992,12 +1014,16 @@
       stepJump(dt);
       requestAnimationFrame(runnerTick);
     };
+    var toBox = null;
+    runnerGoToBox = function (go) { toBox = go; };
     var turnRunner = function (dir) {
       runDir = dir;
       runner.classList.toggle('is-left', dir < 0);
     };
     var startRunner = function () {
+      if (!claimMookie('runner')) return;
       running = true;
+      toBox = null;
       metFooterCat = false;
       jumpY = 0; jumpV = 0; leaping = false; chirpHold = 0; crossings = 0;
       runner.classList.remove('is-watching');
@@ -1013,6 +1039,7 @@
     };
     var stopRunner = function () {
       running = false;
+      releaseMookie('runner');
       leaping = false;
       chirpHold = 0;
       runner.classList.remove('is-watching');
@@ -1021,6 +1048,7 @@
 
     window.addEventListener('keydown', function (e) {
       if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+      if (toBox) return;                      // he's off to the box and not taking orders
       if (e.key === 'ArrowUp' && running) {   // jump (and don't scroll the page while he's out)
         e.preventDefault();
         if (!e.repeat && jumpY === 0 && !runner.classList.contains('is-hop')) jumpV = JUMP_SPEED;
@@ -1089,6 +1117,7 @@
       sx = Math.max(40, Math.min(window.innerWidth - 40, pointerX));
       sy = window.innerHeight + h;
     }
+    mookieAct = 'laser';
     chase = { x: sx, y: sy, angle: 0, w: w, h: h, leaving: false, idle: false, exitX: 0, exitY: 0, last: performance.now() };
     chaser.hidden = false;
     chaser.classList.remove('is-idle');
@@ -1131,12 +1160,15 @@
       chaser.hidden = true;
       chaser.classList.remove('is-idle', 'is-pounce');
       chase = null;
+      releaseMookie('laser');
       return;
     }
     requestAnimationFrame(chaseTick);
   }
   function startLaser() {
     if (laserOn || mookieIsOpen() || !laser || !chaser) return;
+    if (mookieAct && mookieAct !== 'runner' && mookieAct !== 'laser') return;   // busy with something else
+    if (mookieAct === 'runner' && toBox) return;                                // he's on his way to the box
     laserOn = true;
     foundEgg('laser');
     swallowClick = true;
@@ -1456,9 +1488,8 @@
     return [o];
   }
   function startParty() {
-    if (partyOn || !commando || (typeof mookieOpen !== 'undefined' && mookieOpen)) return;
+    if (partyOn || !commando || !claimMookie('commando')) return;
     partyOn = true;
-    if (typeof running !== 'undefined' && running) stopRunner();   // only one Mookie at a time
     var sprite = commando.firstElementChild;
     commando.hidden = false;
     var scale = commando.offsetWidth / 192;
@@ -1515,6 +1546,7 @@
       if (x > vw && !pellets.length) {
         commando.hidden = true;
         partyOn = false;
+        releaseMookie('commando');
         return;
       }
       requestAnimationFrame(tick);
@@ -1822,8 +1854,20 @@
   }
   var finaleOn = false;
   var finaleSeen = false;
+  var finaleWaiting = false;
   function spaceFinale() {
     if (finaleOn) return;
+    if (!mookieFree()) {                     // let whatever he's doing finish and get off screen first
+      if (!finaleWaiting) {
+        finaleWaiting = true;
+        var wait = function () {
+          if (mookieFree()) { finaleWaiting = false; spaceFinale(); } else setTimeout(wait, 400);
+        };
+        setTimeout(wait, 400);
+      }
+      return;
+    }
+    claimMookie('finale');
     finaleOn = true;
     finaleSeen = true;
     unlockAudio();
@@ -1848,7 +1892,7 @@
           setTimeout(function () {                           // and then he floats back down
             mookieComesHome(function () {
               space.classList.remove('is-on');
-              setTimeout(function () { space.remove(); finaleOn = false; }, 1400);
+              setTimeout(function () { space.remove(); finaleOn = false; releaseMookie('finale'); }, 1400);
             });
           }, 1600);
         }, 500);
@@ -1861,7 +1905,7 @@
   // as often as you like, one launch at a time. Before that, "r" does nothing.
   window.addEventListener('keydown', function (e) {
     if ((e.key !== 'r' && e.key !== 'R') || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
-    if (!finaleSeen || finaleOn) return;
+    if (!finaleSeen || finaleOn || finaleWaiting || !mookieFree()) return;
     if (e.target && e.target.closest && e.target.closest('input, textarea, select, [contenteditable]')) return;
     spaceFinale();
   });
@@ -2026,6 +2070,9 @@
       '...kkkkkkkkk.'
     ]
   };
+  ART.capsuleEmpty = ART.capsule.map(function (row, y) {   // the capsule's window with nobody in it
+    return row.split('').map(function (ch, x) { return Math.hypot(x - 10, y - 12) <= 4.4 ? 'G' : ch; }).join('');
+  });
   var ARM_COLUMN = ['k', 'd', 'd', 'd', 'd', 'd', 'd', 'm', 'D', 'k'];   // the paw's arm, one pixel wide, repeated
   function hashHas(word) { return location.hash.slice(1).toLowerCase().split(/[^a-z]+/).indexOf(word) >= 0; }
   var XMAS = new Date().getMonth() === 11 || hashHas('xmas');
@@ -2274,14 +2321,16 @@
     window.addEventListener(ev, poke, { passive: true });
   });
   setInterval(function () {
-    if (nap || document.hidden || bigShowOn() || knocking) return;
+    if (nap || document.hidden || !mookieFree() || knocking) return;
     if (performance.now() - lastActive >= NAP_AFTER) startNap();
   }, 1000);
   function startNap() {
+    if (!claimMookie('nap')) return;
     var P = artPx(), fw = 38 * P, fh = 32 * P;
     var w = makeWalker(P);
     w.style.setProperty('--pace', '1000ms');
     var x = -fw, target = Math.round(window.innerWidth * 0.05);
+    if (boxEl) target = Math.round(boxEl.getBoundingClientRect().right + 2 * P);   // next to the box, not on it
     nap = { state: 'walking', el: w, P: P, x: x };
     var last = performance.now();
     var walk = function (now) {
@@ -2333,16 +2382,27 @@
       playSample('chirp', 0.9);
       popWord('chrrp?', x + fw * 0.75, vh - fh - 30);
     }
+    var divertToBox = function () {          // the box was clicked: off to the box instead
+      if (!nap || !nap.divert) return false;
+      var go = nap.divert;
+      w.remove();
+      nap = null;
+      mookieAct = 'box';
+      go(x, P);
+      return true;
+    };
     setTimeout(function () {
+      if (divertToBox()) return;
       w.classList.remove('is-standing');
       w.style.setProperty('--pace', '720ms');
       var last = performance.now();
       var run = function (now) {
+        if (divertToBox()) return;
         var dt = Math.min(0.05, (now - last) / 1000);
         last = now;
         x += fw * 1.6 * dt;
         placeWalker(w, x, window.innerHeight - fh);
-        if (x > window.innerWidth) { w.remove(); nap = null; lastActive = performance.now(); return; }
+        if (x > window.innerWidth) { w.remove(); nap = null; releaseMookie('nap'); lastActive = performance.now(); return; }
         requestAnimationFrame(run);
       };
       requestAnimationFrame(run);
@@ -2356,7 +2416,7 @@
   var boxTimer = null;
   function showBox() {
     if (boxEl) return;
-    if (bigShowOn() || document.hidden) { boxTimer = setTimeout(showBox, 20000); return; }
+    if (bigShowOn() || document.hidden || nap) { boxTimer = setTimeout(showBox, 20000); return; }
     var P = artPx();
     boxEl = artDiv('box', P, 'mookie-box');
     boxEl.style.left = Math.round(window.innerWidth * 0.04) + 'px';
@@ -2370,31 +2430,58 @@
   function hideBox() {
     if (!boxEl || boxState === 'filling') return;
     var b = boxEl;
+    var withMookie = boxState === 'full';
     boxEl = null;
     boxState = 'away';
     b.classList.remove('is-up', 'is-wiggle');
-    setTimeout(function () { b.remove(); }, 900);
+    setTimeout(function () { b.remove(); if (withMookie) releaseMookie('box'); }, 900);
     boxTimer = setTimeout(showBox, 90000 + Math.random() * 90000);
   }
   function boxClicked() {
     if (boxState !== 'empty') return;
+    if (mookieAct === 'runner' && runnerGoToBox) {               // the running cat drops everything
+      boxState = 'filling';
+      clearTimeout(boxTimer);
+      runnerGoToBox(function (x, width) { mookieIntoBox(x, width / 38); });
+      return;
+    }
+    if (mookieAct === 'nap' && nap) {                           // so does the napping one
+      boxState = 'filling';
+      clearTimeout(boxTimer);
+      nap.divert = function (x, P) { mookieIntoBox(x, P); };
+      if (nap.state !== 'waking') wakeNap();
+      return;
+    }
+    if (!claimMookie('box')) {                                  // he's busy elsewhere: the box just shrugs
+      boxEl.classList.remove('is-nope');
+      void boxEl.offsetWidth;
+      boxEl.classList.add('is-nope');
+      return;
+    }
     boxState = 'filling';
     clearTimeout(boxTimer);
+    mookieIntoBox(null, artPx());
+  }
+  // Mookie runs to the box (from the right edge, or from wherever he already is) and hops in
+  function mookieIntoBox(startX, P) {
     unlockAudio();
-    var P = artPx(), fw = 38 * P, fh = 32 * P;
+    var fw = 38 * P, fh = 32 * P;
     var vw = window.innerWidth, vh = window.innerHeight;
     var b = boxEl.getBoundingClientRect();
-    var w = makeWalker(P, 'is-left');
     var targetX = b.left + b.width / 2 - fw / 2;
-    var x = vw, y = vh - fh, phase = 'run', t0 = 0, fromX = 0;
+    var x = startX === null ? vw : startX;
+    var dir = targetX < x ? -1 : 1;
+    var w = makeWalker(P, dir < 0 ? 'is-left' : '');
+    var y = vh - fh, phase = 'run', t0 = 0, fromX = 0;
     var last = performance.now();
     var tick = function (now) {
       var dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       if (phase === 'run') {
-        x -= fw * 2.2 * dt;
-        if (x <= targetX + fw * 1.1) { phase = 'hop'; t0 = now; fromX = x; w.classList.add('is-airborne'); }
-      } else {
+        if (dir < 0 ? x <= targetX + fw * 1.1 : x >= targetX - fw * 1.1) { phase = 'hop'; t0 = now; fromX = x; w.classList.add('is-airborne'); }
+        else x += dir * fw * 2.2 * dt;
+      }
+      if (phase === 'hop') {
         var t = Math.min(1, (now - t0) / 650);
         x = fromX + (targetX - fromX) * t;
         y = vh - fh - 4 * b.height * 1.05 * t * (1 - t) + t * t * fh * 0.75;   // up over the rim, then down inside
@@ -2421,13 +2508,13 @@
   // --- 3am zoomies (not on the list): visit between 2 and 4 in the morning, your time, and Mookie
   // tears back and forth across the screen at all heights. Once per visit.
   function zoomies() {
-    if (bigShowOn()) { setTimeout(zoomies, 10000); return; }
+    if (!claimMookie('zoomies')) { setTimeout(zoomies, 5000); return; }
     var P = artPx(), fw = 38 * P, fh = 32 * P;
     var w = makeWalker(P, 'is-zoomy');
     w.style.setProperty('--pace', '300ms');
     var passes = 7, dir = -1;
     var nextPass = function () {
-      if (!passes--) { w.remove(); return; }
+      if (!passes--) { w.remove(); releaseMookie('zoomies'); return; }
       var vw = window.innerWidth, vh = window.innerHeight;
       dir = -dir;
       w.classList.toggle('is-left', dir < 0);
@@ -2493,7 +2580,7 @@
     return out;
   }
   function keyboardCat() {
-    if (kbdCatOn || bigShowOn()) return;
+    if (kbdCatOn || !claimMookie('keyboard')) return;
     kbdCatOn = true;
     foundEgg('keyboard');
     try { if (document.fonts) document.fonts.load('20px "Press Start 2P"'); } catch (err) {}
@@ -2547,6 +2634,7 @@
       placeWalker(w, x, vh - fh);
       if (x > vw) {
         w.remove();
+        releaseMookie('keyboard');
         setTimeout(function () {
           letters.forEach(function (s) {
             s.style.setProperty('--spin', (Math.random() * 120 - 60).toFixed(0) + 'deg');
@@ -2612,6 +2700,7 @@
         var fw = 38 * P, fh = 32 * P;
         var dir = midX < vw / 2 ? 1 : -1;
         var wk = makeWalker(P, 'is-homecoming' + (dir < 0 ? ' is-left' : ''));
+        setArt(cap, 'capsuleEmpty', P);                 // he's out, so the window's empty now
         wk.classList.add('is-airborne');
         var fromX = midX - fw / 2, toX = fromX + dir * fw * 0.95;
         var t0 = performance.now(), last2 = t0, wx = fromX, hopping = true;

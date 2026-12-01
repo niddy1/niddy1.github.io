@@ -1102,6 +1102,12 @@ p {
   transition: transform 700ms steps(7, end);
 }
 .mookie-box.is-up { transform: translateY(0); }
+.mookie-box.is-nope { animation: box-nope 300ms steps(3, end); }
+@keyframes box-nope {
+  0%, 100% { translate: 0 0; }
+  33% { translate: -4px 0; }
+  66% { translate: 4px 0; }
+}
 .mookie-box.is-wiggle { animation: box-wiggle 600ms steps(2, end) 3; transform-origin: 50% 100%; }
 @keyframes box-wiggle {
   0%   { rotate: 0deg; }
