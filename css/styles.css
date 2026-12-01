@@ -1173,6 +1173,20 @@ p {
   .mookie-hat { transform: none; }
 }
 
+/* Surf's Up: the pixel sea (a small canvas scaled up) and Mookie on his board */
+.sea {
+  position: fixed;
+  left: 0; bottom: 0;
+  z-index: 23;
+  pointer-events: none;
+  image-rendering: pixelated;
+}
+.walker.surfer {
+  z-index: 24;
+  transform-origin: 50% 85%;
+}
+.walker.surfer .walker-sprite { position: absolute; }
+
 /* a bird that has been shot: wings stop flapping */
 .bird.is-hit .bird-sprite {
   animation: none;

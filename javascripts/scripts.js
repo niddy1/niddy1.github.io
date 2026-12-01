@@ -40,9 +40,10 @@
     gravity: 'Gravity Check',
     nap: 'Cat Nap',
     box: 'If I Fits, I Sits',
-    keyboard: 'Keyboard Cat'
+    keyboard: 'Keyboard Cat',
+    surf: "Surf's Up"
   };
-  var EGG_ORDER = ['konami', 'flyby', 'chirp', 'marathon', 'blessing', 'purr', 'laser', 'rainbow', 'kraven', 'hissy', 'bop', 'scrollmaster', 'gravity', 'nap', 'box', 'keyboard'];
+  var EGG_ORDER = ['konami', 'flyby', 'chirp', 'marathon', 'blessing', 'purr', 'laser', 'rainbow', 'kraven', 'hissy', 'bop', 'scrollmaster', 'gravity', 'nap', 'box', 'keyboard', 'surf'];
   var eggsFound = {};
   var eggQueue = [];
   var eggBusy = false;
@@ -2832,6 +2833,212 @@
     requestAnimationFrame(tick);
   }
   if (XMAS) setupXmas();
+
+  // --- Surf's Up: wave the mouse quickly back and forth (or swipe back and forth on a phone, or
+  // type "surf") and pixel ocean rises from the bottom of the screen. A big wave rolls across and
+  // Mookie rides its face on a surfboard, pulls an aerial 360 halfway, and rides off. Then the tide
+  // goes back out.
+  ART.board = [
+      '....kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk......',
+      '..kkwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwkkk..',
+      '.kwwssssssssssssssssssssssssssssssssssswwkk',
+      '.kWWwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwWkk.',
+      '..kkWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWkkk...',
+      '....kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk......',
+      '......kkk..................................',
+      '.......k...................................'
+  ];
+  var SEA = { foam: '#ffffff', spray: '#d6f1ff', light: '#8fd6f5', mid: '#3ea4dc', deep: '#1a74b8', deeper: '#0e4f86' };
+  function surfSound(seconds) {
+    try {
+      var ctx = unlockAudio();
+      if (!ctx) return;
+      var t0 = ctx.currentTime + 0.02;
+      var n = ctx.createBufferSource(); n.buffer = noiseBuffer(ctx, seconds + 0.2);
+      var bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 0.6;
+      bp.frequency.setValueAtTime(350, t0);
+      bp.frequency.linearRampToValueAtTime(900, t0 + seconds * 0.45);
+      bp.frequency.linearRampToValueAtTime(300, t0 + seconds);
+      var gn = ctx.createGain();
+      gn.gain.setValueAtTime(0.0001, t0);
+      gn.gain.exponentialRampToValueAtTime(0.28, t0 + 1.2);
+      gn.gain.setValueAtTime(0.28, t0 + seconds - 2);
+      gn.gain.exponentialRampToValueAtTime(0.0001, t0 + seconds);
+      n.connect(bp); bp.connect(gn); gn.connect(ctx.destination);
+      n.start(t0); n.stop(t0 + seconds + 0.1);
+    } catch (err) {}
+  }
+  var surfing = false;
+  function surf() {
+    if (surfing || !claimMookie('surf')) return;
+    surfing = true;
+    foundEgg('surf');
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var P = vw <= 700 ? 3 : 5;                       // one sea pixel on screen
+    var MP = vw <= 700 ? 3 : 5;                      // one Mookie pixel on screen
+    var cw = Math.ceil(vw / P), ch = Math.ceil(vh * 0.5 / P);
+    var cv = document.createElement('canvas');
+    cv.className = 'sea';
+    cv.setAttribute('aria-hidden', 'true');
+    cv.width = cw; cv.height = ch;
+    cv.style.width = (cw * P) + 'px';
+    cv.style.height = (ch * P) + 'px';
+    document.body.appendChild(cv);
+    var g = cv.getContext('2d');
+
+    // Mookie (the running cat's standing frame) on his board
+    var bw = ART.board[0].length;
+    var surfer = document.createElement('div');
+    surfer.className = 'walker is-standing surfer';
+    surfer.setAttribute('aria-hidden', 'true');
+    surfer.style.setProperty('--fw', (38 * MP) + 'px');
+    surfer.style.setProperty('--fh', (32 * MP) + 'px');
+    surfer.style.width = (bw * MP) + 'px';
+    surfer.style.height = ((31 + ART.board.length) * MP) + 'px';
+    var cat = document.createElement('div');
+    cat.className = 'walker-sprite';
+    cat.style.position = 'absolute';
+    cat.style.left = (2 * MP) + 'px';
+    cat.style.top = '0px';
+    var board = artDiv('board', MP, 'surf-board');
+    board.style.position = 'absolute';
+    board.style.left = '0px';
+    board.style.top = (31 * MP) + 'px';
+    surfer.appendChild(cat);
+    surfer.appendChild(board);
+    surfer.hidden = true;
+    document.body.appendChild(surfer);
+    var sw = bw * MP, sh = (31 + ART.board.length) * MP;
+    var feet = (31 + 2) * MP;                         // from the top of the surfer to where the board meets the water
+
+    var level = Math.round(ch * 0.42);                // how high the sea comes up, in sea pixels
+    var sigma = Math.max(18, cw * 0.12);              // the big wave's size
+    var swellH = Math.round(Math.min(ch * 0.38, sigma * 1.1));
+    var RIDE = 7.5;                                   // seconds for the wave to cross
+    var start = performance.now(), last = start;
+    var spray = [];
+    var aerialAt = -1, saidIt = false;
+    var surface = function (x, t, lvl, wx, sw8) {
+      var small = 1.4 * Math.sin(x * 0.09 - t * 2.4) + 0.9 * Math.sin(x * 0.23 + t * 1.6);
+      var dx = x - wx;
+      var s = dx < 0 ? Math.exp(-Math.pow(dx / (sigma * 1.5), 2)) : Math.exp(-Math.pow(dx / (sigma * 0.55), 2));
+      return ch - lvl - small - sw8 * s;
+    };
+    var tick = function (now) {
+      var t = (now - start) / 1000;
+      var dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      // the tide: in over 1.2 s, out over 1.2 s at the end
+      var rise = Math.min(1, t / 1.2);
+      var rideT = (t - 0.8) / RIDE;
+      var fall = rideT > 1 ? Math.min(1, (rideT - 1) * RIDE / 1.2) : 0;
+      var lvl = level * (1 - Math.pow(1 - rise, 2)) * (1 - fall * fall) - fall * 6;
+      var wx = -sigma * 2 + (cw + sigma * 4) * Math.max(0, Math.min(1.05, rideT));
+      var sw8 = swellH * Math.min(1, Math.max(0, rideT * 6)) * (1 - fall);
+
+      // draw the sea, a column at a time
+      g.clearRect(0, 0, cw, ch);
+      for (var x = 0; x < cw; x++) {
+        var top = Math.round(surface(x, t, lvl, wx, sw8));
+        if (top >= ch) continue;
+        var crest = sw8 > 4 && Math.abs(x - wx) < sigma * 0.45 && top < ch - lvl - sw8 * 0.55;
+        g.fillStyle = SEA.deeper; g.fillRect(x, top, 1, ch - top);
+        g.fillStyle = SEA.deep;   g.fillRect(x, top, 1, Math.min(10, ch - top));
+        g.fillStyle = SEA.mid;    g.fillRect(x, top, 1, 4);
+        g.fillStyle = SEA.light;  g.fillRect(x, top, 1, 2);
+        if (crest || (x * 7 + Math.floor(t * 6)) % 23 === 0) { g.fillStyle = SEA.foam; g.fillRect(x, top, 1, crest ? 2 : 1); }
+        // whitewater tumbling down the back of the breaking wave
+        var back = wx - x;
+        if (sw8 > 4 && back > 0 && back < sigma * 1.1 && (x * 5 + Math.floor(t * 10)) % 3 !== 0) {
+          var foamDepth = Math.round(3 * (1 - back / (sigma * 1.1)) + ((x + Math.floor(t * 8)) % 2));
+          g.fillStyle = SEA.foam; g.fillRect(x, top, 1, Math.max(1, foamDepth));
+          g.fillStyle = SEA.spray; g.fillRect(x, top + foamDepth, 1, 1);
+        }
+        if ((x * 13 + Math.floor(top)) % 41 === 0) { g.fillStyle = SEA.light; g.fillRect(x, top + 6 + (x % 5), 2, 1); }   // glints
+      }
+      // the curl: foam spilling over the front of the crest
+      if (sw8 > 6) {
+        var peak = surface(wx, t, lvl, wx, sw8);
+        g.fillStyle = SEA.foam;
+        for (var k = -2; k < 10; k++) g.fillRect(Math.round(wx + k), Math.round(peak - 2 + Math.max(0, k) * Math.max(0, k) * 0.14), 1, 2);
+        g.fillStyle = SEA.spray;
+        for (var k2 = 0; k2 < 8; k2++) g.fillRect(Math.round(wx + 2 + k2), Math.round(peak + 1 + k2 * k2 * 0.2), 1, 1);
+        if (Math.random() < 0.6) spray.push({ x: wx + Math.random() * 6, y: peak - 2, vx: 8 + Math.random() * 20, vy: -(10 + Math.random() * 20), life: 0.5 + Math.random() * 0.4 });
+      }
+
+      // Mookie rides the front face, just ahead of the peak
+      var sx = wx + sigma * 0.38;
+      var sy = surface(sx, t, lvl, wx, sw8);
+      var slope = surface(sx + 2, t, lvl, wx, sw8) - surface(sx - 2, t, lvl, wx, sw8);
+      var ang = Math.max(-22, Math.min(22, Math.atan2(slope, 4) * 180 / Math.PI * 0.7));   // leaning into it, not falling off
+      var px = sx * P - sw / 2;
+      var py = (vh - ch * P) + sy * P - feet;
+      var spin = 0, lift = 0;
+      if (rideT > 0.02 && rideT < 1.03) {
+        surfer.hidden = false;
+        if (aerialAt < 0 && px + sw / 2 > vw * 0.48) { aerialAt = now; popWord('cowabunga!', px + sw / 2, py - 40); }
+        if (aerialAt >= 0) {
+          var u = (now - aerialAt) / 950;
+          if (u < 1) { lift = Math.sin(u * Math.PI) * sh * 1.1; spin = 360 * (u * u * (3 - 2 * u)); }
+        }
+        surfer.style.transform = 'translate(' + Math.round(px) + 'px,' + Math.round(py - lift) + 'px) rotate(' + (ang + spin).toFixed(1) + 'deg)';
+        if (lift < 4 && Math.random() < 0.7) {     // spray off the tail of the board
+          spray.push({ x: sx - sw / P * 0.4, y: sy - 1, vx: -(10 + Math.random() * 25), vy: -(18 + Math.random() * 22), life: 0.6 + Math.random() * 0.5 });
+        }
+      } else {
+        surfer.hidden = true;
+      }
+      if (aerialAt >= 0 && !saidIt && now - aerialAt > 950) { saidIt = true; playCatSound(buildThud, 0.25); }
+      g.fillStyle = SEA.spray;
+      for (var i = spray.length - 1; i >= 0; i--) {
+        var d = spray[i];
+        d.vy += 60 * dt; d.x += d.vx * dt; d.y += d.vy * dt; d.life -= dt;
+        if (d.life <= 0) { spray.splice(i, 1); continue; }
+        g.fillRect(Math.round(d.x), Math.round(d.y), 1, 1);
+      }
+
+      if (rideT > 1 && fall >= 1) {
+        cv.remove();
+        surfer.remove();
+        surfing = false;
+        releaseMookie('surf');
+        return;
+      }
+      requestAnimationFrame(tick);
+    };
+    surfSound(RIDE + 2.2);
+    requestAnimationFrame(tick);
+  }
+  // waving: count quick changes of direction (each after moving at least a little way)
+  function waveDetector(minTravel, flipsNeeded) {
+    var dir = 0, from = 0, lastX = null, flips = [];
+    return function (x) {
+      if (lastX === null) { lastX = from = x; return; }
+      var d = x - lastX;
+      if (!d) return;
+      var nd = d > 0 ? 1 : -1;
+      if (nd !== dir) {
+        if (dir !== 0 && Math.abs(lastX - from) >= minTravel) flips.push(performance.now());
+        dir = nd;
+        from = lastX;
+      }
+      lastX = x;
+      var now = performance.now();
+      while (flips.length && now - flips[0] > 1600) flips.shift();
+      if (flips.length >= flipsNeeded) { flips = []; surf(); }
+    };
+  }
+  var mouseWave = waveDetector(40, 6);
+  var touchWave = waveDetector(30, 4);
+  document.addEventListener('mousemove', function (e) { mouseWave(e.clientX); }, { passive: true });
+  document.addEventListener('touchmove', function (e) { if (e.touches.length === 1) touchWave(e.touches[0].clientX); }, { passive: true });
+  var surfTyped = '';
+  window.addEventListener('keydown', function (e) {
+    if (e.key.length !== 1 || e.ctrlKey || e.metaKey || e.altKey || inputish(e.target)) return;
+    surfTyped = (surfTyped + e.key.toLowerCase()).slice(-4);
+    if (surfTyped === 'surf') { surfTyped = ''; surf(); }
+  });
+  if (hashHas('surf')) setTimeout(surf, 1000);
 
   // Fun: when you switch to another tab, the tab's title tries to get you back.
   var homeTitle = document.title;
