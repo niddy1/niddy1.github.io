@@ -3139,88 +3139,110 @@
     '....kk..'
   ];
   ART.face = [
-    '.......kkkkk...............kkkkk......',
-    '.......kccck...............kccck......',
-    '......kcccck..............kcccck......',
-    '......kccccck.............kccccck.....',
-    '.....kcccccck............kcccccck.....',
-    '.....kccccccck...........kccccccck....',
-    '....kcccDDccck.kkkkkkkkkkcccDDccck....',
-    '....kcccDDDccckdddddddddkcccDDDccck...',
-    '...kcccDDDDcccddddddddddcccDDDDccck...',
-    '...kcccDDDDDcccdddddddddcccDDDDDccck..',
-    '..kcccDDDDDDcccddddddddcccDDDDDDccck..',
-    '...kkkkkdddddddddddddddddddddddkkkk...',
-    '......kdddddddddddddddddddddddddk.....',
-    '.....kddddddddddmmmmmmmddddddddddk....',
-    '....kdddddddddmmmmmmmmmmmdddddddddk...',
-    '....kdddddbwkbbmmmmmmmmmbwkbbdddddk...',
-    '...kddddddbbkbbmmmmmmmmmbbkbbddddddk..',
-    '...kddddddBBkBBmmmmmmmmmBBkBBddddddk..',
+    '.....k...........................k....',
+    '....kck.........................kck...',
+    '....kcck.......................kcck...',
+    '....kccck.....................kccck...',
+    '....kcccck...................kcccck...',
+    '....kccDcck.................kccDcck...',
+    '....kccDDcck...............kccDDcck...',
+    '...kcccDDDcck..kkkkkkkkk..kccDDDccck..',
+    '...kcccDDDDcckkdddddddddkkccDDDDccck..',
+    '...kccDDDDDDdddddddddddddddDDDDDDcck..',
+    '...kccDDDDdddddddddddddddddddDDDDcck..',
+    '...kccDDDdddddddddddddddddddddDDDcck..',
+    '..kcccDDdddddddddddddddddddddddDDccck.',
+    '..kccccdddddddddddddddddddddddddcccck.',
+    '..kcckddddddddddddmmmddddddddddddkcck.',
+    '...kkddddddddddmmmmmmmmmddddddddddkk..',
+    '....kddddddddmmmmmmmmmmmmmddddddddk...',
+    '...kddddddddmmmmmmmmmmmmmmmddddddddk..',
+    '...kddddddkkkkkmmmmmmmmmkkkkkddddddk..',
+    '...kddddddbwkbbmmmmmmmmmbwkbbddddddk..',
     '...kddddddBBkBBmmmmmmmmmBBkBBddddddk..',
     '...kddddddmmmmmmmmmmmmmmmmmmmddddddk..',
+    '...kddddddmmmmmmmmmmmmmmmmmmmddddddk..',
     '...kddddddmmmmmmmcccccmmmmmmmddddddk..',
-    '...kddddddmmmmmcccccccccmmmmmddddddk..',
-    '...kdddddWWWmmmccceeecccmmmWWWdddddk..',
-    '....kdddddmmmmcccccecccccmmmmdddddk...',
-    '....kdWWWddmmmccccckcccccmmmddWWWdk...',
-    '...kWWdddddmmmccckkckkcccmmmdddddWWk..',
-    '....kkkdddddmmmcccccccccmmmdddddkkk...',
-    '.......kdddddmmcccccccccmmdddddk......',
-    '........kdddddmmmcccccmmmdddddk.......',
-    '.........kddddddmmmmmmmddddddk........',
-    '..........kkdddddddddddddddkk.........',
+    '....kdddddmmmmmccceeecccmmmmmdddddk...',
+    '....kddWWWWWmmmcccceccccmmmmWWWWWdk...',
+    '....WWWdddmmmmccccckcccccmmmmddddWWW..',
+    '......kdWWWWmmccckkckkcccmmmWWWWk.....',
+    '....WWWWddddmmmcccccccccmmmddddkWWWW..',
+    '........kddddmmcccccccccmmddddk.......',
+    '.........kdddddmmcccccmmdddddk........',
+    '..........kkddddddmmmddddddkk.........',
     '............kkkdddddddddkkk...........',
     '...............kkkkkkkkk..............'
   ];
   ART.squish = [
-    '.......kkkkk...............kkkkk......',
-    '.......kccck...............kccck......',
-    '......kcccck..............kcccck......',
-    '......kccccck.............kccccck.....',
-    '.....kcccccck............kcccccck.....',
-    '.....kccccccck...........kccccccck....',
-    '....kcccDDccck.kkkkkkkkkkcccDDccck....',
-    '....kcccDDDccckdddddddddkcccDDDccck...',
-    '...kcccDDDDcccddddddddddcccDDDDccck...',
-    '...kcccDDDDDcccdddddddddcccDDDDDccck..',
-    '..kcccDDDDDDcccddddddddcccDDDDDDccck..',
-    '...kkkkkdddddddddddddddddddddddkkkk...',
-    '......kdddddddddddddddddddddddddk.....',
-    '.....kddddddddddmmmmmmmddddddddddk....',
-    '....kdddddddddmmmmmmmmmmmdddddddddk...',
-    '....kdddddkkkkkmmmmmmmmmkkkkkdddddk...',
-    '...kddddddkkkkkmmmmmmmmmkkkkkddddddk..',
-    '...kddddddBBkBBmmmmmmmmmBBkBBddddddk..',
-    '...kddddddBBkBBmmmmmmmmmBBkBBddddddk..',
+    '.....k...........................k....',
+    '....kck.........................kck...',
+    '....kcck.......................kcck...',
+    '....kccck.....................kccck...',
+    '....kcccck...................kcccck...',
+    '....kccDcck.................kccDcck...',
+    '....kccDDcck...............kccDDcck...',
+    '...kcccDDDcck..kkkkkkkkk..kccDDDccck..',
+    '...kcccDDDDcckkdddddddddkkccDDDDccck..',
+    '...kccDDDDDDdddddddddddddddDDDDDDcck..',
+    '...kccDDDDdddddddddddddddddddDDDDcck..',
+    '...kccDDDdddddddddddddddddddddDDDcck..',
+    '..kcccDDdddddddddddddddddddddddDDccck.',
+    '..kccccdddddddddddddddddddddddddcccck.',
+    '..kcckddddddddddddmmmddddddddddddkcck.',
+    '...kkddddddddddmmmmmmmmmddddddddddkk..',
+    '....kddddddddmmmmmmmmmmmmmddddddddk...',
+    '...kddddddddmmmmmmmmmmmmmmmddddddddk..',
+    '...kdddddddmkmmmmmmmmmmmmmkmdddddddk..',
+    '...kddddddmkmkmmmmmmmmmmmkmkmddddddk..',
+    '...kddddddkmmmkmmmmmmmmmkmmmkddddddk..',
     '...kddddddmmmmmmmmmmmmmmmmmmmddddddk..',
-    '...kddddddmmmmmmmcpppcmmmmmmmddddddk..',
-    '...kddddddmmmmmpppppppppmmmmmddddddk..',
-    '...kdddddWWWmmppeeeeeeeppmmWWWdddddk..',
-    '....kdddddmmmmpppeeeeepppmmmmdddddk...',
-    '....kdWWWddmmmpppppppppppmmmddWWWdk...',
-    '...kWWdddddmmmpppppppppppmmmdddddWWk..',
-    '....kkkdddddmmmPPPPPPPPPmmmdddddkkk...',
-    '.......kdddddmmcccpppcccmmdddddk......',
-    '........kdddddmmmcccccmmmdddddk.......',
-    '.........kddddddmmmmmmmddddddk........',
-    '..........kkdddddddddddddddkk.........',
+    '...kddddddmmmmmmmmmmmmmmmmmmmddddddk..',
+    '...kddddddmmmmmmmcmmmcmmmmmmmddddddk..',
+    '....kdddddmmmmmcPeeeeePcmmmmmdddddk...',
+    '....kddWWWWWmmmccPPPPPccmmmmWWWWWdk...',
+    '....WWWdddmmmmccccckcccccmmmmddddWWW..',
+    '......kdWWWWmmcckkkckkkccmmmWWWWk.....',
+    '....WWWWddddmmmcccccccccmmmddddkWWWW..',
+    '........kddddmmcccccccccmmddddk.......',
+    '.........kdddddmmcccccmmdddddk........',
+    '..........kkddddddmmmddddddkk.........',
     '............kkkdddddddddkkk...........',
     '...............kkkkkkkkk..............'
   ];
   ART.tongue = [
-    '.kkkkk.',
-    'kpppppk',
-    'kppPppk',
-    'kppPppk',
-    'kppPppk',
-    'kppPppk',
-    '.kpppk.',
-    '..kkk..'
+    'kpppk',
+    'kpPpk',
+    'kpPpk',
+    'kpPpk',
+    'kpppk',
+    '.kkk.'
+  ];
+  ART.fog = [
+    '......w......',
+    '...w.w.w.w...',
+    '..w.w.w.w.w..',
+    '.w.w.w.w.w.w.',
+    '..w.wwwww.w..',
+    '.w.wwwwwww.w.',
+    'w.w.wwwww.w.w',
+    '.w.wwwwwww.w.',
+    '..w.wwwww.w..',
+    '.w.w.w.w.w.w.',
+    '..w.w.w.w.w..',
+    '...w.w.w.w...',
+    '......w......'
+  ];
+  ART.smudge = [
+    'w.w.w',
+    '.w.w.',
+    'w.w.w',
+    '.w.w.',
+    '..w..'
   ];
   HAT_SPOTS.roombacat = [21, 0];
-  HAT_SPOTS.face = [13, 1];
-  HAT_SPOTS.squish = [13, 1];
+  HAT_SPOTS.face = [13, 3];
+  HAT_SPOTS.squish = [13, 3];
   // a bed of filtered noise (the Roomba's whir)
   function noiseBed(seconds, freq, q, vol) {
     try {
@@ -3535,7 +3557,8 @@
 
   // --- Nose Print: leave the mouse resting in the middle of the screen for 4 seconds (or tap with
   // two fingers on a phone) and Mookie's big face rises up and presses against the glass: nose
-  // squished flat, breath fogging it up, then a lick, and he's gone. The smudges fade after.
+  // squashed flat, eyes squeezed happily shut, breath fogging it up, then a little blep (mlem),
+  // and he's gone. The pixel smudges he left on the glass fade after.
   var faceTimer = null;
   document.addEventListener('mousemove', function (e) {
     clearTimeout(faceTimer);
@@ -3553,7 +3576,7 @@
     var vw = window.innerWidth, vh = window.innerHeight;
     var P = Math.max(5, Math.floor(Math.min(vw * 0.9, vh * 0.75) / 38));
     var size = artSize('face', P);
-    var pad = artRows('face').length - 33;          // (room for the Santa hat in December)
+    var pad = artRows('face').length - 34;          // (room for the Santa hat in December)
     var wrap = document.createElement('div');
     wrap.className = 'glass-face';
     wrap.setAttribute('aria-hidden', 'true');
@@ -3564,52 +3587,39 @@
     wrap.style.top = top + 'px';
     var img = artDiv('face', P);
     wrap.appendChild(img);
+    // the blep: hangs down out of his mouth, growing from the top
     var tongue = artDiv('tongue', P, 'glass-tongue');
-    tongue.style.left = (16 * P) + 'px';
-    tongue.style.top = ((24 + pad) * P) + 'px';
-    tongue.style.transform = 'translateY(' + (8 * P) + 'px) scaleY(0)';
+    tongue.style.left = (17 * P) + 'px';
+    tongue.style.top = ((27 + pad) * P) + 'px';
     wrap.appendChild(tongue);
     document.body.appendChild(wrap);
     void wrap.offsetWidth;
     wrap.classList.add('is-up');
-    var noseX = left + 19 * P, noseY = top + (23 + pad) * P;
     var smudges = [];
-    setTimeout(function () {                        // squish
+    var onGlass = function (name, gx, gy, cls) {    // pixel marks left on the glass (they stay after he goes)
+      var d = artDiv(name, P, cls);
+      d.style.left = Math.round(left + gx * P) + 'px';
+      d.style.top = Math.round(top + (gy + pad) * P) + 'px';
+      document.body.appendChild(d);
+      smudges.push(d);
+      return d;
+    };
+    setTimeout(function () {                        // presses up against the glass: nose squashed, eyes squeezed
       setArt(img, 'squish', P);
       wrap.classList.add('is-pressed');
       playSample('purr', 0.5);
-      var fog = document.createElement('div');
-      fog.className = 'glass-fog';
-      fog.setAttribute('aria-hidden', 'true');
-      var fs = 16 * P;
-      fog.style.width = fog.style.height = fs + 'px';
-      fog.style.left = Math.round(noseX - fs / 2) + 'px';
-      fog.style.top = Math.round(noseY - fs / 2) + 'px';
-      fog.style.backgroundImage = 'url(' + rocketImages().puffs[2] + ')';
-      document.body.appendChild(fog);
-      smudges.push(fog);
+      onGlass('fog', 13, 18, 'glass-fog');          // his breath fogging it up
     }, 900);
-    setTimeout(function () {                        // a lick, up the glass
-      tongue.style.transform = 'translateY(' + (-10 * P) + 'px) scaleY(1)';
-      var streak = document.createElement('div');
-      streak.className = 'lick-streak';
-      streak.setAttribute('aria-hidden', 'true');
-      streak.style.left = Math.round(noseX - 3 * P) + 'px';
-      streak.style.width = (6 * P) + 'px';
-      streak.style.top = Math.round(noseY - 9 * P) + 'px';
-      streak.style.height = (12 * P) + 'px';
-      document.body.appendChild(streak);
-      smudges.push(streak);
-      popWord('*lick*', noseX, noseY - 14 * P);
-    }, 1900);
-    setTimeout(function () { tongue.style.transform = 'translateY(' + (8 * P) + 'px) scaleY(0)'; }, 2450);
-    setTimeout(function () { setArt(img, 'face', P); wrap.classList.remove('is-pressed'); }, 2900);
-    setTimeout(function () { wrap.classList.remove('is-up'); }, 3300);
-    setTimeout(function () { wrap.remove(); releaseMookie('face'); }, 4000);
-    setTimeout(function () {                        // the smudges on the glass fade away
-      smudges.forEach(function (s) { s.classList.add('is-gone'); });
-      setTimeout(function () { smudges.forEach(function (s) { s.remove(); }); }, 2600);
-    }, 4500);
+    setTimeout(function () { tongue.classList.add('is-out'); popWord('mlem', left + 19.5 * P, top + (14 + pad) * P); }, 1800);
+    setTimeout(function () { tongue.classList.add('is-licking'); }, 2150);
+    setTimeout(function () { tongue.classList.remove('is-out', 'is-licking'); onGlass('smudge', 17, 26, 'glass-smudge'); }, 2900);
+    setTimeout(function () { setArt(img, 'face', P); wrap.classList.remove('is-pressed'); }, 3200);
+    setTimeout(function () { wrap.classList.remove('is-up'); }, 3600);
+    setTimeout(function () { wrap.remove(); releaseMookie('face'); }, 4300);
+    setTimeout(function () {                        // the smudges fade away
+      smudges.forEach(function (d) { d.classList.add('is-gone'); });
+      setTimeout(function () { smudges.forEach(function (d) { d.remove(); }); }, 2600);
+    }, 5200);
   }
   if (hashHas('face')) setTimeout(glassFace, 1000);
 
