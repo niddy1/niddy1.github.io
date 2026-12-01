@@ -3085,6 +3085,7 @@
   MOOKIE_PAL.L = '#4dff88';
   MOOKIE_PAL.p = '#e88aa8';
   MOOKIE_PAL.P = '#c45a7c';
+  MOOKIE_PAL.f = '#2c1b0e';                 // the near-black of his muzzle
   ART.loafAwake = [
     '..................................',
     '..................................',
@@ -3173,76 +3174,76 @@
     '....kk..'
   ];
   ART.face = [
-    '.....k...........................k....',
-    '....kck.........................kck...',
-    '....kcck.......................kcck...',
-    '....kccck.....................kccck...',
-    '....kcccck...................kcccck...',
-    '....kccDcck.................kccDcck...',
-    '....kccDDcck...............kccDDcck...',
-    '...kcccDDDcck..kkkkkkkkk..kccDDDccck..',
-    '...kcccDDDDcckkdddddddddkkccDDDDccck..',
-    '...kccDDDDDDdddddddddddddddDDDDDDcck..',
-    '...kccDDDDdddddddddddddddddddDDDDcck..',
-    '...kccDDDdddddddddddddddddddddDDDcck..',
-    '..kcccDDdddddddddddddddddddddddDDccck.',
-    '..kccccdddddddddddddddddddddddddcccck.',
-    '..kcckddddddddddddmmmddddddddddddkcck.',
-    '...kkddddddddddmmmmmmmmmddddddddddkk..',
-    '....kddddddddmmmmmmmmmmmmmddddddddk...',
-    '...kddddddddmmmmmmmmmmmmmmmddddddddk..',
-    '...kddddddkkkkkmmmmmmmmmkkkkkddddddk..',
-    '...kddddddbwkbbmmmmmmmmmbwkbbddddddk..',
-    '...kddddddBBkBBmmmmmmmmmBBkBBddddddk..',
-    '...kddddddmmmmmmmmmmmmmmmmmmmddddddk..',
-    '...kddddddmmmmmmmmmmmmmmmmmmmddddddk..',
-    '...kddddddmmmmmmmcccccmmmmmmmddddddk..',
-    '....kdddddmmmmmccceeecccmmmmmdddddk...',
-    '....kddWWWWWmmmcccceccccmmmmWWWWWdk...',
-    '....WWWdddmmmmccccckcccccmmmmddddWWW..',
-    '......kdWWWWmmccckkckkcccmmmWWWWk.....',
-    '....WWWWddddmmmcccccccccmmmddddkWWWW..',
-    '........kddddmmcccccccccmmddddk.......',
-    '.........kdddddmmcccccmmdddddk........',
-    '..........kkddddddmmmddddddkk.........',
-    '............kkkdddddddddkkk...........',
-    '...............kkkkkkkkk..............'
+    '.....kck......................kck.....',
+    '.....kck......................kck.....',
+    '.....kcck....................kcck.....',
+    '.....kccck..................kccck.....',
+    '....kcccck..................kcccck....',
+    '....kcDDcck................kccDDck....',
+    '....kcDDcck................kccDDck....',
+    '....kcDDDcck....kkkkkk....kccDDDck....',
+    '...kccDDDDcckkkkddmmddkkkkccDDDDcck...',
+    '...kcDDDDDcckdddddmmdddddkccDDDDDck...',
+    '...kcDDDDDdddddddmmmmdddddddDDDDDck...',
+    '...kcDDDDddddddddmmmmddddddddDDDDck...',
+    '..kccDDDdddddddddmmmmdddddddddDDDcck..',
+    '..kccccdddddddddmmmmmmdddddddddcccck..',
+    '..kcccddddddddddmmmmmmddddddddddccck..',
+    '.kckkdddddddddddmmmmmmdddddddddddkkck.',
+    '..kkddddddddddddmmmmmmddddddddddddkk..',
+    '...kddddmmmmmmmmmccccmmmmmmmmmddddk...',
+    '...kdddmkbbkbbmmmccccmmmbbkbbkmdddk...',
+    '..kddddmbbbkbwbkcccccckbwbkbbbmddddk..',
+    '..kdddmmbbbkbbbkcccccckbbbkbbbmmdddk..',
+    '..kddddmkBBkBBBmccccccmBBBkBBkmddddk..',
+    '..kddddmmmkkBkmccccccccmkBkkmmmddddk..',
+    '...kdddddmmmmmccccccccccmmmmmdddddk...',
+    '...kddddddddmcccffffffcccmddddddddk...',
+    '...kddddddddmccffeeeeffccmddddddddk...',
+    '....kwwwWWWdmccfffeefffccmdWWWwwwk....',
+    '..wwwdddddddmccfffeefffccmdddddddwww..',
+    '.....kdwWWWdmccffkffkffccmdWWWwdk.....',
+    '..wwwwwdddddmccccffffccccmdddddwwwww..',
+    '.......kddddmccccccccccccmddddk.......',
+    '........kkdmmccccccccccccmmdkk........',
+    '..........kkmccccccccccccmkk..........',
+    '............kkkkcccccckkkk............'
   ];
   ART.squish = [
-    '.....k...........................k....',
-    '....kck.........................kck...',
-    '....kcck.......................kcck...',
-    '....kccck.....................kccck...',
-    '....kcccck...................kcccck...',
-    '....kccDcck.................kccDcck...',
-    '....kccDDcck...............kccDDcck...',
-    '...kcccDDDcck..kkkkkkkkk..kccDDDccck..',
-    '...kcccDDDDcckkdddddddddkkccDDDDccck..',
-    '...kccDDDDDDdddddddddddddddDDDDDDcck..',
-    '...kccDDDDdddddddddddddddddddDDDDcck..',
-    '...kccDDDdddddddddddddddddddddDDDcck..',
-    '..kcccDDdddddddddddddddddddddddDDccck.',
-    '..kccccdddddddddddddddddddddddddcccck.',
-    '..kcckddddddddddddmmmddddddddddddkcck.',
-    '...kkddddddddddmmmmmmmmmddddddddddkk..',
-    '....kddddddddmmmmmmmmmmmmmddddddddk...',
-    '...kddddddddmmmmmmmmmmmmmmmddddddddk..',
-    '...kdddddddmkmmmmmmmmmmmmmkmdddddddk..',
-    '...kddddddmkmkmmmmmmmmmmmkmkmddddddk..',
-    '...kddddddkmmmkmmmmmmmmmkmmmkddddddk..',
-    '...kddddddmmmmmmmmmmmmmmmmmmmddddddk..',
-    '...kddddddmmmmmmmmmmmmmmmmmmmddddddk..',
-    '...kddddddmmmmmmmcmmmcmmmmmmmddddddk..',
-    '....kdddddmmmmmcEeeeeeEcmmmmmdddddk...',
-    '....kddWWWWWmmmccEEEEEccmmmmWWWWWdk...',
-    '....WWWdddmmmmccccckcccccmmmmddddWWW..',
-    '......kdWWWWmmcckkkckkkccmmmWWWWk.....',
-    '....WWWWddddmmmcccccccccmmmddddkWWWW..',
-    '........kddddmmcccccccccmmddddk.......',
-    '.........kdddddmmcccccmmdddddk........',
-    '..........kkddddddmmmddddddkk.........',
-    '............kkkdddddddddkkk...........',
-    '...............kkkkkkkkk..............'
+    '.....kck......................kck.....',
+    '.....kck......................kck.....',
+    '.....kcck....................kcck.....',
+    '.....kccck..................kccck.....',
+    '....kcccck..................kcccck....',
+    '....kcDDcck................kccDDck....',
+    '....kcDDcck................kccDDck....',
+    '....kcDDDcck....kkkkkk....kccDDDck....',
+    '...kccDDDDcckkkkddmmddkkkkccDDDDcck...',
+    '...kcDDDDDcckdddddmmdddddkccDDDDDck...',
+    '...kcDDDDDdddddddmmmmdddddddDDDDDck...',
+    '...kcDDDDddddddddmmmmddddddddDDDDck...',
+    '..kccDDDdddddddddmmmmdddddddddDDDcck..',
+    '..kccccdddddddddmmmmmmdddddddddcccck..',
+    '..kcccddddddddddmmmmmmddddddddddccck..',
+    '.kckkdddddddddddmmmmmmdddddddddddkkck.',
+    '..kkddddddddddddmmmmmmddddddddddddkk..',
+    '...kddddmmmmmmmmmccccmmmmmmmmmddddk...',
+    '...kdddmmmmmmmmmmccccmmmmmmmmmmdddk...',
+    '..kddddmffkfmmmmccccccmmmmkfffmddddk..',
+    '..kdddmmfkfkfffmccccccmffkfkffmmdddk..',
+    '..kddddmkmmmkmmmccccccmmkmmmkmmddddk..',
+    '..kddddmmmmmmmmccccccccmmmmmmmmddddk..',
+    '...kdddddmmmmmccccccccccmmmmmdddddk...',
+    '...kddddddddmcccffffffcccmddddddddk...',
+    '...kddddddddmcceeeeeeeeccmddddddddk...',
+    '....kwwwWWWdmcceeeeeeeeccmdWWWwwwk....',
+    '..wwwdddddddmccfkkkkkkfccmdddddddwww..',
+    '.....kdwWWWdmccffffffffccmdWWWwdk.....',
+    '..wwwwwdddddmccccffffccccmdddddwwwww..',
+    '.......kddddmccccccccccccmddddk.......',
+    '........kkdmmccccccccccccmmdkk........',
+    '..........kkmccccccccccccmkk..........',
+    '............kkkkcccccckkkk............'
   ];
   ART.tongue = [
     '..kkkkk..',
@@ -3625,7 +3626,7 @@
     // one big lick: the tongue comes up out of his mouth, flat against the glass
     var tongue = artDiv('tongue', P, 'glass-tongue');
     tongue.style.left = (15 * P) + 'px';
-    tongue.style.top = ((21 + pad) * P) + 'px';
+    tongue.style.top = ((22 + pad) * P) + 'px';
     wrap.appendChild(tongue);
     document.body.appendChild(wrap);
     void wrap.offsetWidth;
@@ -3643,10 +3644,10 @@
       setArt(img, 'squish', P);
       wrap.classList.add('is-pressed');
       playSample('purr', 0.5);
-      onGlass('fog', 13, 18, 'glass-fog');          // his breath fogging it up
+      onGlass('fog', 13, 19, 'glass-fog');          // his breath fogging it up
     }, 900);
     setTimeout(function () { tongue.classList.add('is-out'); popWord('*lick*', left + 19.5 * P, top + (13 + pad) * P); }, 1800);
-    setTimeout(function () { tongue.classList.remove('is-out'); onGlass('smudge', 16, 21, 'glass-smudge'); }, 2750);
+    setTimeout(function () { tongue.classList.remove('is-out'); onGlass('smudge', 16, 22, 'glass-smudge'); }, 2750);
     setTimeout(function () { setArt(img, 'face', P); wrap.classList.remove('is-pressed'); }, 3200);
     setTimeout(function () { wrap.classList.remove('is-up'); }, 3600);
     setTimeout(function () { wrap.remove(); releaseMookie('face'); }, 4300);
