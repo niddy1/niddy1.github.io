@@ -51,9 +51,10 @@
     hide: 'Hide and Seek',
     treats: 'Treat Yo Self',
     face: 'Nose Print',
-    thief: 'Stop, Thief!'
+    thief: 'Stop, Thief!',
+    moto: 'Born to Be Wild'
   };
-  var EGG_ORDER = ['konami', 'flyby', 'chirp', 'marathon', 'blessing', 'purr', 'laser', 'rainbow', 'kraven', 'hissy', 'bop', 'scrollmaster', 'gravity', 'nap', 'box', 'keyboard', 'surf', 'roomba', 'hide', 'treats', 'face', 'thief'];
+  var EGG_ORDER = ['konami', 'flyby', 'chirp', 'marathon', 'blessing', 'purr', 'laser', 'rainbow', 'kraven', 'hissy', 'bop', 'scrollmaster', 'gravity', 'nap', 'box', 'keyboard', 'surf', 'roomba', 'hide', 'treats', 'face', 'thief', 'moto'];
   var eggsFound = {};
   var eggQueue = [];
   var eggBusy = false;
@@ -1029,8 +1030,8 @@
         chirpHold = 0;
         runner.classList.remove('is-watching');
         runner.hidden = true;
-        mookieAct = 'box';
-        go(runX, runWidth);
+        mookieAct = toBoxAct;
+        go(runX, runWidth, runDir);
         return;
       }
       var still = chirpHold > 0;           // stopped to chirp at a passing bird
@@ -1055,7 +1056,8 @@
       requestAnimationFrame(runnerTick);
     };
     var toBox = null;
-    runnerGoToBox = function (go) { toBox = go; };
+    var toBoxAct = 'box';
+    runnerGoToBox = function (go, act) { toBox = go; toBoxAct = act || 'box'; };   // (the box, or the motorbike)
     var turnRunner = function (dir) {
       runDir = dir;
       runner.classList.toggle('is-left', dir < 0);
@@ -2170,7 +2172,8 @@
     w.className = 'cat-sfx is-mew';
     w.setAttribute('aria-hidden', 'true');
     w.textContent = text;
-    w.style.left = Math.round(x) + 'px';
+    var edge = Math.min(140, window.innerWidth * 0.22);     // keep the words on screen
+    w.style.left = Math.round(Math.max(edge, Math.min(window.innerWidth - edge, x))) + 'px';
     w.style.top = Math.round(y) + 'px';
     document.body.appendChild(w);
     setTimeout(function () { w.remove(); }, 1300);
@@ -3778,6 +3781,330 @@
       if (cursorThief()) thiefDue = now + 150000 + Math.random() * 90000;
     }, 500);
   }
+
+  // --- Born to Be Wild: type "vroom" (more o's, more speed: "vroooooom"), or on a phone hold a
+  // finger still for half a second then drag it sideways like a throttle, or press V while the
+  // running cat is out and he hops on mid-run. Mookie roars across on a pixel motorbike in
+  // goggles, ears streaming back, exhaust puffing: a wheelie (VROOM VROOM!), a ramp jump, a
+  // landing with a skid mark, and off he goes.
+  MOOKIE_PAL.h = '#ffe66b';                 // the headlight
+  ART.motoA = [
+    '......................kkk.........................',
+    '...................kkkccckkkkk....................',
+    '..................kcckkkDDcccck...................',
+    '...................kkcccccDDDDckkkk...............',
+    '.....................kkcccccdddddddk..............',
+    '.......................kkccdddddkkkdk.............',
+    '.........................kdddddkwGGkdk............',
+    '................kkkkkkkkkkdkkkkkGGGkk.............',
+    '......kkk....kkkmmmmmmmmmddddddkGGGkmk............',
+    '..k..kccck..kcmmmmmmmmmmmmdddddmkkkffek...........',
+    '.kckkkcccckkccmmmmmmmmmmmddddddmmmfffek...........',
+    '.kcccckkkccccddddddddddddddddddmmmffkk............',
+    '..kccck..kcckdddddddddddddccdddddmmkkk............',
+    '...kkk....kkkdddddddddddddcccccdcccYYkkkk.........',
+    '.............kddddddddddddcckkkkkkkYYkhhhk........',
+    '..........kkkkkdccdddddddddkkkk...kYYkhhhhk.......',
+    '.........krrrrkkcccdddddssssssskk.kYYYhhhk........',
+    '.........krrrrEEEcccEErrrrrrrrrrrk.kYYkkk.........',
+    '..........kkEEEEEcccEErrrrrrrrrrrk.kYYk...........',
+    '............kkkkkkcccrrrrrrrrrrrrk.kYYYk.kk.......',
+    '.........kkkk....kyccYYYYYYYYkkkk.krrkkkkrrk......',
+    '...k...kkkkkkkk..kyYyyyYyyyYyk.....kkkkkkkk.......',
+    '..kykkkkkYYYYkkkkkYyyyYyyyYyyk....kkkYYYYkkk......',
+    '..kyYYkkYkkykYkkyyyyyYyyyYyyyk....kkYkkykYkk......',
+    '...kYkkYk.kykkYkkyyyYyyyYyyyYk...kkYk.kykkYkk.....',
+    '....kkkYkkyykkYkkyyYyyyYyyyYyk...kkYkkyykkYkk.....',
+    '.....kkYyyyyyyykkkkkkkkkkkkkk....kkYyyyyyyykk.....',
+    '.....kkYkkyykkYkk................kkYkkyykkYkk.....',
+    '.....kkYk.kykkYkk................kkYk.kykkYkk.....',
+    '......kkYkkykYkk..................kkYkkykYkk......',
+    '......kkkYYYYkkk..................kkkYYYYkkk......',
+    '.......kkkkkkkk....................kkkkkkkk.......',
+    '.........kkkk........................kkkk.........',
+    '..................................................'
+  ];
+  ART.motoB = [
+    '......................kkk.........................',
+    '...................kkkccckkkkk....................',
+    '..................kcckkkDDcccck...................',
+    '...................kkcccccDDDDckkkk...............',
+    '.....................kkcccccdddddddk..............',
+    '.......................kkccdddddkkkdk.............',
+    '.........................kdddddkwGGkdk............',
+    '................kkkkkkkkkkdkkkkkGGGkk.............',
+    '.....kkk....kkkkmmmmmmmmmddddddkGGGkmk............',
+    '....kccck..kccmmmmmmmmmmmmdddddmkkkffek...........',
+    '..kkccccckkcccmmmmmmmmmmmddddddmmmfffek...........',
+    '.kccckkkcccckddddddddddddddddddmmmffkk............',
+    '.kcck...kcckkdddddddddddddccdddddmmkkk............',
+    '..kk.....kk.kdddddddddddddcccccdcccYYkkkk.........',
+    '.............kddddddddddddcckkkkkkkYYkhhhk........',
+    '..........kkkkkdccdddddddddkkkk...kYYkhhhhk.......',
+    '.........krrrrkkcccdddddssssssskk.kYYYhhhk........',
+    '.........krrrrEEEcccEErrrrrrrrrrrk.kYYkkk.........',
+    '..........kkEEEEEcccEErrrrrrrrrrrk.kYYk...........',
+    '............kkkkkkcccrrrrrrrrrrrrk.kYYYk.kk.......',
+    '.........kkkk....kyccYYYYYYYYkkkk.krrkkkkrrk......',
+    '...k...kkkkkkkk..kyYyyyYyyyYyk.....kkkkkkkk.......',
+    '..kykkkkkYYYYkkkkkYyyyYyyyYyyk....kkkYYYYkkk......',
+    '..kyYYkkYkkkkYkkyyyyyYyyyYyyyk....kkYkkkkYkk......',
+    '...kYkkYykkkkyYkkyyyYyyyYyyyYk...kkYykkkkyYkk.....',
+    '....kkkYkyyyykYkkyyYyyyYyyyYyk...kkYkyyyykYkk.....',
+    '.....kkYkkyykkYkkkkkkkkkkkkkk....kkYkkyykkYkk.....',
+    '.....kkYkyyyykYkk................kkYkyyyykYkk.....',
+    '.....kkYykkkkyYkk................kkYykkkkyYkk.....',
+    '......kkYkkkkYkk..................kkYkkkkYkk......',
+    '......kkkYYYYkkk..................kkkYYYYkkk......',
+    '.......kkkkkkkk....................kkkkkkkk.......',
+    '.........kkkk........................kkkk.........',
+    '..................................................'
+  ];
+  ART.ramp = [
+    '...........................kkO',
+    '........................kkkqqO',
+    '......................kkqqqoOO',
+    '...................kkkqqOOOOoO',
+    '................kkkqqqOOoooooO',
+    '..............kkqqqOooooooooOO',
+    '...........kkkqqooooooooOOOOoO',
+    '........kkkqqqooooooOOOOoooooO',
+    '......kkqqqoooooOOOOooooooooOO',
+    '...kkkqqooooOOOOooooooooOOOOoO',
+    'kkkqqqooOOOOooooooooOOOOoooooO',
+    'qqqoOOOOooooooooOOOOooooooooOO'
+  ];
+  HAT_SPOTS.motoA = [24, -2];
+  HAT_SPOTS.motoB = [24, -2];
+  // the engine: a buzzy sawtooth that revs up, putters along, revs for the wheelie and the jump,
+  // and drops away as he leaves
+  function engineSound(seconds, wheelieAt, jumpAt) {
+    try {
+      var ctx = unlockAudio();
+      if (!ctx) return;
+      var t0 = ctx.currentTime + 0.02;
+      var o = ctx.createOscillator(); o.type = 'sawtooth';
+      var f = o.frequency;
+      f.setValueAtTime(55, t0);
+      f.exponentialRampToValueAtTime(150, t0 + 0.45);
+      f.exponentialRampToValueAtTime(115, t0 + 0.8);
+      if (wheelieAt > 0.9) {
+        f.setValueAtTime(115, t0 + wheelieAt);
+        f.exponentialRampToValueAtTime(190, t0 + wheelieAt + 0.3);
+        f.exponentialRampToValueAtTime(125, t0 + wheelieAt + 0.8);
+      }
+      if (jumpAt > wheelieAt + 0.9) {
+        f.setValueAtTime(125, t0 + jumpAt);
+        f.exponentialRampToValueAtTime(210, t0 + jumpAt + 0.25);
+        f.exponentialRampToValueAtTime(120, t0 + jumpAt + 0.9);
+      }
+      f.exponentialRampToValueAtTime(70, t0 + seconds);
+      var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900;
+      var putt = ctx.createGain(); putt.gain.value = 0.6;          // the putter of the cylinders
+      var lfo = ctx.createOscillator(); lfo.frequency.value = 28;
+      var lfoAmt = ctx.createGain(); lfoAmt.gain.value = 0.4;
+      lfo.connect(lfoAmt); lfoAmt.connect(putt.gain);
+      var gn = ctx.createGain();
+      gn.gain.setValueAtTime(0.0001, t0);
+      gn.gain.exponentialRampToValueAtTime(0.13, t0 + 0.3);
+      gn.gain.setValueAtTime(0.13, t0 + seconds - 0.8);
+      gn.gain.exponentialRampToValueAtTime(0.0001, t0 + seconds);
+      o.connect(lp); lp.connect(putt); putt.connect(gn); gn.connect(ctx.destination);
+      o.start(t0); lfo.start(t0); o.stop(t0 + seconds + 0.05); lfo.stop(t0 + seconds + 0.05);
+    } catch (err) {}
+  }
+  var motoOn = false;
+  function moto(opts) {
+    opts = opts || {};
+    if (motoOn) return;
+    if (!opts.handed && !claimMookie('moto')) return;
+    motoOn = true;
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var P = artPx();
+    var size = artSize('motoA', P), w = size[0], h = size[1];
+    var rowsN = artRows('motoA').length, pad = rowsN - ART.motoA.length;
+    var dir = opts.dir || 1;
+    var speed = vw / 2.6 * Math.min(2, opts.boost || 1);
+    // three layers: the outer box moves; the middle one faces him left or right; the inner one tilts
+    // (wheelie, ramp) around the back wheel. (Tilting or flipping the moving box itself would also
+    // move where it is: see the notes about the Roomba.)
+    var el = document.createElement('div');
+    el.className = 'moto';
+    el.setAttribute('aria-hidden', 'true');
+    var flip = document.createElement('div');
+    flip.className = 'moto-flip';
+    flip.style.transform = 'scaleX(' + dir + ')';
+    var pic = artDiv('motoA', P, 'moto-pic');
+    pic.style.transformOrigin = (11 / 50 * 100).toFixed(1) + '% ' + ((32.7 + pad) / rowsN * 100).toFixed(1) + '%';
+    flip.appendChild(pic);
+    el.appendChild(flip);
+    el.style.width = w + 'px';
+    el.style.height = h + 'px';
+    document.body.appendChild(el);
+
+    // the ramp, a bit past halfway
+    var RP = Math.max(3, Math.round(P * 1.3));
+    var rs = artSize('ramp', RP), rw = rs[0], rh = rs[1];
+    var rampLeft = dir > 0 ? Math.round(vw * 0.62 - rw / 2) : Math.round(vw * 0.38 - rw / 2);
+    var ramp = artDiv('ramp', RP, 'moto-ramp');
+    ramp.style.left = rampLeft + 'px';
+    if (dir < 0) ramp.classList.add('is-left');
+    document.body.appendChild(ramp);
+    void ramp.offsetWidth;
+    ramp.classList.add('is-up');
+    var rampSurface = function (sx) {          // height of the ramp at screen x (0 off the ramp)
+      var u = (sx - rampLeft) / rw;
+      if (u < 0 || u > 1) return 0;
+      return (dir > 0 ? u : 1 - u) * (rh - RP);
+    };
+
+    var x = opts.startX !== undefined ? opts.startX : (dir > 0 ? -w : vw);
+    var lift = 0, vUp = 0, ang = 0, state = 'ride', wheelie = 0;
+    var wheelieStart = dir > 0 ? vw * 0.18 : vw * 0.82, wheelieDone = false;
+    var last = performance.now(), frameAt = 0, frame = 0, puffAt = 0, lineAt = 0;
+    var skid = null, skidFrom = 0, skidUntil = 0;
+    var dist = Math.abs((dir > 0 ? vw + w : -w) - x);
+    var tWheelie = Math.max(0, Math.abs(wheelieStart - (x + w / 2)) / speed);
+    var tJump = Math.max(0, Math.abs((dir > 0 ? rampLeft + rw : rampLeft) - (x + w / 2)) / speed);
+    engineSound(dist / speed + 0.4, tWheelie, tJump);
+    var tick = function (now) {
+      var dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      x += dir * speed * dt;
+      var cx = x + w / 2;
+      var rearX = dir > 0 ? x + w * 0.22 : x + w * 0.78;
+      var frontX = dir > 0 ? x + w * 0.78 : x + w * 0.22;
+      if (state === 'ride' || state === 'ramp') {
+        var onRamp = Math.max(rampSurface(rearX), rampSurface(frontX));
+        if (onRamp > 0) {
+          state = 'ramp';
+          lift = (rampSurface(rearX) + rampSurface(frontX)) / 2;
+          ang = -Math.atan2(rh - RP, rw) * 180 / Math.PI;
+        } else if (state === 'ramp') {
+          state = 'air';                                   // off the end of the ramp: airborne
+          vUp = speed * 0.55 + 260;
+          ramp.classList.remove('is-up');
+          setTimeout(function () { ramp.remove(); }, 700);
+        } else {
+          // the wheelie, a little way in
+          if (!wheelieDone && (dir > 0 ? cx >= wheelieStart : cx <= wheelieStart)) {
+            wheelieDone = true;
+            wheelie = 0.001;
+            popWord('VROOM VROOM!', cx, vh - h - 34);
+          }
+          if (wheelie > 0) {
+            wheelie += dt / 1.1;
+            ang = -16 * Math.sin(Math.min(1, wheelie) * Math.PI);
+            if (wheelie >= 1) { wheelie = 0; ang = 0; }
+          } else {
+            ang = 0;
+          }
+          lift = Math.random() < 0.3 ? 1 : 0;             // the engine rumbling
+        }
+      } else if (state === 'air') {
+        vUp -= 1900 * dt;
+        lift += vUp * dt;
+        ang += (8 - ang) * Math.min(1, dt * 2.5);         // nose drops a little as he comes down
+        if (lift <= 0) {
+          lift = 0;
+          ang = 0;
+          state = 'ride';
+          wheelieDone = true;
+          playCatSound(buildThud, 0.45);
+          for (var i = 0; i < 8; i++) {
+            dustPuff(cx + (Math.random() - 0.5) * w * 0.8, vh - P * 2, -dir * (30 + Math.random() * 90), -(5 + Math.random() * 25), 900 + Math.random() * 500, P * (5 + Math.random() * 3));
+          }
+          skid = document.createElement('div');                // a skid mark from the back tyre
+          skid.className = 'moto-skid';
+          skid.setAttribute('aria-hidden', 'true');
+          skid.style.height = Math.max(3, Math.round(P * 1.2)) + 'px';
+          skid.style.top = (vh - Math.max(3, Math.round(P * 1.2))) + 'px';
+          document.body.appendChild(skid);
+          skidFrom = rearX;
+          skidUntil = now + 450;
+        }
+      }
+      if (skid && now < skidUntil) {
+        skid.style.left = Math.round(Math.min(skidFrom, rearX)) + 'px';
+        skid.style.width = Math.round(Math.abs(rearX - skidFrom)) + 'px';
+      } else if (skid && !skid.classList.contains('is-gone')) {
+        var sk = skid;
+        sk.classList.add('is-gone');
+        setTimeout(function () { sk.remove(); }, 2600);
+      }
+      if (now - frameAt > 60) { frameAt = now; frame = 1 - frame; setArt(pic, frame ? 'motoB' : 'motoA', P); }
+      if (now - puffAt > 70) {                               // exhaust out of the back of the pipe
+        puffAt = now;
+        var ex = dir > 0 ? x + 3 * P : x + w - 3 * P;
+        dustPuff(ex, vh - h + (23 + pad) * P - lift, -dir * (40 + Math.random() * 50), -(10 + Math.random() * 25), 650, P * 4);
+      }
+      if (now - lineAt > 85) {                               // speed lines streaming off behind him
+        lineAt = now;
+        var ln = document.createElement('div');
+        ln.className = 'moto-line' + (dir < 0 ? ' is-left' : '');
+        ln.setAttribute('aria-hidden', 'true');
+        var lw = Math.round(w * (0.3 + Math.random() * 0.5));
+        ln.style.width = lw + 'px';
+        ln.style.height = Math.max(2, Math.round(P / 2)) + 'px';
+        ln.style.left = Math.round(dir > 0 ? x - lw * 0.6 : x + w - lw * 0.4) + 'px';
+        ln.style.top = Math.round(vh - h - lift + h * (0.15 + Math.random() * 0.55)) + 'px';
+        document.body.appendChild(ln);
+        setTimeout(function () { ln.remove(); }, 420);
+      }
+      el.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(vh - h - lift) + 'px)';
+      pic.style.transform = 'rotate(' + ang.toFixed(1) + 'deg)';
+      if ((dir > 0 && x > vw + w * 0.2) || (dir < 0 && x < -w * 1.2)) {
+        el.remove();
+        if (ramp.parentNode) { ramp.classList.remove('is-up'); setTimeout(function () { ramp.remove(); }, 700); }
+        if (skid && !skid.classList.contains('is-gone')) { skid.classList.add('is-gone'); var s2 = skid; setTimeout(function () { s2.remove(); }, 2600); }
+        motoOn = false;
+        releaseMookie('moto');
+        foundEgg('moto');
+        return;
+      }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+  // typed: v r o o (more o's = faster) m
+  var vroomTyped = '';
+  window.addEventListener('keydown', function (e) {
+    if (e.key.length !== 1 || e.ctrlKey || e.metaKey || e.altKey || inputish(e.target)) return;
+    var k = e.key.toLowerCase();
+    // V while the running cat is out: he hops on mid-run and stops taking orders
+    if (k === 'v' && !e.repeat && mookieAct === 'runner' && runnerGoToBox) {
+      runnerGoToBox(function (rx, width, rdir) {
+        var w = artSize('motoA', artPx())[0];
+        moto({ handed: true, startX: rx + width / 2 - w / 2, dir: rdir || 1 });
+      }, 'moto');
+    }
+    vroomTyped = (vroomTyped + k).slice(-20);
+    var m = /vro(o+)m$/.exec(vroomTyped);
+    if (m) {
+      vroomTyped = '';
+      moto({ boost: 1 + Math.max(0, m[1].length - 2) * 0.15 });
+    }
+  });
+  // on a phone: hold a finger still for half a second, then drag it sideways (the throttle)
+  var throttle = null;
+  document.addEventListener('touchstart', function (e) {
+    throttle = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY, t: performance.now(), ok: true } : null;
+  }, { passive: true });
+  document.addEventListener('touchmove', function (e) {
+    if (!throttle || !throttle.ok || e.touches.length !== 1) return;
+    var t = e.touches[0], held = performance.now() - throttle.t;
+    var dx = t.clientX - throttle.x, dy = t.clientY - throttle.y;
+    if (held < 450) {
+      if (Math.abs(dx) > 12 || Math.abs(dy) > 12) throttle.ok = false;   // moved too soon: just scrolling
+      return;
+    }
+    if (Math.abs(dy) > 70) { throttle.ok = false; return; }
+    if (Math.abs(dx) > 110) {
+      throttle.ok = false;
+      moto({ dir: dx > 0 ? 1 : -1 });
+    }
+  }, { passive: true });
+  if (hashHas('vroom')) setTimeout(function () { moto(); }, 1000);
 
   // Fun: when you switch to another tab, the tab's title tries to get you back.
   var homeTitle = document.title;

@@ -1294,6 +1294,49 @@ html.cursor-stolen, html.cursor-stolen * { cursor: none !important; }
 }
 .walker .walker-sprite { transform-origin: 50% 100%; }
 
+/* Born to Be Wild: the bike (outer box moves, .moto-flip faces it, .moto-pic tilts), ramp, speed lines, skid */
+.moto {
+  position: fixed;
+  left: 0; top: 0;
+  z-index: 22;
+  pointer-events: none;
+}
+.moto-flip { position: absolute; inset: 0; }
+.moto-pic { position: absolute; left: 0; top: 0; }
+.moto-ramp {
+  position: fixed;
+  bottom: 0;
+  z-index: 21;
+  transform: translateY(105%);
+  transition: transform 500ms steps(5, end);
+}
+.moto-ramp.is-up { transform: translateY(0); }
+.moto-ramp.is-left { scale: -1 1; }
+.moto-line {
+  position: fixed;
+  z-index: 21;
+  pointer-events: none;
+  background: rgba(27, 19, 12, 0.5);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+  animation: moto-line 420ms steps(4, end) forwards;
+}
+@keyframes moto-line {
+  from { opacity: 0.9; translate: 0 0; }
+  to   { opacity: 0; translate: -50px 0; }
+}
+.moto-line.is-left { animation-name: moto-line-left; }
+@keyframes moto-line-left {
+  from { opacity: 0.9; translate: 0 0; }
+  to   { opacity: 0; translate: 50px 0; }
+}
+.moto-skid {
+  position: fixed;
+  z-index: 19;
+  pointer-events: none;
+  background: repeating-linear-gradient(90deg, rgba(27, 19, 12, 0.75) 0 6px, rgba(27, 19, 12, 0.45) 6px 9px);
+}
+.moto-skid.is-gone { transition: opacity 2.5s steps(10, end); opacity: 0; }
+
 /* a bird that has been shot: wings stop flapping */
 .bird.is-hit .bird-sprite {
   animation: none;
