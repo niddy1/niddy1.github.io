@@ -1337,6 +1337,33 @@ html.cursor-stolen, html.cursor-stolen * { cursor: none !important; }
 }
 .moto-skid.is-gone { transition: opacity 2.5s steps(10, end); opacity: 0; }
 
+/* Loop-de-Loop: the plane (outer box moves, .plane-rot turns to his heading, .plane-pic rolls) and the hint */
+.plane {
+  position: fixed;
+  left: 0; top: 0;
+  z-index: 24;
+  pointer-events: none;
+}
+.plane-rot { position: absolute; inset: 0; }
+.plane-pic { position: absolute; left: 0; top: 0; }
+.plane-hint {
+  position: fixed;
+  left: 50%; bottom: 18px;
+  z-index: 40;
+  transform: translateX(-50%);
+  max-width: 90vw;
+  padding: 8px 12px;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 11px;
+  line-height: 1.6;
+  text-align: center;
+  color: #fff;
+  background: rgba(27, 19, 12, 0.85);
+  box-shadow: 0 0 0 3px #1b130c, 0 0 0 5px #ffd23f;
+  pointer-events: none;
+}
+.plane-hint.is-gone { transition: opacity 600ms steps(4, end); opacity: 0; }
+
 /* a bird that has been shot: wings stop flapping */
 .bird.is-hit .bird-sprite {
   animation: none;

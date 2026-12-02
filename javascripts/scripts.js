@@ -52,9 +52,10 @@
     treats: 'Treat Yo Self',
     face: 'Nose Print',
     thief: 'Stop, Thief!',
-    moto: 'Born to Be Wild'
+    moto: 'Born to Be Wild',
+    plane: 'Loop-de-Loop'
   };
-  var EGG_ORDER = ['konami', 'flyby', 'chirp', 'marathon', 'blessing', 'purr', 'laser', 'rainbow', 'kraven', 'hissy', 'bop', 'scrollmaster', 'gravity', 'nap', 'box', 'keyboard', 'surf', 'roomba', 'hide', 'treats', 'face', 'thief', 'moto'];
+  var EGG_ORDER = ['konami', 'flyby', 'chirp', 'marathon', 'blessing', 'purr', 'laser', 'rainbow', 'kraven', 'hissy', 'bop', 'scrollmaster', 'gravity', 'nap', 'box', 'keyboard', 'surf', 'roomba', 'hide', 'treats', 'face', 'thief', 'moto', 'plane'];
   var eggsFound = {};
   var eggQueue = [];
   var eggBusy = false;
@@ -4121,6 +4122,271 @@
     }
   }, { passive: true });
   if (hashHas('vroom')) setTimeout(function () { moto(); }, 1000);
+
+  // --- Loop-de-Loop: type "fly" (or on a phone, draw a quick circle with your finger) and Mookie
+  // takes off in a red biplane, leather cap and pilot goggles on, scarf flapping. YOU fly him:
+  // up/down arrows (or W/S) are the stick, nose up / nose down, the way a pilot thinks (hold up
+  // and he goes all the way round). On a phone, keep a finger on the screen and he steers toward
+  // it. He leaves a smoke trail, so you can see your loops. Flying left upside down? He rolls
+  // himself the right way up. Bonk off the ground or the sky. Esc to land, or he heads home when
+  // you leave him alone for a bit. The notepad only crosses it off once you've done a full loop.
+  MOOKIE_PAL.n = '#7a4a22';                 // the leather flying cap
+  MOOKIE_PAL.N = '#5a3416';
+  ART.planeA = [
+    '..................................................',
+    '...................k...kkk........................',
+    '..................kckkknnnkk.kkkkkkkkkkkkkkkkk....',
+    '..................kccnnnnnnnkqqqqqqqqqqqqqqqqqk...',
+    '..k................knnnndkkkdoooooooooooooooook...',
+    '.krk...............kNNNNkwGGkkkkOOkkkkkkkOkkOk....',
+    '..krk..............kddddkGGGk..kOkk.....kOkkOk....',
+    '..krrk........k....kddddkGGGk.kkOkOk....kOkkOk....',
+    '..krrrk......kwkk..kdddddkkkfkekOkkk....kOkkOk....',
+    '..krrrrkk..kkwwwwkkkdddddmmmfkekOkkOk...kOkkOk....',
+    '..krrrrrwkkwwWkWWwwwwdddddmmkkkkOkkkkkkkkOkkOk....',
+    '..krrrrrrwwwrrrrrrrkkkkkkkkkrrrrOrrrOrryYOykOk....',
+    'kkkrrrkkrrrrrrrrrrrrrrrrrrrrrrssOssssssYyOYkk.....',
+    'qqqqrrrrrrrrrrrrrrrrrrrrrrrrrrrrOrrrrOryyOykk.....',
+    'kkkrrrrrrrrrrrrrrrrrrrrrrrrrrrrrOrrrrrryYOykk.....',
+    '..krrrrrrrrrrrrrrrrrrrrrrrrrrrrrOrrrrrOYyOYkk.....',
+    '...kkkRRRRRRRRRRRRRRRRRRRRRRRRRRORRRRRRyyOykk.....',
+    '......kkkkkkRRRRRRRRRRRRRRRRRRRRORRRRRRyYOykOk....',
+    '............kkkkkkkkkkkkkkqqqqqqqqqqqqqqqqqkOk....',
+    '.........................koooooooooooooooookOk....',
+    '..........................kkkkkOkkkkOkkkkkkkOk....',
+    '..............................kOk..kOk.....kOk....',
+    '..............................kOkkkkOk.....kOk....',
+    '...............................kkkkkOk.....kOk....',
+    '...............................kkYYkk......kOk....',
+    '...............................kkkkk........k.....',
+    '................................kkk...............',
+    '..................................................'
+  ];
+  ART.planeB = [
+    '..................................................',
+    '...................k...kkk........................',
+    '..................kckkknnnkk.kkkkkkkkkkkkkkkkk....',
+    '..................kccnnnnnnnkqqqqqqqqqqqqqqqqqk...',
+    '..k................knnnndkkkdoooooooooooooooook...',
+    '.krk...............kNNNNkwGGkkkkOOkkkkkkkOkkkk....',
+    '..krk..............kddddkGGGk..kOkk.....kOk.......',
+    '..krrk............kkddddkGGGk.kkOkOk....kOk.......',
+    '..krrrk...kkkk...kwwdddddkkkfkekOkkk....kOk.kk....',
+    '..krrrrk.kwwwwk.kwWWdddddmmmfkekOkkOk...kOkkWWk...',
+    '..krrrrrkwWwWWwkwwkkkdddddmmkkkkOkkkkkkkkOkkWk....',
+    '..krrrrrrWkkrrrrrrrkkkkkkkkkrrrrOrrrOrryYOykWWk...',
+    'kkkrrrkkrrrrrrrrrrrrrrrrrrrrrrssOssssssYyOYkWk....',
+    'qqqqrrrrrrrrrrrrrrrrrrrrrrrrrrrrOrrrrOryyOykWWk...',
+    'kkkrrrrrrrrrrrrrrrrrrrrrrrrrrrrrOrrrrrryYOykkk....',
+    '..krrrrrrrrrrrrrrrrrrrrrrrrrrrrrOrrrrrOYyOYkWWk...',
+    '...kkkRRRRRRRRRRRRRRRRRRRRRRRRRRORRRRRRyyOykWk....',
+    '......kkkkkkRRRRRRRRRRRRRRRRRRRRORRRRRRyYOykWWk...',
+    '............kkkkkkkkkkkkkkqqqqqqqqqqqqqqqqqkWk....',
+    '.........................koooooooooooooooookWWk...',
+    '..........................kkkkkOkkkkOkkkkkk.kk....',
+    '..............................kOk..kOk............',
+    '..............................kOkkkkOk............',
+    '...............................kkkkkOk............',
+    '...............................kkYYkk.............',
+    '...............................kkkkk..............',
+    '................................kkk...............',
+    '..................................................'
+  ];
+  HAT_SPOTS.planeA = [17, -3];
+  HAT_SPOTS.planeB = [17, -3];
+  // the engine: a buzzy drone with a propeller chop, a little higher when he's going faster
+  function planeDrone() {
+    var none = { stop: function () {}, rate: function () {} };
+    try {
+      var ctx = unlockAudio();
+      if (!ctx) return none;
+      var t0 = ctx.currentTime + 0.02;
+      var o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = 78;
+      var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 650;
+      var chop = ctx.createGain(); chop.gain.value = 0.65;
+      var lfo = ctx.createOscillator(); lfo.frequency.value = 17;
+      var lfoAmt = ctx.createGain(); lfoAmt.gain.value = 0.35;
+      lfo.connect(lfoAmt); lfoAmt.connect(chop.gain);
+      var gn = ctx.createGain();
+      gn.gain.setValueAtTime(0.0001, t0);
+      gn.gain.exponentialRampToValueAtTime(0.09, t0 + 0.6);
+      o.connect(lp); lp.connect(chop); chop.connect(gn); gn.connect(ctx.destination);
+      o.start(t0); lfo.start(t0);
+      return {
+        rate: function (k) { o.frequency.setTargetAtTime(70 + 30 * k, ctx.currentTime, 0.2); lfo.frequency.setTargetAtTime(14 + 8 * k, ctx.currentTime, 0.2); },
+        stop: function () {
+          var t = ctx.currentTime;
+          gn.gain.cancelScheduledValues(t);
+          gn.gain.setValueAtTime(Math.max(0.0001, gn.gain.value), t);
+          gn.gain.exponentialRampToValueAtTime(0.0001, t + 0.8);
+          o.stop(t + 0.85); lfo.stop(t + 0.85);
+        }
+      };
+    } catch (err) { return none; }
+  }
+  var flying = false;
+  function fly() {
+    if (flying || !claimMookie('plane')) return;
+    flying = true;
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var P = artPx();
+    var size = artSize('planeA', P), w = size[0], h = size[1];
+    var touchy = !canThieve;                                   // (no mouse: a phone or tablet)
+    // the outer box only moves; the middle one turns to his heading; the inner one rolls him
+    var el = document.createElement('div');
+    el.className = 'plane';
+    el.setAttribute('aria-hidden', 'true');
+    el.style.width = w + 'px';
+    el.style.height = h + 'px';
+    var rot = document.createElement('div');
+    rot.className = 'plane-rot';
+    var pic = artDiv('planeA', P, 'plane-pic');
+    rot.appendChild(pic);
+    el.appendChild(rot);
+    document.body.appendChild(el);
+    var hint = document.createElement('div');
+    hint.className = 'plane-hint';
+    hint.setAttribute('role', 'status');
+    hint.textContent = touchy ? 'keep a finger on the screen to steer' : '↑ ↓ (or W S) to fly · Esc to land';
+    document.body.appendChild(hint);
+    setTimeout(function () { hint.classList.add('is-gone'); setTimeout(function () { hint.remove(); }, 700); }, 5000);
+
+    var cx = -w / 2, cy = vh * 0.38, th = 0, roll = 1, rollFrom = 1, rollTo = 1, rollT = 1;
+    var base = Math.max(200, Math.min(420, vw * 0.28));
+    var RATE = 2.8;                                           // how fast the stick turns him (radians a second)
+    var keys = {}, target = null, lastInput = performance.now(), quietSince = performance.now();
+    var turned = 0, loops = 0, start = performance.now(), last = start, leaving = false;
+    var frameAt = 0, frame = 0, smokeAt = 0, bonkAt = 0;
+    var drone = planeDrone();
+    popWord('chocks away!', vw * 0.2, cy - h);
+
+    var onKey = function (e) {
+      var k = e.key;
+      var stick = k === 'ArrowUp' || k === 'ArrowDown' || k === 'w' || k === 'W' || k === 's' || k === 'S';
+      if (stick || k === 'ArrowLeft' || k === 'ArrowRight') e.preventDefault();   // (don't scroll the page)
+      if (k === 'Escape' && e.type === 'keydown') leaving = true;
+      if (!stick) return;
+      var up = k === 'ArrowUp' || k === 'w' || k === 'W';
+      keys[up ? 'up' : 'down'] = e.type === 'keydown';
+      lastInput = performance.now();
+    };
+    var onTouch = function (e) {
+      if (!e.touches.length) { target = null; return; }
+      target = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+      lastInput = performance.now();
+    };
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('keyup', onKey);
+    document.addEventListener('touchstart', onTouch, { passive: true });
+    document.addEventListener('touchmove', onTouch, { passive: true });
+    document.addEventListener('touchend', onTouch, { passive: true });
+
+    var tick = function (now) {
+      var dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      var before = th;
+      var input = (keys.up ? 1 : 0) - (keys.down ? 1 : 0);
+      if (leaving) {
+        // heading home: level out and fly off to the right
+        var dl = Math.atan2(Math.sin(-th), Math.cos(-th));
+        th += Math.max(-RATE * dt, Math.min(RATE * dt, dl * 0.8));
+      } else if (target) {
+        var want = Math.atan2(target.y - cy, target.x - cx);
+        var diff = Math.atan2(Math.sin(want - th), Math.cos(want - th));
+        th += Math.max(-RATE * dt, Math.min(RATE * dt, diff));
+      } else if (input) {
+        th -= input * RATE * dt * (roll >= 0 ? 1 : -1);      // the stick: nose toward his own head is "up"
+      }
+      if (input || target) quietSince = now;
+      // count how far round he's turned: a full turn is a loop
+      var d = Math.atan2(Math.sin(th - before), Math.cos(th - before));
+      turned += d;
+      if (Math.abs(turned) >= Math.PI * 2) {
+        turned -= (turned > 0 ? 1 : -1) * Math.PI * 2;
+        loops++;
+        popWord(loops === 1 ? 'loop-de-loop!' : pick(['wheee!', 'again!', 'loop-de-loop!', 'mrrrow!']), cx, cy - h);
+        playSample('chirp', 0.8);
+      }
+      if (now - quietSince > 1500) turned *= Math.pow(0.5, dt);   // a wander isn't a loop
+      // he rolls himself the right way up when he's been flying along upside down for a moment
+      var heading = Math.cos(th);
+      if (rollT >= 1 && now - quietSince > 700 && !leaving) {
+        if (heading < -0.35 && roll > 0) { rollFrom = 1; rollTo = -1; rollT = 0; }
+        else if (heading > 0.35 && roll < 0) { rollFrom = -1; rollTo = 1; rollT = 0; }
+      }
+      if (rollT < 1) {
+        rollT = Math.min(1, rollT + dt / 0.45);
+        roll = rollFrom + (rollTo - rollFrom) * (1 - Math.cos(rollT * Math.PI)) / 2;
+      }
+      // speed: quicker diving, slower climbing
+      var v = base * (1 + 0.3 * Math.sin(th));
+      drone.rate(v / base - 0.7);
+      cx += Math.cos(th) * v * dt;
+      cy += Math.sin(th) * v * dt;
+      if (!leaving) {
+        if (cx > vw + w / 2) cx = -w / 2;                    // round the screen and back again
+        if (cx < -w / 2) cx = vw + w / 2;
+      }
+      var half = h * 0.55;
+      if (cy < half && Math.sin(th) < 0) { cy = half; th = -th; }                 // bonk off the top
+      if (cy > vh - half && Math.sin(th) > 0) {                                     // and off the ground
+        cy = vh - half; th = -th;
+        if (now - bonkAt > 600) { bonkAt = now; playCatSound(buildThud, 0.35); popWord('bonk!', cx, cy - h); }
+      }
+      if (now - frameAt > 50) { frameAt = now; frame = 1 - frame; setArt(pic, frame ? 'planeB' : 'planeA', P); }
+      if (now - smokeAt > 55) {                               // a smoke trail from the tail
+        smokeAt = now;
+        var tx = cx - Math.cos(th) * w * 0.46, ty = cy - Math.sin(th) * w * 0.46;
+        dustPuff(tx, ty, -Math.cos(th) * 12, -Math.sin(th) * 12 - 6, 1900, P * 4);
+      }
+      el.style.transform = 'translate(' + Math.round(cx - w / 2) + 'px,' + Math.round(cy - h / 2) + 'px)';
+      rot.style.transform = 'rotate(' + (th * 180 / Math.PI).toFixed(1) + 'deg)';
+      pic.style.transform = 'scaleY(' + roll.toFixed(3) + ')';
+      // time to go home: Esc, a long flight, or nobody flying him for a while
+      if (!leaving && (now - start > 45000 || (now - start > 5000 && now - lastInput > 9000))) leaving = true;
+      if (leaving && (cx > vw + w || cx < -w * 1.5)) {
+        el.remove();
+        drone.stop();
+        window.removeEventListener('keydown', onKey);
+        window.removeEventListener('keyup', onKey);
+        document.removeEventListener('touchstart', onTouch);
+        document.removeEventListener('touchmove', onTouch);
+        document.removeEventListener('touchend', onTouch);
+        flying = false;
+        releaseMookie('plane');
+        if (loops > 0) foundEgg('plane');
+        return;
+      }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+  var flyTyped = '';
+  window.addEventListener('keydown', function (e) {
+    if (e.key.length !== 1 || e.ctrlKey || e.metaKey || e.altKey || inputish(e.target)) return;
+    flyTyped = (flyTyped + e.key.toLowerCase()).slice(-3);
+    if (flyTyped === 'fly') { flyTyped = ''; fly(); }
+  });
+  // on a phone: draw a quick circle with one finger (the path keeps turning the same way, all
+  // the way round, fast)
+  var circ = null;
+  document.addEventListener('touchstart', function (e) {
+    circ = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY, a: null, turn: 0, len: 0, t: performance.now() } : null;
+  }, { passive: true });
+  document.addEventListener('touchmove', function (e) {
+    if (!circ || e.touches.length !== 1 || flying) return;
+    var t = e.touches[0];
+    var dx = t.clientX - circ.x, dy = t.clientY - circ.y;
+    if (dx * dx + dy * dy < 64) return;
+    var a = Math.atan2(dy, dx);
+    if (circ.a !== null) circ.turn += Math.atan2(Math.sin(a - circ.a), Math.cos(a - circ.a));
+    circ.a = a;
+    circ.len += Math.sqrt(dx * dx + dy * dy);
+    circ.x = t.clientX; circ.y = t.clientY;
+    if (performance.now() - circ.t > 1800) { circ = null; return; }
+    if (Math.abs(circ.turn) > Math.PI * 1.8 && circ.len > 220) { circ = null; fly(); }
+  }, { passive: true });
+  if (hashHas('fly')) setTimeout(fly, 1000);
 
   // Fun: when you switch to another tab, the tab's title tries to get you back.
   var homeTitle = document.title;
