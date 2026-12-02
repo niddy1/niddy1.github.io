@@ -4373,7 +4373,7 @@
         landState = 'taxi';
         taxiV = base * 0.85;
         playCatSound(buildThud, 0.25);
-        playSample('applause', 0.8);                         // a round of applause for the pilot
+        playSample('applause', 0.3);                         // a round of applause for the pilot (kept quiet: no one wants a fright)
         for (var di = 0; di < 8; di++) {
           dustPuff(cx + (Math.random() - 0.5) * w * 0.6, vh - P * 2, -landDir * (30 + Math.random() * 90), -(5 + Math.random() * 25), 900 + Math.random() * 500, P * (4 + Math.random() * 3));
         }
