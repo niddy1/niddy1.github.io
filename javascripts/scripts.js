@@ -3943,24 +3943,35 @@
     document.body.appendChild(el);
 
     // the ramp, a bit past halfway
-    var RP = Math.max(3, Math.round(P * 1.3));
+    var narrow = vw <= 700;
+    var RP = narrow ? P : Math.round(P * 1.3);     // (a smaller ramp on phones, so the wheelie has room first)
     var rs = artSize('ramp', RP), rw = rs[0], rh = rs[1];
-    var rampLeft = dir > 0 ? Math.round(vw * 0.62 - rw / 2) : Math.round(vw * 0.38 - rw / 2);
+    var rampAt = narrow ? 0.68 : 0.62;
+    var rampLeft = dir > 0 ? Math.round(vw * rampAt - rw / 2) : Math.round(vw * (1 - rampAt) - rw / 2);
     var ramp = artDiv('ramp', RP, 'moto-ramp');
     ramp.style.left = rampLeft + 'px';
     if (dir < 0) ramp.classList.add('is-left');
     document.body.appendChild(ramp);
     void ramp.offsetWidth;
     ramp.classList.add('is-up');
-    var rampSurface = function (sx) {          // height of the ramp at screen x (0 off the ramp)
+    // the height of the ramp's top surface at screen x: 0 before it, null past the lip
+    var rampH = function (sx) {
       var u = (sx - rampLeft) / rw;
-      if (u < 0 || u > 1) return 0;
-      return (dir > 0 ? u : 1 - u) * (rh - RP);
+      if (dir < 0) u = 1 - u;
+      if (u < 0) return 0;
+      if (u > 1) return null;
+      return (u * 11 + 2) * RP;                   // (its top edge, outline included)
     };
+    var WB = 28 * P;                             // wheelbase: back wheel to front wheel
+    var gap = (rowsN - pad - 32.7) * P;          // the sprite's outline row under the tyres: drop it so the tyres touch
+    var slope = Math.atan2(11 * RP, rw);
 
     var x = opts.startX !== undefined ? opts.startX : (dir > 0 ? -w : vw);
+    // (if he hopped on already past the start of the ramp, there's no jump this time)
+    var jumped = dir > 0 ? x + w * 0.78 > rampLeft : x + w * 0.22 < rampLeft + rw;
+    if (jumped) ramp.remove();
     var lift = 0, vUp = 0, ang = 0, state = 'ride', wheelie = 0;
-    var wheelieStart = dir > 0 ? vw * 0.18 : vw * 0.82, wheelieDone = false;
+    var wheelieStart = dir > 0 ? vw * 0.08 : vw * 0.92, wheelieDone = false;   // early, so it's over well before the ramp
     var last = performance.now(), frameAt = 0, frame = 0, puffAt = 0, lineAt = 0;
     var skid = null, skidFrom = 0, skidUntil = 0;
     var dist = Math.abs((dir > 0 ? vw + w : -w) - x);
@@ -3975,16 +3986,21 @@
       var rearX = dir > 0 ? x + w * 0.22 : x + w * 0.78;
       var frontX = dir > 0 ? x + w * 0.78 : x + w * 0.22;
       if (state === 'ride' || state === 'ramp') {
-        var onRamp = Math.max(rampSurface(rearX), rampSurface(frontX));
-        if (onRamp > 0) {
-          state = 'ramp';
-          lift = (rampSurface(rearX) + rampSurface(frontX)) / 2;
-          ang = -Math.atan2(rh - RP, rw) * 180 / Math.PI;
-        } else if (state === 'ramp') {
-          state = 'air';                                   // off the end of the ramp: airborne
-          vUp = speed * 0.55 + 260;
+        var hr = rampH(rearX), hf = rampH(frontX);
+        if (state === 'ramp' && hr === null) {
+          state = 'air';                                   // back wheel off the lip: airborne
+          jumped = true;
+          vUp = speed * Math.tan(slope) * 1.15 + 140;
+          ang = -slope * 180 / Math.PI;
           ramp.classList.remove('is-up');
           setTimeout(function () { ramp.remove(); }, 700);
+        } else if (!jumped && (hf === null || hf > 0 || state === 'ramp')) {
+          // on the ramp: the back wheel sits on its surface, and the bike tips up to where the
+          // front wheel touches it (or holds the ramp's angle once the front is past the lip)
+          state = 'ramp';
+          wheelie = 0;
+          lift = hr || 0;
+          ang = hf === null ? -slope * 180 / Math.PI : -Math.atan2(hf - (hr || 0), WB) * 180 / Math.PI;
         } else {
           // the wheelie, a little way in
           if (!wheelieDone && (dir > 0 ? cx >= wheelieStart : cx <= wheelieStart)) {
@@ -3993,7 +4009,7 @@
             popWord('VROOM VROOM!', cx, vh - h - 34);
           }
           if (wheelie > 0) {
-            wheelie += dt / 1.1;
+            wheelie += dt / (narrow ? 0.6 : 0.8);
             ang = -16 * Math.sin(Math.min(1, wheelie) * Math.PI);
             if (wheelie >= 1) { wheelie = 0; ang = 0; }
           } else {
@@ -4051,7 +4067,7 @@
         document.body.appendChild(ln);
         setTimeout(function () { ln.remove(); }, 420);
       }
-      el.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(vh - h - lift) + 'px)';
+      el.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(vh - h - lift + gap) + 'px)';
       pic.style.transform = 'rotate(' + ang.toFixed(1) + 'deg)';
       if ((dir > 0 && x > vw + w * 0.2) || (dir < 0 && x < -w * 1.2)) {
         el.remove();
