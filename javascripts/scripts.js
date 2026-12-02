@@ -4255,7 +4255,7 @@
     var base = Math.max(200, Math.min(420, vw * 0.28));
     var RATE = 2.8;                                           // how fast the stick turns him (radians a second)
     var keys = {}, target = null, lastInput = performance.now(), quietSince = performance.now();
-    var turned = 0, loops = 0, start = performance.now(), last = start, leaving = false;
+    var turned = 0, loops = 0, start = performance.now(), last = start, leaving = false, comingBack = false;
     var frameAt = 0, frame = 0, smokeAt = 0, bonkAt = 0;
     var drone = planeDrone();
     popWord('chocks away!', vw * 0.2, cy - h);
@@ -4264,7 +4264,7 @@
       var k = e.key;
       var stick = k === 'ArrowUp' || k === 'ArrowDown' || k === 'w' || k === 'W' || k === 's' || k === 'S';
       if (stick || k === 'ArrowLeft' || k === 'ArrowRight') e.preventDefault();   // (don't scroll the page)
-      if (k === 'Escape' && e.type === 'keydown') leaving = true;
+      if (k === 'Escape' && e.type === 'keydown' && !leaving) { leaving = true; popWord('over and out!', cx, cy - h); }
       if (!stick) return;
       var up = k === 'ArrowUp' || k === 'w' || k === 'W';
       keys[up ? 'up' : 'down'] = e.type === 'keydown';
@@ -4287,10 +4287,17 @@
       var before = th;
       var input = (keys.up ? 1 : 0) - (keys.down ? 1 : 0);
       if (leaving) {
-        // heading home: level out and fly off to the right
-        var dl = Math.atan2(Math.sin(-th), Math.cos(-th));
-        th += Math.max(-RATE * dt, Math.min(RATE * dt, dl * 0.8));
-      } else if (target) {
+        // heading home: level out the way he's already facing and zoom off that side
+        var home = Math.cos(th) >= 0 ? 0 : Math.PI;
+        var dl = Math.atan2(Math.sin(home - th), Math.cos(home - th));
+        th += Math.max(-RATE * 1.6 * dt, Math.min(RATE * 1.6 * dt, dl));
+      } else if (cy < 0 || (comingBack && cy < h * 0.8)) {
+        // gone up off the top of the screen: he noses back down by himself till he's back in view
+        comingBack = true;
+        var glide = Math.cos(th) >= 0 ? 0.6 : Math.PI - 0.6;   // a gentle descent, still heading the same way
+        var downD = Math.atan2(Math.sin(glide - th), Math.cos(glide - th));
+        th += Math.max(-RATE * dt, Math.min(RATE * dt, downD));
+      } else if ((comingBack = false) || target) {
         var want = Math.atan2(target.y - cy, target.x - cx);
         var diff = Math.atan2(Math.sin(want - th), Math.cos(want - th));
         th += Math.max(-RATE * dt, Math.min(RATE * dt, diff));
@@ -4304,8 +4311,8 @@
       if (Math.abs(turned) >= Math.PI * 2) {
         turned -= (turned > 0 ? 1 : -1) * Math.PI * 2;
         loops++;
-        popWord(loops === 1 ? 'loop-de-loop!' : pick(['wheee!', 'again!', 'loop-de-loop!', 'mrrrow!']), cx, cy - h);
-        playSample('chirp', 0.8);
+        popWord(loops === 1 ? 'loop-de-loop!' : pick(['wheee!', 'again!', 'mrrrow!', 'meow!', 'wheeeee!']), cx, cy - h);
+        if (loops % 2) playSample('chirp', 0.8); else playSample('meow', 0.8, function () { playCatSound(buildMeow, 0.6); });
       }
       if (now - quietSince > 1500) turned *= Math.pow(0.5, dt);   // a wander isn't a loop
       // he rolls himself the right way up when he's been flying along upside down for a moment
@@ -4319,7 +4326,7 @@
         roll = rollFrom + (rollTo - rollFrom) * (1 - Math.cos(rollT * Math.PI)) / 2;
       }
       // speed: quicker diving, slower climbing
-      var v = base * (1 + 0.3 * Math.sin(th));
+      var v = base * (1 + 0.3 * Math.sin(th)) * (leaving ? 1.4 : 1);
       drone.rate(v / base - 0.7);
       cx += Math.cos(th) * v * dt;
       cy += Math.sin(th) * v * dt;
@@ -4328,7 +4335,6 @@
         if (cx < -w / 2) cx = vw + w / 2;
       }
       var half = h * 0.55;
-      if (cy < half && Math.sin(th) < 0) { cy = half; th = -th; }                 // bonk off the top
       if (cy > vh - half && Math.sin(th) > 0) {                                     // and off the ground
         cy = vh - half; th = -th;
         if (now - bonkAt > 600) { bonkAt = now; playCatSound(buildThud, 0.35); popWord('bonk!', cx, cy - h); }
