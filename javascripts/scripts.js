@@ -4224,34 +4224,46 @@
       };
     } catch (err) { return none; }
   }
-  // applause for a landing: lots of tiny claps (short bright bursts of noise, each a little
-  // different) scattered over a couple of seconds, swelling up and dying away like a small crowd
+  // applause for a landing. A real clap isn't a long hiss: it's a cluster of three or four tiny
+  // snaps a few thousandths of a second apart that dies away almost at once, mostly in the middle
+  // of the range. So: a handful of "people", each clapping at their own steady pace, each clap
+  // built from quick snaps, with the hissy top and boomy bottom filtered off; it swells and fades.
   function applause(seconds) {
     try {
       var ctx = unlockAudio();
       if (!ctx) return;
       var t0 = ctx.currentTime + 0.03;
+      var hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 450;
+      var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3200;
       var master = ctx.createGain();
       master.gain.setValueAtTime(0.0001, t0);
-      master.gain.exponentialRampToValueAtTime(0.5, t0 + 0.35);
-      master.gain.setValueAtTime(0.5, t0 + seconds * 0.55);
+      master.gain.exponentialRampToValueAtTime(0.7, t0 + 0.3);
+      master.gain.setValueAtTime(0.7, t0 + seconds * 0.5);
       master.gain.exponentialRampToValueAtTime(0.0001, t0 + seconds);
-      master.connect(ctx.destination);
-      var buf = noiseBuffer(ctx, 0.09);
-      var n = Math.round(seconds * 32);
-      for (var i = 0; i < n; i++) {
-        var u = Math.random();
-        var t = t0 + seconds * (u < 0.5 ? Math.sqrt(u / 2) : 1 - Math.sqrt((1 - u) / 2));   // busiest in the middle
-        var src = ctx.createBufferSource(); src.buffer = buf;
-        var bp = ctx.createBiquadFilter(); bp.type = 'bandpass';
-        bp.frequency.value = 900 + Math.random() * 1900; bp.Q.value = 1.2 + Math.random();
-        var g = ctx.createGain();
-        var vol = 0.25 + Math.random() * 0.5, len = 0.035 + Math.random() * 0.05;
-        g.gain.setValueAtTime(0.0001, t);
-        g.gain.exponentialRampToValueAtTime(vol, t + 0.002);
-        g.gain.exponentialRampToValueAtTime(0.0001, t + len);
-        src.connect(bp); bp.connect(g); g.connect(master);
-        src.start(t); src.stop(t + len + 0.01);
+      hp.connect(lp); lp.connect(master); master.connect(ctx.destination);
+      var buf = noiseBuffer(ctx, 0.08);
+      var people = 5;
+      for (var p = 0; p < people; p++) {
+        var pace = 0.2 + Math.random() * 0.09;              // each person claps at their own speed
+        var tone = 1000 + Math.random() * 900;              // and their hands sound a bit different
+        var t = t0 + Math.random() * 0.25;
+        while (t < t0 + seconds - 0.1) {
+          var bp = ctx.createBiquadFilter(); bp.type = 'bandpass';
+          bp.frequency.value = tone * (0.92 + Math.random() * 0.16); bp.Q.value = 2.2;
+          var g = ctx.createGain();
+          g.gain.setValueAtTime(0.0001, t);
+          var vol = 0.5 + Math.random() * 0.4;
+          for (var k = 0; k < 3; k++) {                     // the little snaps that make one clap
+            var ts = t + k * (0.006 + Math.random() * 0.004);
+            g.gain.setValueAtTime(vol * (1 - k * 0.25), ts);
+            g.gain.exponentialRampToValueAtTime(0.02, ts + 0.004);
+          }
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);   // and a short tail
+          var src = ctx.createBufferSource(); src.buffer = buf;
+          src.connect(bp); bp.connect(g); g.connect(hp);
+          src.start(t, Math.random() * 0.01); src.stop(t + 0.07);
+          t += pace * (0.9 + Math.random() * 0.2);
+        }
       }
     } catch (err) {}
   }
