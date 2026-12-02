@@ -4224,6 +4224,37 @@
       };
     } catch (err) { return none; }
   }
+  // applause for a landing: lots of tiny claps (short bright bursts of noise, each a little
+  // different) scattered over a couple of seconds, swelling up and dying away like a small crowd
+  function applause(seconds) {
+    try {
+      var ctx = unlockAudio();
+      if (!ctx) return;
+      var t0 = ctx.currentTime + 0.03;
+      var master = ctx.createGain();
+      master.gain.setValueAtTime(0.0001, t0);
+      master.gain.exponentialRampToValueAtTime(0.5, t0 + 0.35);
+      master.gain.setValueAtTime(0.5, t0 + seconds * 0.55);
+      master.gain.exponentialRampToValueAtTime(0.0001, t0 + seconds);
+      master.connect(ctx.destination);
+      var buf = noiseBuffer(ctx, 0.09);
+      var n = Math.round(seconds * 32);
+      for (var i = 0; i < n; i++) {
+        var u = Math.random();
+        var t = t0 + seconds * (u < 0.5 ? Math.sqrt(u / 2) : 1 - Math.sqrt((1 - u) / 2));   // busiest in the middle
+        var src = ctx.createBufferSource(); src.buffer = buf;
+        var bp = ctx.createBiquadFilter(); bp.type = 'bandpass';
+        bp.frequency.value = 900 + Math.random() * 1900; bp.Q.value = 1.2 + Math.random();
+        var g = ctx.createGain();
+        var vol = 0.25 + Math.random() * 0.5, len = 0.035 + Math.random() * 0.05;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(vol, t + 0.002);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+        src.connect(bp); bp.connect(g); g.connect(master);
+        src.start(t); src.stop(t + len + 0.01);
+      }
+    } catch (err) {}
+  }
   var flying = false;
   function fly() {
     if (flying || !claimMookie('plane')) return;
@@ -4247,7 +4278,7 @@
     var hint = document.createElement('div');
     hint.className = 'plane-hint';
     hint.setAttribute('role', 'status');
-    hint.textContent = touchy ? 'keep a finger on the screen to steer' : '↑ ↓ (or W S) to fly · L, Esc or click him to land';
+    hint.textContent = touchy ? 'keep a finger on the screen to steer · tap him to land' : '↑ ↓ (or W S) to fly · click him to land';
     document.body.appendChild(hint);
     setTimeout(function () { hint.classList.add('is-gone'); setTimeout(function () { hint.remove(); }, 700); }, 5000);
 
@@ -4256,6 +4287,8 @@
     var RATE = 2.8;                                           // how fast the stick turns him (radians a second)
     var keys = {}, target = null, lastInput = performance.now(), quietSince = performance.now();
     var turned = 0, loops = 0, start = performance.now(), last = start, leaving = false, comingBack = false;
+    var landDir = 1, landState = '', taxiV = 0, dustAt = 0;
+    var groundY = vh - h / 2;                                // where his centre is when his wheels are on the ground
     var frameAt = 0, frame = 0, smokeAt = 0, bonkAt = 0;
     var drone = planeDrone();
     popWord('chocks away!', vw * 0.2, cy - h);
@@ -4264,18 +4297,21 @@
       var k = e.key;
       var stick = k === 'ArrowUp' || k === 'ArrowDown' || k === 'w' || k === 'W' || k === 's' || k === 'S';
       if (stick || k === 'ArrowLeft' || k === 'ArrowRight') e.preventDefault();   // (don't scroll the page)
-      var landKey = k === 'Escape' || k === 'Esc' || e.keyCode === 27 || k === 'l' || k === 'L';
-      if (landKey && e.type === 'keydown') land();
+      if ((k === 'Escape' || k === 'Esc') && e.type === 'keydown') land();   // (quietly, where the browser lets Esc through)
       if (!stick) return;
       var up = k === 'ArrowUp' || k === 'w' || k === 'W';
       keys[up ? 'up' : 'down'] = e.type === 'keydown';
       lastInput = performance.now();
     };
-    // landing: Esc, L, or click the plane (some browsers keep Esc for themselves, e.g. in full screen)
+    // landing: click (or tap) him. He glides down, levels off, touches down and taxis away.
     var land = function () {
       if (leaving) return;
       leaving = true;
-      popWord('over and out!', cx, cy - h);
+      landState = 'approach';
+      landDir = Math.cos(th) >= 0 ? 1 : -1;
+      if (landDir > 0 && roll < 0) { rollFrom = roll; rollTo = 1; rollT = 0; }     // right way up for landing
+      if (landDir < 0 && roll > 0) { rollFrom = roll; rollTo = -1; rollT = 0; }
+      popWord('coming in to land!', cx, cy - h);
     };
     el.addEventListener('click', function (e) { e.stopPropagation(); land(); });
     var onTouch = function (e) {
@@ -4295,10 +4331,19 @@
       var before = th;
       var input = (keys.up ? 1 : 0) - (keys.down ? 1 : 0);
       if (leaving) {
-        // heading home: level out the way he's already facing and zoom off that side
-        var home = Math.cos(th) >= 0 ? 0 : Math.PI;
-        var dl = Math.atan2(Math.sin(home - th), Math.cos(home - th));
-        th += Math.max(-RATE * 1.6 * dt, Math.min(RATE * 1.6 * dt, dl));
+        var level = landDir > 0 ? 0 : Math.PI;
+        if (landState === 'approach') {
+          // a glide down steep enough to reach the ground on screen, then level off just above it
+          var room = landDir > 0 ? vw * 0.9 - cx : cx - vw * 0.1;
+          var slopeA = Math.max(0.15, Math.min(0.6, Math.atan2(groundY - cy, Math.max(160, room))));
+          // close to the ground: flare to a shallow sink (not quite level) so he settles onto his wheels
+          var sinkA = cy > groundY - h * 0.7 ? 0.09 : slopeA;
+          var wantL = landDir > 0 ? sinkA : Math.PI - sinkA;
+          var dL = Math.atan2(Math.sin(wantL - th), Math.cos(wantL - th));
+          th += Math.max(-RATE * 1.4 * dt, Math.min(RATE * 1.4 * dt, dL));
+        } else {
+          th = level;
+        }
       } else if (cy < 0 || (comingBack && cy < h * 0.8)) {
         // gone up off the top of the screen: he noses back down by himself till he's back in view
         comingBack = true;
@@ -4333,22 +4378,44 @@
         rollT = Math.min(1, rollT + dt / 0.45);
         roll = rollFrom + (rollTo - rollFrom) * (1 - Math.cos(rollT * Math.PI)) / 2;
       }
-      // speed: quicker diving, slower climbing
-      var v = base * (1 + 0.3 * Math.sin(th)) * (leaving ? 1.4 : 1);
+      // speed: quicker diving, slower climbing; easing off to land, then taxiing slower and slower
+      var v = base * (1 + 0.3 * Math.sin(th));
+      if (landState === 'approach') v = base * 0.85;
+      if (landState === 'taxi') { taxiV = Math.max(base * 0.3, taxiV - base * 0.6 * dt); v = taxiV; }
       drone.rate(v / base - 0.7);
-      cx += Math.cos(th) * v * dt;
-      cy += Math.sin(th) * v * dt;
-      if (!leaving) {
+      if (landState === 'taxi') {
+        cx += landDir * v * dt;
+        cy = groundY;
+      } else {
+        cx += Math.cos(th) * v * dt;
+        cy += Math.sin(th) * v * dt;
+      }
+      if (landState !== 'taxi') {
         if (cx > vw + w / 2) cx = -w / 2;                    // round the screen and back again
         if (cx < -w / 2) cx = vw + w / 2;
       }
+      if (landState === 'approach' && cy >= groundY) {      // touchdown!
+        cy = groundY;
+        th = landDir > 0 ? 0 : Math.PI;
+        landState = 'taxi';
+        taxiV = base * 0.85;
+        playCatSound(buildThud, 0.25);
+        applause(2.8);                                       // a round of applause for the pilot
+        for (var di = 0; di < 8; di++) {
+          dustPuff(cx + (Math.random() - 0.5) * w * 0.6, vh - P * 2, -landDir * (30 + Math.random() * 90), -(5 + Math.random() * 25), 900 + Math.random() * 500, P * (4 + Math.random() * 3));
+        }
+      }
+      if (landState === 'taxi' && now - dustAt > 140) {     // a little dust off the wheels as he rolls
+        dustAt = now;
+        dustPuff(cx - landDir * w * 0.1, vh - P * 2, -landDir * 30, -8, 600, P * 3);
+      }
       var half = h * 0.55;
-      if (cy > vh - half && Math.sin(th) > 0) {                                     // and off the ground
+      if (!leaving && cy > vh - half && Math.sin(th) > 0) {                         // and off the ground
         cy = vh - half; th = -th;
         if (now - bonkAt > 600) { bonkAt = now; playCatSound(buildThud, 0.35); popWord('bonk!', cx, cy - h); }
       }
       if (now - frameAt > 50) { frameAt = now; frame = 1 - frame; setArt(pic, frame ? 'planeB' : 'planeA', P); }
-      if (now - smokeAt > 55) {                               // a smoke trail from the tail
+      if (now - smokeAt > 55 && landState !== 'taxi') {       // a smoke trail from the tail
         smokeAt = now;
         var tx = cx - Math.cos(th) * w * 0.46, ty = cy - Math.sin(th) * w * 0.46;
         dustPuff(tx, ty, -Math.cos(th) * 12, -Math.sin(th) * 12 - 6, 1900, P * 4);
@@ -4356,9 +4423,9 @@
       el.style.transform = 'translate(' + Math.round(cx - w / 2) + 'px,' + Math.round(cy - h / 2) + 'px)';
       rot.style.transform = 'rotate(' + (th * 180 / Math.PI).toFixed(1) + 'deg)';
       pic.style.transform = 'scaleY(' + roll.toFixed(3) + ')';
-      // time to go home: Esc, a long flight, or nobody flying him for a while
-      if (!leaving && (now - start > 45000 || (now - start > 5000 && now - lastInput > 9000))) leaving = true;
-      if (leaving && (cx > vw + w || cx < -w * 1.5)) {
+      // time to go home: a click, a long flight, or nobody flying him for a while
+      if (!leaving && (now - start > 45000 || (now - start > 5000 && now - lastInput > 9000))) land();
+      if (landState === 'taxi' && (cx > vw + w || cx < -w)) {
         el.remove();
         drone.stop();
         window.removeEventListener('keydown', onKey, true);
