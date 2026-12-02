@@ -1342,7 +1342,7 @@ html.cursor-stolen, html.cursor-stolen * { cursor: none !important; }
   position: fixed;
   left: 0; top: 0;
   z-index: 24;
-  pointer-events: none;
+  cursor: pointer;          /* click him to land */
 }
 .plane-rot { position: absolute; inset: 0; }
 .plane-pic { position: absolute; left: 0; top: 0; }

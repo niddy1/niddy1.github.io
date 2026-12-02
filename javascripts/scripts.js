@@ -711,7 +711,7 @@
 
     document.addEventListener('click', function (e) {
       if (mookieOpen) return;
-      if (e.target.closest('a, button, #mookie, .footer-cat, .mookie-box, .peek-spot, .is-thief')) return;
+      if (e.target.closest('a, button, #mookie, .footer-cat, .mookie-box, .peek-spot, .is-thief, .plane')) return;
       clickCount++;
       if (clickCount === 1) unlockAudio(); // sound can only start from a click, so get ready early
       if (clickCount === 6) new Image().src = 'css/images/mookie.webp'; // get him ready
@@ -1142,7 +1142,7 @@
   var chase = null;   // the chase state while Mookie is out on the screen
 
   function isInteractive(t) {
-    return !!(t && t.closest && t.closest('a, button, #mookie, .footer-cat, .mookie-box, .peek-spot, .is-thief, input, textarea, select'));
+    return !!(t && t.closest && t.closest('a, button, #mookie, .footer-cat, .mookie-box, .peek-spot, .is-thief, .plane, input, textarea, select'));
   }
   function cancelPress() { clearTimeout(birdTimer); clearTimeout(laserTimer); }
   function mookieIsOpen() { return typeof mookieOpen !== 'undefined' && mookieOpen; }
@@ -4247,7 +4247,7 @@
     var hint = document.createElement('div');
     hint.className = 'plane-hint';
     hint.setAttribute('role', 'status');
-    hint.textContent = touchy ? 'keep a finger on the screen to steer' : '↑ ↓ (or W S) to fly · Esc to land';
+    hint.textContent = touchy ? 'keep a finger on the screen to steer' : '↑ ↓ (or W S) to fly · L, Esc or click him to land';
     document.body.appendChild(hint);
     setTimeout(function () { hint.classList.add('is-gone'); setTimeout(function () { hint.remove(); }, 700); }, 5000);
 
@@ -4264,19 +4264,27 @@
       var k = e.key;
       var stick = k === 'ArrowUp' || k === 'ArrowDown' || k === 'w' || k === 'W' || k === 's' || k === 'S';
       if (stick || k === 'ArrowLeft' || k === 'ArrowRight') e.preventDefault();   // (don't scroll the page)
-      if (k === 'Escape' && e.type === 'keydown' && !leaving) { leaving = true; popWord('over and out!', cx, cy - h); }
+      var landKey = k === 'Escape' || k === 'Esc' || e.keyCode === 27 || k === 'l' || k === 'L';
+      if (landKey && e.type === 'keydown') land();
       if (!stick) return;
       var up = k === 'ArrowUp' || k === 'w' || k === 'W';
       keys[up ? 'up' : 'down'] = e.type === 'keydown';
       lastInput = performance.now();
     };
+    // landing: Esc, L, or click the plane (some browsers keep Esc for themselves, e.g. in full screen)
+    var land = function () {
+      if (leaving) return;
+      leaving = true;
+      popWord('over and out!', cx, cy - h);
+    };
+    el.addEventListener('click', function (e) { e.stopPropagation(); land(); });
     var onTouch = function (e) {
       if (!e.touches.length) { target = null; return; }
       target = { x: e.touches[0].clientX, y: e.touches[0].clientY };
       lastInput = performance.now();
     };
-    window.addEventListener('keydown', onKey);
-    window.addEventListener('keyup', onKey);
+    window.addEventListener('keydown', onKey, true);       // (capture: hear the keys before anything else does)
+    window.addEventListener('keyup', onKey, true);
     document.addEventListener('touchstart', onTouch, { passive: true });
     document.addEventListener('touchmove', onTouch, { passive: true });
     document.addEventListener('touchend', onTouch, { passive: true });
@@ -4353,8 +4361,8 @@
       if (leaving && (cx > vw + w || cx < -w * 1.5)) {
         el.remove();
         drone.stop();
-        window.removeEventListener('keydown', onKey);
-        window.removeEventListener('keyup', onKey);
+        window.removeEventListener('keydown', onKey, true);
+        window.removeEventListener('keyup', onKey, true);
         document.removeEventListener('touchstart', onTouch);
         document.removeEventListener('touchmove', onTouch);
         document.removeEventListener('touchend', onTouch);
