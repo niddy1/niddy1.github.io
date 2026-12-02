@@ -4224,53 +4224,14 @@
       };
     } catch (err) { return none; }
   }
-  // applause for a landing. A real clap isn't a long hiss: it's a cluster of three or four tiny
-  // snaps a few thousandths of a second apart that dies away almost at once, mostly in the middle
-  // of the range. So: a handful of "people", each clapping at their own steady pace, each clap
-  // built from quick snaps, with the hissy top and boomy bottom filtered off; it swells and fades.
-  function applause(seconds) {
-    try {
-      var ctx = unlockAudio();
-      if (!ctx) return;
-      var t0 = ctx.currentTime + 0.03;
-      var hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 450;
-      var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3200;
-      var master = ctx.createGain();
-      master.gain.setValueAtTime(0.0001, t0);
-      master.gain.exponentialRampToValueAtTime(0.7, t0 + 0.3);
-      master.gain.setValueAtTime(0.7, t0 + seconds * 0.5);
-      master.gain.exponentialRampToValueAtTime(0.0001, t0 + seconds);
-      hp.connect(lp); lp.connect(master); master.connect(ctx.destination);
-      var buf = noiseBuffer(ctx, 0.08);
-      var people = 5;
-      for (var p = 0; p < people; p++) {
-        var pace = 0.2 + Math.random() * 0.09;              // each person claps at their own speed
-        var tone = 1000 + Math.random() * 900;              // and their hands sound a bit different
-        var t = t0 + Math.random() * 0.25;
-        while (t < t0 + seconds - 0.1) {
-          var bp = ctx.createBiquadFilter(); bp.type = 'bandpass';
-          bp.frequency.value = tone * (0.92 + Math.random() * 0.16); bp.Q.value = 2.2;
-          var g = ctx.createGain();
-          g.gain.setValueAtTime(0.0001, t);
-          var vol = 0.5 + Math.random() * 0.4;
-          for (var k = 0; k < 3; k++) {                     // the little snaps that make one clap
-            var ts = t + k * (0.006 + Math.random() * 0.004);
-            g.gain.setValueAtTime(vol * (1 - k * 0.25), ts);
-            g.gain.exponentialRampToValueAtTime(0.02, ts + 0.004);
-          }
-          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);   // and a short tail
-          var src = ctx.createBufferSource(); src.buffer = buf;
-          src.connect(bp); bp.connect(g); g.connect(hp);
-          src.start(t, Math.random() * 0.01); src.stop(t + 0.07);
-          t += pace * (0.9 + Math.random() * 0.2);
-        }
-      }
-    } catch (err) {}
-  }
+  // applause for a landing: a real recording (sounds/applause.mp3, from Pixabay, trimmed to 5s).
+  // It only starts downloading once he takes off.
+  SAMPLE_FILES.applause = 'sounds/applause.mp3';
   var flying = false;
   function fly() {
     if (flying || !claimMookie('plane')) return;
     flying = true;
+    sampleEl('applause');                                     // fetch the applause now, ready for the landing
     var vw = window.innerWidth, vh = window.innerHeight;
     var P = artPx();
     var size = artSize('planeA', P), w = size[0], h = size[1];
@@ -4412,7 +4373,7 @@
         landState = 'taxi';
         taxiV = base * 0.85;
         playCatSound(buildThud, 0.25);
-        applause(2.8);                                       // a round of applause for the pilot
+        playSample('applause', 0.8);                         // a round of applause for the pilot
         for (var di = 0; di < 8; di++) {
           dustPuff(cx + (Math.random() - 0.5) * w * 0.6, vh - P * 2, -landDir * (30 + Math.random() * 90), -(5 + Math.random() * 25), 900 + Math.random() * 500, P * (4 + Math.random() * 3));
         }
