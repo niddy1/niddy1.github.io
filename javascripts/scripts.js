@@ -4822,11 +4822,14 @@
       last = now;
       var t = (now - start) / 1000;
       if (phase === 'ski') {
-        // steering: quick and direct, he goes where you point
-        var want = Math.max(-900, Math.min(900, (target - x) * 7));
-        vx += (want - vx) * Math.min(1, dt * 12);
-        x = Math.max(w * 0.4, Math.min(vw - w * 0.4, x + vx * dt));
-        var steer = Math.max(-1, Math.min(1, vx / 450));
+        // steering: no momentum, he just goes where you point (with a hair of smoothing so it
+        // isn't jittery). His speed sideways only decides how hard he leans.
+        var nx = x + (target - x) * Math.min(1, dt * 16);
+        nx = Math.max(w * 0.4, Math.min(vw - w * 0.4, nx));
+        var rawVx = (nx - x) / Math.max(dt, 0.001);
+        vx += (rawVx - vx) * Math.min(1, dt * 12);
+        x = nx;
+        var steer = Math.max(-1, Math.min(1, vx / 500));
         pose = steer < -0.25 ? 'skiL' : steer > 0.25 ? 'skiR' : 'skiS';
         // down the mountain: a little slower while carving hard
         yOnScreen = vh * (0.1 + 0.2 * Math.min(1, t / 1.2));
