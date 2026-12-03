@@ -1364,34 +1364,65 @@ html.cursor-stolen, html.cursor-stolen * { cursor: none !important; }
 }
 .plane-hint.is-gone { transition: opacity 600ms steps(4, end); opacity: 0; }
 
-/* Black Diamond: the skier, his tracks in the page, and the skis leaning at the top */
+/* Black Diamond: the skier, his tracks (one canvas), the gate flags, the tally, the result and medal */
 .skier {
   position: fixed;
   left: 0; top: 0;
   z-index: 25;
 }
-.ski-track {
-  position: absolute;
+.ski-tracks {
+  position: fixed;
+  inset: 0;
   z-index: 18;
   pointer-events: none;
-  background: rgba(110, 130, 170, 0.55);
-  box-shadow: 1px 0 0 rgba(255, 255, 255, 0.5);
-  animation: ski-track 4.2s steps(6, end) forwards;
 }
-@keyframes ski-track {
-  0%, 45% { opacity: 1; }
-  100% { opacity: 0; }
+.ski-flag { position: absolute; z-index: 19; }
+.ski-flag.is-made { filter: drop-shadow(0 0 6px #fff); }
+.ski-flag.is-missed { opacity: 0.35; }
+.ski-hud, .ski-result {
+  position: fixed;
+  z-index: 40;
+  font-family: 'Press Start 2P', monospace;
+  color: #fff;
+  background: rgba(27, 19, 12, 0.85);
+  box-shadow: 0 0 0 3px #1b130c, 0 0 0 5px #ffd23f;
+  pointer-events: none;
 }
-.ski-rack {
-  position: absolute;
-  right: 7%;
-  bottom: 0;
-  z-index: 3;
-  pointer-events: auto;
-  cursor: pointer;
-  transition: opacity 400ms steps(3, end);
+.ski-hud {
+  left: 16px; top: 16px;
+  padding: 8px 10px;
+  font-size: 12px;
 }
-.ski-rack.is-gone { opacity: 0; pointer-events: none; }
+.ski-hud.is-bump { animation: ski-bump 240ms steps(2, end); }
+@keyframes ski-bump {
+  50% { scale: 1.15; }
+}
+.ski-result {
+  left: 50%; bottom: 8vh;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 90vw;
+  padding: 12px 16px;
+  text-align: center;
+  line-height: 1.8;
+  animation: ski-result-in 500ms steps(5, end);
+}
+.ski-result-score { font-size: clamp(12px, 2.2vw, 18px); }
+.ski-result-medal { font-size: clamp(10px, 1.6vw, 13px); color: #ffd23f; }
+.ski-result.is-gone { transition: opacity 600ms steps(4, end); opacity: 0; }
+@keyframes ski-result-in {
+  from { opacity: 0; translate: 0 20px; }
+  to   { opacity: 1; translate: 0 0; }
+}
+.ski-medal {
+  position: fixed;
+  z-index: 26;
+  animation: ski-medal-in 700ms steps(7, end);
+}
+@keyframes ski-medal-in {
+  from { opacity: 0; translate: 0 -80px; }
+  to   { opacity: 1; translate: 0 0; }
+}
 
 /* a bird that has been shot: wings stop flapping */
 .bird.is-hit .bird-sprite {

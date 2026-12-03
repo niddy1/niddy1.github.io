@@ -712,7 +712,7 @@
 
     document.addEventListener('click', function (e) {
       if (mookieOpen) return;
-      if (e.target.closest('a, button, #mookie, .footer-cat, .mookie-box, .peek-spot, .is-thief, .plane, .ski-rack')) return;
+      if (e.target.closest('a, button, #mookie, .footer-cat, .mookie-box, .peek-spot, .is-thief, .plane')) return;
       clickCount++;
       if (clickCount === 1) unlockAudio(); // sound can only start from a click, so get ready early
       if (clickCount === 6) new Image().src = 'css/images/mookie.webp'; // get him ready
@@ -1143,7 +1143,7 @@
   var chase = null;   // the chase state while Mookie is out on the screen
 
   function isInteractive(t) {
-    return !!(t && t.closest && t.closest('a, button, #mookie, .footer-cat, .mookie-box, .peek-spot, .is-thief, .plane, .ski-rack, input, textarea, select'));
+    return !!(t && t.closest && t.closest('a, button, #mookie, .footer-cat, .mookie-box, .peek-spot, .is-thief, .plane, input, textarea, select'));
   }
   function cancelPress() { clearTimeout(birdTimer); clearTimeout(laserTimer); }
   function mookieIsOpen() { return typeof mookieOpen !== 'undefined' && mookieOpen; }
@@ -2239,7 +2239,7 @@
   }, { passive: true });
   var armUrlCache = null;
   function knockOff(p) {
-    if (knocking || bigShowOn() || p.style.visibility === 'hidden') return;
+    if (knocking || !mookieFree() || bigShowOn() || p.style.visibility === 'hidden') return;   // (it's Mookie's paw: not while he's busy)
     var range = document.createRange();
     range.selectNodeContents(p);
     var r = range.getBoundingClientRect();
@@ -4445,16 +4445,20 @@
   }, { passive: true });
   if (hashHas('fly')) setTimeout(fly, 1000);
 
-  // --- Black Diamond: type "ski", or click the little pair of skis leaning at the top of the page.
+  // --- Black Diamond: type "ski", or tap/click the "Ian Andreu" name at the top 3 times quickly.
   // The whole site is the mountain: Mookie (beanie, goggles pushed up, poles) starts at the top
-  // and the page scrolls under him as he skis all the way down. He carves toward your mouse (or
-  // your finger on a phone), leaving two ski tracks in the "snow" of the page that fade behind
-  // him and throwing up spray on hard turns. It snows while he skis. At the very bottom: a big
-  // hockey stop in a burst of snow. Esc (where the browser lets it) stops him early.
-  MOOKIE_PAL.u = '#2f6fd0';                 // his ski jacket
+  // and the page scrolls under him as he skis all the way down a slalom of 20 gates (pairs of red
+  // or blue flags). He carves toward your mouse (or finger), leaving ski tracks in the "snow" that
+  // fade behind him. Each gate he skis through: +1 (tally top-left). At the bottom: a hockey stop,
+  // then his score and a medal: gold 18+, silver 14-17, bronze 10-13. Esc stops early where the
+  // browser lets it.
+  MOOKIE_PAL.u = '#2f6fd0';                 // his ski jacket (and the blue flags)
   MOOKIE_PAL.U = '#1f4c94';
   MOOKIE_PAL.z = '#ff7a1a';                 // orange skis
   MOOKIE_PAL.Z = '#c4560c';
+  MOOKIE_PAL['1'] = '#ffd23f'; MOOKIE_PAL['2'] = '#b8860b'; MOOKIE_PAL['3'] = '#fff3a8';   // gold
+  MOOKIE_PAL['4'] = '#d9dee5'; MOOKIE_PAL['5'] = '#8f98a3'; MOOKIE_PAL['6'] = '#ffffff';   // silver
+  MOOKIE_PAL['7'] = '#d08a4a'; MOOKIE_PAL['8'] = '#8a4f1f'; MOOKIE_PAL['9'] = '#f3c18e';   // bronze
   ART.skiL = [
     '.............kwwk.................',
     '........k..kkwwwwkk..k............',
@@ -4581,34 +4585,118 @@
     '..................................',
     '..................................'
   ];
-  ART.skis = [
-    '........kzzkkk..',
-    '........kzzkzzk.',
-    '.......kzzkkzzk.',
-    '......kkzzkzzkk.',
-    '.....kykzzkzzkyk',
-    '.....kyzzkkzzkyk',
-    '....kykzzkkzzkyk',
-    '....kykzzkzzkkyk',
-    '....kyzzzkzzkkyk',
-    '...kykzzkkzzkkyk',
-    '...kykzzkzzzkkyk',
-    '...kyzzzkzzkkyyk',
-    '..kykzzkkzzkkyk.',
-    '..kykzzkkzzkkyk.',
-    '..kykzzkzzk.kyk.',
-    '.kykzzkkzzk.kyk.',
-    '.kykzzkkzzk.kyk.',
-    '.kykzzkkzzk.kyk.',
-    'kykzzkkzzk..kyk.',
-    'kykzzkkzzk..kyk.'
+  ART.medalGold = [
+    '.krrk...kuuk.',
+    '.krrk...kuuk.',
+    '..krrk.kuuk..',
+    '..krrk.kuuk..',
+    '...krrkuuk...',
+    '...krrkuuk...',
+    '...k21111k...',
+    '..k2111121k..',
+    '.k211131111k.',
+    '.k111311111k.',
+    'k11113211121k',
+    'k11131221111k',
+    '.k111122111k.',
+    '.k211111111k.',
+    '..k1112111k..',
+    '...k12111k...',
+    '....kkkkk....'
   ];
+  ART.medalSilver = [
+    '.krrk...kuuk.',
+    '.krrk...kuuk.',
+    '..krrk.kuuk..',
+    '..krrk.kuuk..',
+    '...krrkuuk...',
+    '...krrkuuk...',
+    '...k54444k...',
+    '..k5444454k..',
+    '.k544464444k.',
+    '.k444644444k.',
+    'k44446544454k',
+    'k44464554444k',
+    '.k444455444k.',
+    '.k544444444k.',
+    '..k4445444k..',
+    '...k45444k...',
+    '....kkkkk....'
+  ];
+  ART.medalBronze = [
+    '.krrk...kuuk.',
+    '.krrk...kuuk.',
+    '..krrk.kuuk..',
+    '..krrk.kuuk..',
+    '...krrkuuk...',
+    '...krrkuuk...',
+    '...k87777k...',
+    '..k8777787k..',
+    '.k877797777k.',
+    '.k777977777k.',
+    'k77779877787k',
+    'k77797887777k',
+    '.k777788777k.',
+    '.k877777777k.',
+    '..k7778777k..',
+    '...k78777k...',
+    '....kkkkk....'
+  ];
+  ART.flagRed = [
+    'kykkkkk.',
+    'kyRrrrrk',
+    'kyRrrrrr',
+    'kyRrrrrr',
+    'kyRrrrrr',
+    'kyRrrrrk',
+    'kykkkkk.',
+    'kyk.....',
+    'kyk.....',
+    'kyk.....',
+    'kyk.....',
+    'kyk.....',
+    'kyk.....',
+    'kyk.....',
+    'kyk.....',
+    '.k......'
+  ];
+  ART.flagBlue = [
+    'kykkkkk.',
+    'kyUuuuuk',
+    'kyUuuuuu',
+    'kyUuuuuu',
+    'kyUuuuuu',
+    'kyUuuuuk',
+    'kykkkkk.',
+    'kyk.....',
+    'kyk.....',
+    'kyk.....',
+    'kyk.....',
+    'kyk.....',
+    'kyk.....',
+    'kyk.....',
+    'kyk.....',
+    '.k......'
+  ];
+  var SKI_GATES = 20;
+  var SKI_MEDALS = [[18, 'Gold', 'medalGold'], [14, 'Silver', 'medalSilver'], [10, 'Bronze', 'medalBronze']];
+  // a little rising "ding" for a gate
+  function buildDing(ctx, out, t0) {
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'triangle';
+    o.frequency.setValueAtTime(880, t0);
+    o.frequency.setValueAtTime(1320, t0 + 0.07);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(0.6, t0 + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.3);
+    o.connect(g); g.connect(out);
+    o.start(t0); o.stop(t0 + 0.32);
+    return [o];
+  }
   var skiing = false;
-  var skiRack = null;
   function ski() {
     if (skiing || !claimMookie('ski')) return;
     skiing = true;
-    if (skiRack) skiRack.classList.add('is-gone');                  // he's put them on
     var vw = window.innerWidth, vh = window.innerHeight;
     var P = artPx();
     var size = artSize('skiS', P), w = size[0], h = size[1];
@@ -4619,37 +4707,58 @@
     var maxScroll = Math.max(0, html.scrollHeight - vh);
     var stopSnow = XMAS ? null : startSnow();                        // (in December it's already snowing)
 
+    // the ski tracks: one canvas over the screen, drawn from a list of points kept in page terms
+    var tc = document.createElement('canvas');
+    tc.className = 'ski-tracks';
+    tc.setAttribute('aria-hidden', 'true');
+    tc.width = vw; tc.height = vh;
+    document.body.appendChild(tc);
+    var tg = tc.getContext('2d');
+    var marks = [];
+
+    // the gates: pairs of flags, evenly down the site, zig-zagging left and right
+    var gap = w * (vw <= 700 ? 1.6 : 1.75);                         // a bit wider than he is
+    var first = vh * 1.1, lastY = maxScroll + vh * 0.45;
+    var gates = [];
+    for (var gi = 0; gi < SKI_GATES; gi++) {
+      var gy = first + (lastY - first) * gi / (SKI_GATES - 1);
+      var side = gi % 2 ? 1 : -1;
+      // far enough out to the sides that you have to carve for every one (going straight scores nothing)
+      var gcx = vw / 2 + side * Math.min(vw * (0.22 + Math.random() * 0.08), vw / 2 - gap / 2 - 6);
+      var name = gi % 2 ? 'flagBlue' : 'flagRed';
+      var fs = artSize(name, P);
+      var pair = [-1, 1].map(function (s) {
+        var f = artDiv(name, P, 'ski-flag');
+        f.style.left = Math.round(gcx + s * gap / 2 - P * 1.5) + 'px';      // (the pole is the flag's 2nd pixel column)
+        f.style.top = Math.round(gy - fs[1]) + 'px';
+        document.body.appendChild(f);
+        return f;
+      });
+      gates.push({ y: gy, cx: gcx, done: false, flags: pair });
+    }
+    var score = 0;
+    var hud = document.createElement('div');
+    hud.className = 'ski-hud';
+    hud.setAttribute('role', 'status');
+    hud.textContent = 'GATES 0/' + SKI_GATES;
+    document.body.appendChild(hud);
+
     var el = artDiv('skiS', P, 'skier');
     document.body.appendChild(el);
+    var medal = null;
     var x = vw / 2, vx = 0, sy = 0, yOnScreen = vh * 0.1, pose = 'skiS';
     var target = pointerNowX;
-    var base = Math.max(450, Math.min(1500, maxScroll / 17));       // the whole site in about 20-25 seconds, weaving
-    var start = performance.now(), last = start, trackAt = 0, sprayAt = 0, lastTrackY = -999;
-    var phase = 'ski', stopT = 0, saidAt = 0;
+    var base = Math.max(450, Math.min(1500, maxScroll / 17));       // the whole site in about 20-25 seconds
+    var start = performance.now(), last = start, sprayAt = 0, lastMarkY = -999, powAt = start, pows = 0;
+    var phase = 'ski', stopT = 0;
     var onMove = function (e) { target = e.clientX; };
     var onTouch = function (e) { if (e.touches.length) target = e.touches[0].clientX; };
-    var onKey = function (e) { if ((e.key === 'Escape' || e.key === 'Esc') && phase === 'ski') phase = 'stop'; };
+    var onKey = function (e) { if ((e.key === 'Escape' || e.key === 'Esc') && phase === 'ski') phase = 'bail'; };
     document.addEventListener('mousemove', onMove, { passive: true });
     document.addEventListener('touchstart', onTouch, { passive: true });
     document.addEventListener('touchmove', onTouch, { passive: true });
     window.addEventListener('keydown', onKey, true);
-    popWord('drop in!', x, yOnScreen - 20);
 
-    // two ski tracks pressed into the page itself (so they scroll with it), fading after a while
-    var track = function (pageY, angle) {
-      [-1, 1].forEach(function (side) {
-        var t = document.createElement('div');
-        t.className = 'ski-track';
-        t.setAttribute('aria-hidden', 'true');
-        t.style.left = Math.round(x + side * 3.5 * P - P / 2) + 'px';
-        t.style.top = Math.round(pageY) + 'px';
-        t.style.width = Math.max(2, Math.round(P * 0.9)) + 'px';
-        t.style.height = '18px';
-        t.style.transform = 'rotate(' + angle.toFixed(1) + 'deg)';
-        document.body.appendChild(t);
-        setTimeout(function () { t.remove(); }, 4200);
-      });
-    };
     var spray = function (n, dir, big) {
       for (var i = 0; i < n; i++) {
         dustPuff(x + dir * w * 0.3 + (Math.random() - 0.5) * w * 0.3, yOnScreen + h * 0.85,
@@ -4657,71 +4766,144 @@
           700 + Math.random() * 500, P * (big ? 6 : 4), true);
       }
     };
+    var drawTracks = function (now) {
+      tg.clearRect(0, 0, vw, vh);
+      while (marks.length && now - marks[0].t > 4200) marks.shift();
+      tg.lineWidth = Math.max(2, P * 0.9);
+      tg.lineCap = 'square';
+      [-1, 1].forEach(function (sd) {
+        for (var i = 1; i < marks.length; i++) {
+          var a = marks[i - 1], b = marks[i];
+          var age = (now - b.t) / 4200;
+          tg.strokeStyle = 'rgba(110, 130, 170,' + (0.6 * Math.min(1, (1 - age) * 2)).toFixed(2) + ')';
+          tg.beginPath();
+          tg.moveTo(a.x + sd * 3.5 * P, a.y - sy);
+          tg.lineTo(b.x + sd * 3.5 * P, b.y - sy);
+          tg.stroke();
+        }
+      });
+    };
     var finish = function () {
-      el.remove();
+      [el, tc, hud, medal].forEach(function (n) { if (n) n.remove(); });
+      gates.forEach(function (g) { g.flags.forEach(function (f) { f.remove(); }); });
+      var res = document.querySelector('.ski-result');
+      if (res) { res.classList.add('is-gone'); setTimeout(function () { res.remove(); }, 700); }
       document.removeEventListener('mousemove', onMove);
       document.removeEventListener('touchstart', onTouch);
       document.removeEventListener('touchmove', onTouch);
       window.removeEventListener('keydown', onKey, true);
       html.style.scrollBehavior = oldBehavior;
       if (stopSnow) setTimeout(stopSnow, 1500);
-      if (skiRack) setTimeout(function () { skiRack.classList.remove('is-gone'); }, 2500);
       skiing = false;
       releaseMookie('ski');
     };
+    var ceremony = function () {
+      // the score, and a medal hung on him if he earned one
+      var award = null;
+      for (var i = 0; i < SKI_MEDALS.length; i++) if (score >= SKI_MEDALS[i][0]) { award = SKI_MEDALS[i]; break; }
+      var res = document.createElement('div');
+      res.className = 'ski-result';
+      res.setAttribute('role', 'status');
+      res.innerHTML = '<div class="ski-result-score">' + score + ' / ' + SKI_GATES + ' gates</div>' +
+        '<div class="ski-result-medal">' + (award ? award[1] + ' medal!' : 'no medal this time') + '</div>';
+      document.body.appendChild(res);
+      if (award) {
+        medal = artDiv(award[2], P, 'ski-medal');
+        medal.style.left = Math.round(x - artSize(award[2], P)[0] / 2) + 'px';
+        medal.style.top = Math.round(yOnScreen + h * 0.32) + 'px';
+        document.body.appendChild(medal);
+        playSample('chirp', 0.8);
+        if (award[1] === 'Gold') playSample('applause', 0.3);
+      }
+    };
+    sampleEl('applause');
     var tick = function (now) {
       var dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       var t = (now - start) / 1000;
       if (phase === 'ski') {
-        // steering: he carves toward the pointer, with a bit of weight to it
-        var want = Math.max(-320, Math.min(320, (target - x) * 3));
-        vx += (want - vx) * Math.min(1, dt * 3.5);
+        // steering: quick and direct, he goes where you point
+        var want = Math.max(-900, Math.min(900, (target - x) * 7));
+        vx += (want - vx) * Math.min(1, dt * 12);
         x = Math.max(w * 0.4, Math.min(vw - w * 0.4, x + vx * dt));
-        var steer = Math.max(-1, Math.min(1, vx / 300));
-        pose = steer < -0.3 ? 'skiL' : steer > 0.3 ? 'skiR' : 'skiS';
-        // down the mountain: slower while carving hard, flat out when pointed straight down
+        var steer = Math.max(-1, Math.min(1, vx / 450));
+        pose = steer < -0.25 ? 'skiL' : steer > 0.25 ? 'skiR' : 'skiS';
+        // down the mountain: a little slower while carving hard
         yOnScreen = vh * (0.1 + 0.2 * Math.min(1, t / 1.2));
-        if (t > 0.6) sy = Math.min(maxScroll, sy + base * (1 - 0.4 * Math.abs(steer)) * Math.min(1, (t - 0.6) / 1.2) * dt);
+        if (t > 0.6) sy = Math.min(maxScroll, sy + base * (1 - 0.3 * Math.abs(steer)) * Math.min(1, (t - 0.6) / 1.2) * dt);
         window.scrollTo(0, sy);
-        var pageY = sy + yOnScreen + h * 0.62;                // where his ski tails are
-        if (pageY - lastTrackY > 16) { lastTrackY = pageY; track(pageY, -steer * 35); }
-        if (Math.abs(steer) > 0.65 && now - sprayAt > 70) { sprayAt = now; spray(1, steer > 0 ? 1 : -1, false); }
-        if (Math.abs(steer) > 0.85 && now - saidAt > 3500) { saidAt = now; popWord(pick(['shred!', 'wheee!', 'carve!', 'pow pow!']), x, yOnScreen - 20); }
-        if (sy >= maxScroll - 1 && t > 1.5) phase = 'stop';
-      } else if (phase === 'stop') {
-        // the bottom of the mountain: a big hockey stop in a burst of snow
-        phase = 'stopped';
-        stopT = now;
-        var dir = vx >= 0 ? 1 : -1;
-        pose = dir > 0 ? 'skiR' : 'skiL';
-        spray(14, dir, true);
-        playCatSound(buildThud, 0.3);
-        popWord('SHRED!', x, yOnScreen - 24);
-        if (sy >= maxScroll - 1) foundEgg('ski');                   // (only for making it all the way down)
-      } else if (now - stopT > 1600) {
+        var feetY = sy + yOnScreen + h * 0.62;                       // where his ski tails are, in page terms
+        if (feetY - lastMarkY > 10) { lastMarkY = feetY; marks.push({ x: x, y: feetY, t: now }); }
+        // gates: through the flags is +1
+        for (var k = 0; k < gates.length; k++) {
+          var g = gates[k];
+          if (g.done || feetY < g.y) continue;
+          g.done = true;
+          if (Math.abs(x - g.cx) < gap / 2 - P) {
+            score++;
+            hud.textContent = 'GATES ' + score + '/' + SKI_GATES;
+            hud.classList.remove('is-bump'); void hud.offsetWidth; hud.classList.add('is-bump');
+            popWord('+1', x, yOnScreen - 16);
+            playCatSound(buildDing, 0.25);
+            g.flags.forEach(function (f) { f.classList.add('is-made'); });
+          } else {
+            g.flags.forEach(function (f) { f.classList.add('is-missed'); });
+          }
+        }
+        if (Math.abs(steer) > 0.6 && now - sprayAt > 110) { sprayAt = now; spray(1, steer > 0 ? 1 : -1, false); }
+        if (pows < 2 && Math.abs(steer) > 0.9 && now - powAt > 9000 && Math.random() < 0.02) { powAt = now; pows++; popWord('pow pow!', x, yOnScreen - 20); }
+        if (sy >= maxScroll - 1 && t > 1.5) {
+          // the bottom: skate on down the screen a little, then the hockey stop
+          phase = 'runout';
+          stopT = now;
+        }
+      } else if (phase === 'runout') {
+        var u = Math.min(1, (now - stopT) / 700);
+        yOnScreen = vh * 0.3 + (vh * 0.62 - h * 0.6 - vh * 0.3) * (1 - (1 - u) * (1 - u));
+        var feet2 = sy + yOnScreen + h * 0.62;
+        if (feet2 - lastMarkY > 10) { lastMarkY = feet2; marks.push({ x: x, y: feet2, t: now }); }
+        if (u >= 1) {
+          phase = 'stopped';
+          stopT = now;
+          var dir = vx >= 0 ? 1 : -1;
+          pose = dir > 0 ? 'skiR' : 'skiL';
+          spray(14, dir, true);
+          playCatSound(buildThud, 0.3);
+          foundEgg('ski');                                           // (made it all the way down)
+          setTimeout(function () { if (phase === 'stopped') { pose = 'skiS'; ceremony(); } }, 600);
+        }
+      } else if (phase === 'bail') {
+        phase = 'gone';
+        spray(8, 0, false);
+        finish();
+        return;
+      } else if (phase === 'stopped' && now - stopT > 5200) {
         spray(6, 0, false);                                          // and off he goes in a puff of snow
         finish();
         return;
       }
+      drawTracks(now);
       setArt(el, pose, P);
       el.style.transform = 'translate(' + Math.round(x - w / 2) + 'px,' + Math.round(yOnScreen) + 'px)';
       requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
   }
-  // the skis leaning at the bottom of the top band: click them to go
+  // tap or click the name at the top three times quickly
   (function () {
-    var firstBand = loop && loop.querySelector('.blocks');
-    if (!firstBand) return;
-    var P = artPx();
-    skiRack = artDiv('skis', P, 'ski-rack');
-    skiRack.setAttribute('aria-hidden', 'false');
-    skiRack.setAttribute('role', 'button');
-    skiRack.setAttribute('aria-label', 'skis');
-    skiRack.title = 'skis';
-    skiRack.addEventListener('click', function (e) { e.stopPropagation(); ski(); });
-    firstBand.appendChild(skiRack);
+    var name = loop && loop.querySelector('.blocks > p');
+    if (!name) return;
+    var taps = [];
+    name.addEventListener('click', function () {
+      var now = performance.now();
+      taps.push(now);
+      while (taps.length && now - taps[0] > 1200) taps.shift();
+      if (taps.length >= 3) {
+        taps = [];
+        try { window.getSelection().removeAllRanges(); } catch (err) {}   // (a triple-click selects the text)
+        ski();
+      }
+    });
   })();
   var skiTyped = '';
   window.addEventListener('keydown', function (e) {
