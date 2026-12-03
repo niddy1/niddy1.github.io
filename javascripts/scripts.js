@@ -53,9 +53,10 @@
     face: 'Nose Print',
     thief: 'Stop, Thief!',
     moto: 'Born to Be Wild',
-    plane: 'Loop-de-Loop'
+    plane: 'Loop-de-Loop',
+    ski: 'Black Diamond'
   };
-  var EGG_ORDER = ['konami', 'flyby', 'chirp', 'marathon', 'blessing', 'purr', 'laser', 'rainbow', 'kraven', 'hissy', 'bop', 'scrollmaster', 'gravity', 'nap', 'box', 'keyboard', 'surf', 'roomba', 'hide', 'treats', 'face', 'thief', 'moto', 'plane'];
+  var EGG_ORDER = ['konami', 'flyby', 'chirp', 'marathon', 'blessing', 'purr', 'laser', 'rainbow', 'kraven', 'hissy', 'bop', 'scrollmaster', 'gravity', 'nap', 'box', 'keyboard', 'surf', 'roomba', 'hide', 'treats', 'face', 'thief', 'moto', 'plane', 'ski'];
   var eggsFound = {};
   var eggQueue = [];
   var eggBusy = false;
@@ -711,7 +712,7 @@
 
     document.addEventListener('click', function (e) {
       if (mookieOpen) return;
-      if (e.target.closest('a, button, #mookie, .footer-cat, .mookie-box, .peek-spot, .is-thief, .plane')) return;
+      if (e.target.closest('a, button, #mookie, .footer-cat, .mookie-box, .peek-spot, .is-thief, .plane, .ski-rack')) return;
       clickCount++;
       if (clickCount === 1) unlockAudio(); // sound can only start from a click, so get ready early
       if (clickCount === 6) new Image().src = 'css/images/mookie.webp'; // get him ready
@@ -1142,7 +1143,7 @@
   var chase = null;   // the chase state while Mookie is out on the screen
 
   function isInteractive(t) {
-    return !!(t && t.closest && t.closest('a, button, #mookie, .footer-cat, .mookie-box, .peek-spot, .is-thief, .plane, input, textarea, select'));
+    return !!(t && t.closest && t.closest('a, button, #mookie, .footer-cat, .mookie-box, .peek-spot, .is-thief, .plane, .ski-rack, input, textarea, select'));
   }
   function cancelPress() { clearTimeout(birdTimer); clearTimeout(laserTimer); }
   function mookieIsOpen() { return typeof mookieOpen !== 'undefined' && mookieOpen; }
@@ -2854,8 +2855,9 @@
     for (var i = 0; i < n; i++) {
       flakes.push({ x: Math.random() * W, y: Math.random() * H, v: 18 + Math.random() * 32, s: Math.random() < 0.3 ? 2 : 1, ph: Math.random() * 6.3 });
     }
-    var last = performance.now();
+    var last = performance.now(), on = true;
     var tick = function (now) {
+      if (!on) return;
       var dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       g.clearRect(0, 0, W, H);
@@ -2874,6 +2876,7 @@
       requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
+    return function () { on = false; cv.remove(); window.removeEventListener('resize', size); };   // (to stop it)
   }
   if (XMAS) setupXmas();
 
@@ -4441,6 +4444,292 @@
     if (Math.abs(circ.turn) > Math.PI * 1.8 && circ.len > 220) { circ = null; fly(); }
   }, { passive: true });
   if (hashHas('fly')) setTimeout(fly, 1000);
+
+  // --- Black Diamond: type "ski", or click the little pair of skis leaning at the top of the page.
+  // The whole site is the mountain: Mookie (beanie, goggles pushed up, poles) starts at the top
+  // and the page scrolls under him as he skis all the way down. He carves toward your mouse (or
+  // your finger on a phone), leaving two ski tracks in the "snow" of the page that fade behind
+  // him and throwing up spray on hard turns. It snows while he skis. At the very bottom: a big
+  // hockey stop in a burst of snow. Esc (where the browser lets it) stops him early.
+  MOOKIE_PAL.u = '#2f6fd0';                 // his ski jacket
+  MOOKIE_PAL.U = '#1f4c94';
+  MOOKIE_PAL.z = '#ff7a1a';                 // orange skis
+  MOOKIE_PAL.Z = '#c4560c';
+  ART.skiL = [
+    '.............kwwk.................',
+    '........k..kkwwwwkk..k............',
+    '.......kckkrrRrrRrrkkck...........',
+    '.......kccrrRrrRrrRrcck...........',
+    '.......kcrkhhhZZhhhkRck...........',
+    '.......kcrRrrRrrRrrRrck...........',
+    '........kcrrRrrRrrRrck............',
+    '........kcwwwwwwwwwwck............',
+    '........kdddwwwwwwdddk............',
+    '........kdmmmmmmmmmmdk............',
+    '........kdmwbmmmmmbwdk............',
+    '........kdmBBmmmmmBBdk............',
+    '........kdddmfeefmdddk............',
+    '.........kdmmffffmmdk.............',
+    '..........kmmmmmmmmk..............',
+    '..........kkummmmuuk..............',
+    '........kkwwwwwwwwwwkkkk..........',
+    '.......kykuuBBBBBuuuuuuyk.........',
+    '.......kuuuuBBBBBuuuuukuk.........',
+    '.......kyuuuBBBBuuuuuukyk.........',
+    '.......kyuuuuuuuuuuuuukkyk........',
+    '.......kykuuuuuuuuuuuk.kyk........',
+    '.......kykkuuuuuuuuuzk.kyk........',
+    '.......kyk.kuuuuuuuzzk..kyk.......',
+    '.......kyk.kUUkkkUUzk...kyk.......',
+    '......kyykkzUUk.kUUzk...kyyk......',
+    '......kyk.kzUUkkUUUk.....kyk......',
+    '......kykkzzkk.kzzzk.....kyk......',
+    '......kykkzzk..kzzk......kyyk.....',
+    '......kykzzk..kzzzk.......kyk.....',
+    '......kyzzzk..kzzk........kyk.....',
+    '......kyzzk..kzzzk.........kyk....',
+    '......kyzzk..kzzk..........kyk....',
+    '.....kyyzk..kzzk...........kyk....',
+    '.....kzzk...kzzk............k.....',
+    '.....kzzk..kzzk...................',
+    '....kZzk..kZzzk...................',
+    '.....kk....kkk....................',
+    '..................................',
+    '..................................'
+  ];
+  ART.skiS = [
+    '...............kwwk...............',
+    '..........k..kkwwwwkk..k..........',
+    '.........kckkRrrRrrRrkkck.........',
+    '.........kccRrrRrrRrrRcck.........',
+    '.........kcRkhhhZZhhhkrck.........',
+    '.........kcrrRrrRrrRrrRck.........',
+    '..........kcRrrRrrRrrRck..........',
+    '..........kcwwwwwwwwwwck..........',
+    '..........kdddwwwwwwdddk..........',
+    '..........kdmmmmmmmmmmdk..........',
+    '..........kdmwbmmmmmbwdk..........',
+    '..........kdmBBmmmmmBBdk..........',
+    '..........kdddmfeefmdddk..........',
+    '...........kdmmffffmmdk...........',
+    '............kmmmmmmmmk............',
+    '............kkummmmukk............',
+    '..........kkwwwwwwwwwwkkk.........',
+    '.........kyuuuBBBBuuuuuuyk........',
+    '.........kuuuBBBBBuuuuuukuk.......',
+    '........kyyuuuBBBuuuuuukyyk.......',
+    '........kykuuuuuuuuuuuukkyk.......',
+    '........kykuuuuuuuuuuuukkyk.......',
+    '........kykkuuuuuuuuuuk.kyk.......',
+    '.......kyyk.kkuuuuuuUzk.kyyk......',
+    '.......kyk...kUUkkkUUzk..kyk......',
+    '.......kyk...kUUk.kUUzk..kyk......',
+    '.......kyk...kUUk.kUUzk..kyk......',
+    '......kyyk...kzzk..kzzk..kyyk.....',
+    '......kyk....kzzk..kzzk...kyk.....',
+    '......kyk....kzzk..kzzk...kyk.....',
+    '......kyk....kzzk..kzzk...kyk.....',
+    '.....kyyk....kzzk..kzzk...kyyk....',
+    '.....kyk.....kzzk..kzzk....kyk....',
+    '.....kyk.....kzzk..kzzk....kyk....',
+    '......k......kzzk..kzzk.....k.....',
+    '.............kzzk..kzzk...........',
+    '.............kzzk..kzzk...........',
+    '.............kzzk..kzzk...........',
+    '.............kZzk..kZzk...........',
+    '..............kk....kk............'
+  ];
+  ART.skiR = [
+    '.................kwwk.............',
+    '............k..kkwwwwkk..k........',
+    '...........kckkrRrrRrrRkkck.......',
+    '...........kccrRrrRrrRrrcck.......',
+    '...........kcrkhhhZZhhhkrck.......',
+    '...........kcRrrRrrRrrRrrck.......',
+    '............kcrRrrRrrRrrck........',
+    '............kcwwwwwwwwwwck........',
+    '............kdddwwwwwwdddk........',
+    '............kdmmmmmmmmmmdk........',
+    '............kdmwbmmmmmbwdk........',
+    '............kdmBBmmmmmBBdk........',
+    '............kdddmfeefmdddk........',
+    '.............kdmmffffmmdk.........',
+    '..............kmmmmmmmmk..........',
+    '.............kkuummmmuk...........',
+    '...........kkwwwwwwwwwwkkkk.......',
+    '..........kyyuuuBBBBuuuuuuyk......',
+    '..........kuuuuBBBBBuuuuukuuk.....',
+    '..........kyuuuBBBBuuuuuukyk......',
+    '.........kykuuuuuuuuuuuuukyk......',
+    '.........kykkuuuuuuuuuuukkyk......',
+    '.........kyk.kuuuuuuuuuk.kyk......',
+    '........kyk...kuuuuuuuUzkkyk......',
+    '........kyk....kUUkkkUUzkkyk......',
+    '.......kyyk....kUUk.kUUzzkyyk.....',
+    '.......kyk.....kUUzkkUUUzkkyk.....',
+    '.......kyk......kzzzkkkkzzkyk.....',
+    '......kyyk.......kzzk..kzzkyk.....',
+    '......kyk........kzzzk..kzzyk.....',
+    '......kyk.........kzzk..kzzyk.....',
+    '.....kyk..........kzzzk..kzyk.....',
+    '.....kyk...........kzzk..kzyzk....',
+    '.....kyk............kzzk..kyyk....',
+    '......k.............kzzk...kzzk...',
+    '.....................kzzk..kzzk...',
+    '.....................kzZzk..kZzk..',
+    '......................kkk....kk...',
+    '..................................',
+    '..................................'
+  ];
+  ART.skis = [
+    '........kzzkkk..',
+    '........kzzkzzk.',
+    '.......kzzkkzzk.',
+    '......kkzzkzzkk.',
+    '.....kykzzkzzkyk',
+    '.....kyzzkkzzkyk',
+    '....kykzzkkzzkyk',
+    '....kykzzkzzkkyk',
+    '....kyzzzkzzkkyk',
+    '...kykzzkkzzkkyk',
+    '...kykzzkzzzkkyk',
+    '...kyzzzkzzkkyyk',
+    '..kykzzkkzzkkyk.',
+    '..kykzzkkzzkkyk.',
+    '..kykzzkzzk.kyk.',
+    '.kykzzkkzzk.kyk.',
+    '.kykzzkkzzk.kyk.',
+    '.kykzzkkzzk.kyk.',
+    'kykzzkkzzk..kyk.',
+    'kykzzkkzzk..kyk.'
+  ];
+  var skiing = false;
+  var skiRack = null;
+  function ski() {
+    if (skiing || !claimMookie('ski')) return;
+    skiing = true;
+    if (skiRack) skiRack.classList.add('is-gone');                  // he's put them on
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var P = artPx();
+    var size = artSize('skiS', P), w = size[0], h = size[1];
+    var html = document.documentElement;
+    var oldBehavior = html.style.scrollBehavior;
+    html.style.scrollBehavior = 'auto';                            // (we do the scrolling, frame by frame)
+    window.scrollTo(0, 0);
+    var maxScroll = Math.max(0, html.scrollHeight - vh);
+    var stopSnow = XMAS ? null : startSnow();                        // (in December it's already snowing)
+
+    var el = artDiv('skiS', P, 'skier');
+    document.body.appendChild(el);
+    var x = vw / 2, vx = 0, sy = 0, yOnScreen = vh * 0.1, pose = 'skiS';
+    var target = pointerNowX;
+    var base = Math.max(450, Math.min(1500, maxScroll / 17));       // the whole site in about 20-25 seconds, weaving
+    var start = performance.now(), last = start, trackAt = 0, sprayAt = 0, lastTrackY = -999;
+    var phase = 'ski', stopT = 0, saidAt = 0;
+    var onMove = function (e) { target = e.clientX; };
+    var onTouch = function (e) { if (e.touches.length) target = e.touches[0].clientX; };
+    var onKey = function (e) { if ((e.key === 'Escape' || e.key === 'Esc') && phase === 'ski') phase = 'stop'; };
+    document.addEventListener('mousemove', onMove, { passive: true });
+    document.addEventListener('touchstart', onTouch, { passive: true });
+    document.addEventListener('touchmove', onTouch, { passive: true });
+    window.addEventListener('keydown', onKey, true);
+    popWord('drop in!', x, yOnScreen - 20);
+
+    // two ski tracks pressed into the page itself (so they scroll with it), fading after a while
+    var track = function (pageY, angle) {
+      [-1, 1].forEach(function (side) {
+        var t = document.createElement('div');
+        t.className = 'ski-track';
+        t.setAttribute('aria-hidden', 'true');
+        t.style.left = Math.round(x + side * 3.5 * P - P / 2) + 'px';
+        t.style.top = Math.round(pageY) + 'px';
+        t.style.width = Math.max(2, Math.round(P * 0.9)) + 'px';
+        t.style.height = '18px';
+        t.style.transform = 'rotate(' + angle.toFixed(1) + 'deg)';
+        document.body.appendChild(t);
+        setTimeout(function () { t.remove(); }, 4200);
+      });
+    };
+    var spray = function (n, dir, big) {
+      for (var i = 0; i < n; i++) {
+        dustPuff(x + dir * w * 0.3 + (Math.random() - 0.5) * w * 0.3, yOnScreen + h * 0.85,
+          dir * (40 + Math.random() * (big ? 160 : 70)), -(20 + Math.random() * (big ? 90 : 40)),
+          700 + Math.random() * 500, P * (big ? 6 : 4), true);
+      }
+    };
+    var finish = function () {
+      el.remove();
+      document.removeEventListener('mousemove', onMove);
+      document.removeEventListener('touchstart', onTouch);
+      document.removeEventListener('touchmove', onTouch);
+      window.removeEventListener('keydown', onKey, true);
+      html.style.scrollBehavior = oldBehavior;
+      if (stopSnow) setTimeout(stopSnow, 1500);
+      if (skiRack) setTimeout(function () { skiRack.classList.remove('is-gone'); }, 2500);
+      skiing = false;
+      releaseMookie('ski');
+    };
+    var tick = function (now) {
+      var dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      var t = (now - start) / 1000;
+      if (phase === 'ski') {
+        // steering: he carves toward the pointer, with a bit of weight to it
+        var want = Math.max(-320, Math.min(320, (target - x) * 3));
+        vx += (want - vx) * Math.min(1, dt * 3.5);
+        x = Math.max(w * 0.4, Math.min(vw - w * 0.4, x + vx * dt));
+        var steer = Math.max(-1, Math.min(1, vx / 300));
+        pose = steer < -0.3 ? 'skiL' : steer > 0.3 ? 'skiR' : 'skiS';
+        // down the mountain: slower while carving hard, flat out when pointed straight down
+        yOnScreen = vh * (0.1 + 0.2 * Math.min(1, t / 1.2));
+        if (t > 0.6) sy = Math.min(maxScroll, sy + base * (1 - 0.4 * Math.abs(steer)) * Math.min(1, (t - 0.6) / 1.2) * dt);
+        window.scrollTo(0, sy);
+        var pageY = sy + yOnScreen + h * 0.62;                // where his ski tails are
+        if (pageY - lastTrackY > 16) { lastTrackY = pageY; track(pageY, -steer * 35); }
+        if (Math.abs(steer) > 0.65 && now - sprayAt > 70) { sprayAt = now; spray(1, steer > 0 ? 1 : -1, false); }
+        if (Math.abs(steer) > 0.85 && now - saidAt > 3500) { saidAt = now; popWord(pick(['shred!', 'wheee!', 'carve!', 'pow pow!']), x, yOnScreen - 20); }
+        if (sy >= maxScroll - 1 && t > 1.5) phase = 'stop';
+      } else if (phase === 'stop') {
+        // the bottom of the mountain: a big hockey stop in a burst of snow
+        phase = 'stopped';
+        stopT = now;
+        var dir = vx >= 0 ? 1 : -1;
+        pose = dir > 0 ? 'skiR' : 'skiL';
+        spray(14, dir, true);
+        playCatSound(buildThud, 0.3);
+        popWord('SHRED!', x, yOnScreen - 24);
+        if (sy >= maxScroll - 1) foundEgg('ski');                   // (only for making it all the way down)
+      } else if (now - stopT > 1600) {
+        spray(6, 0, false);                                          // and off he goes in a puff of snow
+        finish();
+        return;
+      }
+      setArt(el, pose, P);
+      el.style.transform = 'translate(' + Math.round(x - w / 2) + 'px,' + Math.round(yOnScreen) + 'px)';
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+  // the skis leaning at the bottom of the top band: click them to go
+  (function () {
+    var firstBand = loop && loop.querySelector('.blocks');
+    if (!firstBand) return;
+    var P = artPx();
+    skiRack = artDiv('skis', P, 'ski-rack');
+    skiRack.setAttribute('aria-hidden', 'false');
+    skiRack.setAttribute('role', 'button');
+    skiRack.setAttribute('aria-label', 'skis');
+    skiRack.title = 'skis';
+    skiRack.addEventListener('click', function (e) { e.stopPropagation(); ski(); });
+    firstBand.appendChild(skiRack);
+  })();
+  var skiTyped = '';
+  window.addEventListener('keydown', function (e) {
+    if (e.key.length !== 1 || e.ctrlKey || e.metaKey || e.altKey || inputish(e.target)) return;
+    skiTyped = (skiTyped + e.key.toLowerCase()).slice(-3);
+    if (skiTyped === 'ski') { skiTyped = ''; ski(); }
+  });
+  if (hashHas('ski')) setTimeout(ski, 1000);
 
   // Fun: when you switch to another tab, the tab's title tries to get you back.
   var homeTitle = document.title;
