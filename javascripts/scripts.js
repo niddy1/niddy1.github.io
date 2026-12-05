@@ -55,7 +55,9 @@
     moto: 'Mookie Knievel',
     plane: 'Loop-de-Loop',
     ski: 'Black Diamond',
-    scuba: 'Deep Dive'
+    scuba: 'Deep Dive',
+    yarn: 'Yarn of Doom',
+    heist: 'Cat Burglar'
   };
   // Hints, shown in the notepad when you hover a name (tap it on a phone). d = the hint, m = a phone
   // version where the trick is done differently there, desk = needs a keyboard or mouse.
@@ -85,10 +87,12 @@
     moto: { d: 'vroom vroooom', m: 'vroom vroooom (hold a finger still, then drag it sideways)' },
     plane: { d: 'type what planes do', m: 'draw a quick circle with your finger' },
     ski: { d: 'click my name at the top a few times', m: 'tap my name at the top a few times' },
-    scuba: { d: 'type the sport with a tank and fins', m: 'press and hold the Swap colors button' }
+    scuba: { d: 'type the sport with a tank and fins', m: 'press and hold the Swap colors button' },
+    yarn: { d: 'type the hat an adventurer wears (then mash!)', m: 'tap the words in the footer 3 times (then tap like crazy!)' },
+    heist: { d: 'type what a cat burglar pulls off', m: 'tap the four corners: top left, top right, bottom right, bottom left' }
   };
   var EGG_TOUCH = !!(window.matchMedia && matchMedia('(hover: none)').matches);
-  var EGG_ORDER = ['konami', 'flyby', 'chirp', 'marathon', 'blessing', 'purr', 'laser', 'rainbow', 'kraven', 'hissy', 'bop', 'scrollmaster', 'gravity', 'nap', 'box', 'keyboard', 'surf', 'roomba', 'hide', 'treats', 'face', 'thief', 'moto', 'plane', 'ski', 'scuba'];
+  var EGG_ORDER = ['konami', 'flyby', 'chirp', 'marathon', 'blessing', 'purr', 'laser', 'rainbow', 'kraven', 'hissy', 'bop', 'scrollmaster', 'gravity', 'nap', 'box', 'keyboard', 'surf', 'roomba', 'hide', 'treats', 'face', 'thief', 'moto', 'plane', 'ski', 'scuba', 'yarn', 'heist'];
   var eggsFound = {};
   var eggQueue = [];
   var eggBusy = false;
@@ -7103,6 +7107,612 @@
     btn.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   })();
   if (hashHas('scuba')) setTimeout(scuba, 1000);
+
+  // ===== Movie nods =====
+  var MOVIE_ART = {
+    runA: [
+      '.......kHHHIIIIIHHHk......',
+      '......kHHHHIIIIIHHHHk.....',
+      '......kHHHHHHHHHHHHHk.....',
+      '.....kkHHHHHHHHHHHHHk.....',
+      '..kkkHHIIIIIIIIIIIIIHkkk..',
+      '.kHHHHHIIIIIIIIIIIIIHHHHk.',
+      '.kHHHHHHHHddddddHHHHHHHHk.',
+      '..kkcHHHddddddddddHHHkck..',
+      '....kckddddddddddddkkck...',
+      '.....kddddddddddddddkk....',
+      '.....kdddkbcccccbkddk.....',
+      '.....kdddbbcccccbbddk.....',
+      '.....kdddccccccccdddk..kk.',
+      '......kddccccccccddk..kcck',
+      '.......kdcccfffccdk..kccck',
+      '........kkccfffckk..kccck.',
+      '.........kddddddk..kcccck.',
+      '.......kkddddddddk.kccck..',
+      '......kccdddddddddkccck...',
+      '.....kcccddddddddddcck....',
+      '....kcccdddddddddddkk.....',
+      '....kcccddmmmmmmdddk......',
+      '...kcccddmmmmmmmmddkk.....',
+      '...kcccddmmmmmmmmddOOk....',
+      '..kccckddmmmmmmmmdOOOOk...',
+      '..kcck.kdmmmmmmmmOOkkOOk..',
+      '...kk...kdmmmmmmdOOkkOOk..',
+      '........kcccdddcccOccOk...',
+      '........kccckkkccckcccck..',
+      '........kccck.kccckkcccck.',
+      '........kccckkccccckkcccck',
+      '........kccckkccccck.kcccc',
+      '........kccck.kkkkk...kkcc',
+      '.......kccccck..........kk',
+      '.......kccccck............',
+      '........kkkkk.............'
+    ],
+    runB: [
+      '.......kHHHIIIIIHHHk......',
+      '......kHHHHIIIIIHHHHk.....',
+      '......kHHHHHHHHHHHHHk.....',
+      '.....kkHHHHHHHHHHHHHk.....',
+      '..kkkHHIIIIIIIIIIIIIHkkk..',
+      '.kHHHHHIIIIIIIIIIIIIHHHHk.',
+      '.kHHHHHHHHddddddHHHHHHHHk.',
+      '..kkcHHHddddddddddHHHkck..',
+      '....kckddddddddddddkkck...',
+      '.....kddddddddddddddkk....',
+      '.....kdddkbcccccbkddk.....',
+      '.....kdddbbcccccbbddk.....',
+      '...kkkdddccccccccdddk.....',
+      '..kcckkddccccccccddk......',
+      '..kccckkdcccfffccdk.......',
+      '...kccckkkccfffckk........',
+      '...kcccckkddddddk.........',
+      '....kccckddddddddk.kk.....',
+      '.....kcccdddddddddkcck....',
+      '......kccddddddddddccck...',
+      '......kddddddddddddkccck..',
+      '......kdddmmmmmmdddkccck..',
+      '......kddmmmmmmmmddkkccck.',
+      '......kddmmmmmmmmddOOccck.',
+      '......kddmmmmmmmmdOOOOccck',
+      '.......kdmmmmmmmmOOkkOOcck',
+      '........kdmmmmmmdOOkkOOkk.',
+      '........kcccdddcccOccOk...',
+      '........kccckkkccckcccck..',
+      '........kccck.kccckkcccck.',
+      '.......kccccckkccck.kcccck',
+      '.......kccccckkccck..kcccc',
+      '........kkkkk.kccck...kkcc',
+      '.............kccccck....kk',
+      '.............kccccck......',
+      '..............kkkkk.......'
+    ],
+    fedora: [
+      '.......kHHHIIIIIHHHk......',
+      '......kHHHHIIIIIHHHHk.....',
+      '......kHHHHHHHHHHHHHk.....',
+      '......kHHHHHHHHHHHHHk.....',
+      '..kkkkHIIIIIIIIIIIIIkkkk..',
+      '.kHHHHHIIIIIIIIIIIIIHHHHk.',
+      '.kHHHHHHHHHHHHHHHHHHHHHHk.',
+      '..kkkkHHHHHHHHHHHHHHkkkk..'
+    ],
+    yarn: [
+      '........................................',
+      '..............kkkkkkkkkkkk..............',
+      '............kkMMVVVMMMMMVMkk............',
+      '..........kkMVMMMMVVMMMMMVMMkk..........',
+      '.........kMMMMVMMMMVVVMMMMVMMMk.........',
+      '.......kkVVMMMVVMMMMVVVMMMVVMMMkk.......',
+      '......kMMVVVVMMVMMMMMVMVVMMVMMMMMk......',
+      '.....kMMMMVMVVMMVMMMMMVMMVVMVMMMMMk.....',
+      '.....kMMMMMVMMVVMVMMMMMVMMMVVVMMMMk.....',
+      '....kVVMMMMppppMVVVMMMMVVMMMVVVMMMMk....',
+      '...kMVVVMMppppppMMVVMMMMVVMMMMVVVMMMk...',
+      '...kMMMVVppppppppMMVVVMMMVMMMMMVVVMMk...',
+      '..kMMMMMVppppppppMMMVVVMMMVMMMMMVMVVMk..',
+      '..kVMMMMVVppppppMMMMVVMVVMVVMMMMVVMMVk..',
+      '.kMVVMMMMVVppppVVMMMMVVMMVVVVMMMMVVMMMk.',
+      '.kVMVMMMMMVMMMVVVMMMMMVMMMMVVMMMMMVMMMk.',
+      '.kMVVVMMMMMVMMMMVVMMMMMVMMMMVVVMMMMVMMk.',
+      '.kMMMVVMMMMMVMMMMMVVMMMMVMMMMMVVVMMMVMk.',
+      '.kMMMMVVVMMMVVMMMMVVVVMMVVMMMMVVVVMMVVk.',
+      '.kMMMMMVVVVMMVMMMMMVMVVMMVMMMMMVMMVVMVk.',
+      '.kVMMMMMVMVVVMVMMMMMVMMVVMVMMMMMVMMMVVk.',
+      '.kMVMMMMMVMMVVMVMMMMMVMMMVVVMMMMMVMMMMk.',
+      '.kVVVMMMMVVMMMVVVMMMMVVMMMMVVMMMMVVMMMk.',
+      '.kMVVMMMMMVMMMMMVVMMMMVMMMMMVVVMMMVMMMk.',
+      '.kMMMVVMMMMVMMMMMVVVMMMVMMMMMVVVVMMVMMk.',
+      '.kMMMMVVVMMMVMMMMMVVVVMMVMMMMMVMVVMMVMk.',
+      '..kMMMVVVVVMVVMMMMVVMVVMVVMMMMVVMMVVVk..',
+      '..kMMMMVVMVVVVVMMMMVVMMVVVVMMMMVVMMMVk..',
+      '...kMMMMVMMMVVVMMMMMVMMMMVVMMMMMVMMMk...',
+      '...kMMMMMVMMMMVVMMMMMVMMMMMVVMMMMVMMk...',
+      '....kMMMMVVMMMMVVVMMMVVMMMMVVVVMMVMk....',
+      '.....kVMMMVVMMMMVVVVMMVVMMMMVVVVVMkMk...',
+      '.....kMVVMMVMMMMMVMVVVMVMMMMMVMMVVkMk...',
+      '......kMVVVMVMMMMMVMMVVMVMMMMMVMMk.kMk..',
+      '.......kkMVVVVMMMMMVMMMVVVMMMMMkk..kMk..',
+      '.........kMMVVVMMMMVVMMMMVVMMMk.....kMk.',
+      '..........kkMMVVMMMMVMMMMMVVkk......kMk.',
+      '............kkMVVVMMMVMMMMkk.........kMk',
+      '..............kkkkkkkkkkkk...........kMk',
+      '......................................kM'
+    ],
+    pedestal: [
+      '..............................',
+      '..............................',
+      '..............................',
+      '..............................',
+      '..............................',
+      '..............................',
+      '..............................',
+      '..............................',
+      '.........kkkkkkkkkkkk.........',
+      '......kkkrrrrrrrrrrrrkkk......',
+      '.....krrrrrrrrrrrrrrrrrrk.....',
+      '....krrrrrrrrrrrrrrrrrrrrk....',
+      '....krrrrRRRRRRRRRRRRrrrrk....',
+      '...kkkrrrrrrrrrrrrrrrrrrkkk...',
+      '..khhhhhhrrrrrrrrrrrrhhhhhhk..',
+      '..khhhhhhhhhhhhhhhhhhhhhhhhk..',
+      '..khhhhhhhhhhhhhhhhhhhhhhhhk..',
+      '..khhhhhhhhhhhhhhhhhhhhhhhhk..',
+      '...kkgggGGggggggggggGGgggkk...',
+      '....kgggGGggggggggggGGgggk....',
+      '....kgggGGggggggggggGGgggk....',
+      '....kgggGGggggggggggGGgggk....',
+      '....kgggGGggggggggggGGgggk....',
+      '....kgggGGggggggggggGGgggk....',
+      '....kgggGGggggggggggGGgggk....',
+      '....kgggGGggggggggggGGgggk....',
+      '....kgggGGggggggggggGGgggk....',
+      '....kgggGGggggggggggGGgggk....',
+      '....kgggGGggggggggggGGgggk....',
+      '....kgggGGggggggggggGGgggk....',
+      '....kgggGGggggggggggGGgggk....',
+      '....kgggGGggggggggggGGgggk....',
+      '....kgggGGggggggggggGGgggk....',
+      '....kgggGGggggggggggGGgggk....',
+      '....kgggGGggggggggggGGgggk....',
+      '....kgggGGggggggggggGGgggk....',
+      '....kgggGGggggggggggGGgggk....',
+      '....kgggGGggggggggggGGgggk....',
+      '....kgggGGggggggggggGGgggk....',
+      '...kkgggGGggggggggggGGgggkk...',
+      '..khhhhhhhhhhhhhhhhhhhhhhhhk..',
+      '..khhhhhhhhhhhhhhhhhhhhhhhhk..',
+      '..khhhhhhhhhhhhhhhhhhhhhhhhk..',
+      '..khhhhhhhhhhhhhhhhhhhhhhhhk..'
+    ],
+    goldfish: [
+      'k........kkkk.....',
+      'ykk...kkkyyyykkk..',
+      'yyyk.kyyyyyyywyyk.',
+      'yyyykyyyyyyyyyeyyk',
+      'yyyyyyyyYyYyYyyyyy',
+      'yyyykyyyyyyyyyyyyk',
+      'yyyk.kyyyyyyyyyyk.',
+      'ykk...kkkyyyykkk..',
+      'k........kkkk.....'
+    ]
+  };
+  var MOVIE_PAL = { k: '#141820', K: '#0b0d12', d: '#c0b19a', m: '#816d52', c: '#422907', D: '#553f1f', b: '#6dc7de', w: '#ffffff', W: '#d9e2ea', x: '#1d2733', X: '#33465c', v: '#19a7c9', T: '#f2a516', U: '#b77408', F: '#ffd23f', Q: '#c99a1c', p: '#e88aa8', r: '#d8263a', R: '#9c1626', o: '#c8925a', O: '#9a6a3a', q: '#e2b27a', n: '#6e4421', g: '#8a96a8', G: '#5d6878', h: '#dfe6ee', e: '#141820', j: '#e7a6f2', J: '#b468d1', i: '#f7d6ff', B: '#3b6fb6', N: '#28508a', l: '#a9c8ee', s: '#f07a2e', S: '#c2531b', y: '#f6c94a', Y: '#d49a1c', t: '#e9ddb0', z: '#5b8f3a', Z: '#3e6b27', a: '#7c6a5a', A: '#57493c', P: '#f7f3ee', u: '#d6a62e', E: '#8f2a1f', H: '#6b4a2b', I: '#3d2a16', M: '#e05a8a', V: '#a8365e', f: '#2c1b0e' };
+  var HEIST_PAL = { k: '#141820', K: '#0b0d12', d: '#c0b19a', m: '#816d52', c: '#422907', D: '#553f1f', b: '#5cff7a', w: '#ffffff', W: '#d9e2ea', x: '#15161c', X: '#26283a', v: '#3a3c4c', T: '#26283a', U: '#15161c', F: '#26283a', Q: '#15161c', p: '#e88aa8', r: '#d8263a', R: '#9c1626', o: '#c8925a', O: '#9a6a3a', q: '#e2b27a', n: '#6e4421', g: '#8a96a8', G: '#5d6878', h: '#dfe6ee', e: '#141820', j: '#e7a6f2', J: '#b468d1', i: '#f7d6ff', B: '#3b6fb6', N: '#28508a', l: '#a9c8ee', s: '#f07a2e', S: '#c2531b', y: '#f6c94a', Y: '#d49a1c', t: '#e9ddb0', z: '#5b8f3a', Z: '#3e6b27', a: '#7c6a5a', A: '#57493c', P: '#f7f3ee', u: '#d6a62e', E: '#8f2a1f' };
+  var movieCache = {};
+  function movieUrl(name, pal, rows) {
+    var key = name + (pal === HEIST_PAL ? '#h' : '');
+    return movieCache[key] || (movieCache[key] = pixelUrl(rows || MOVIE_ART[name], pal || MOVIE_PAL));
+  }
+  // a fixed sprite: the outer box moves, the picture inside can squash, spin or flip
+  function movieSprite(name, P, cls, rows, pal) {
+    var o = document.createElement('div');
+    o.className = 'movie-sprite ' + (cls || '');
+    o.setAttribute('aria-hidden', 'true');
+    var pic = document.createElement('div');
+    pic.className = 'movie-pic';
+    o.appendChild(pic);
+    o.pic = pic;
+    setMovieArt(o, name, P, rows, pal);
+    document.body.appendChild(o);
+    return o;
+  }
+  function setMovieArt(o, name, P, rows, pal) {
+    var r = rows || MOVIE_ART[name];
+    o.w = r[0].length * P; o.h = r.length * P; o.art = name;
+    o.style.width = o.w + 'px'; o.style.height = o.h + 'px';
+    o.pic.style.backgroundImage = 'url(' + movieUrl(name, pal, rows) + ')';
+  }
+  function moveSprite(o, x, y) { o.style.transform = 'translate(' + Math.round(x - o.w / 2) + 'px,' + Math.round(y - o.h / 2) + 'px)'; }
+  function movieCard(title, line, sub) {
+    var c = document.createElement('div');
+    c.className = 'ski-result';
+    c.setAttribute('role', 'status');
+    c.innerHTML = '<div class="ski-result-score">' + title + '</div>' + (line ? '<div class="sea-result-list">' + line + '</div>' : '') + (sub ? '<div class="ski-result-medal">' + sub + '</div>' : '');
+    document.body.appendChild(c);
+    return c;
+  }
+
+  // --- Yarn of Doom (a nod to a certain rolling-boulder escape): type "fedora", or on a phone tap
+  // the footer's text 3 times. The page jumps to the top, a giant ball of yarn starts rolling, and
+  // Mookie in a fedora (whip coiled at his hip) runs flat out down the site ahead of it while the
+  // page scrolls. Mash (any key, or tap anywhere) to keep ahead: slack off and he's flattened like
+  // a pancake (then peels himself back up). Make the bottom: he dives into the black footer, the ball
+  // slams into it (thud, shake), and a paw reaches back out to grab his hat.
+  var yarnOn = false;
+  function yarnChase() {
+    if (yarnOn || !claimMookie('yarn')) return;
+    yarnOn = true;
+    var vw = window.innerWidth, vh = window.innerHeight, P = artPx();
+    var html = document.documentElement;
+    var oldBehavior = html.style.scrollBehavior;
+    html.style.scrollBehavior = 'auto';
+    window.scrollTo(0, 0);
+    var maxScroll = Math.max(0, html.scrollHeight - vh);
+    var footer = document.querySelector('.last-block');
+    var footerTop = footer ? footer.getBoundingClientRect().top + window.pageYOffset : maxScroll + vh;
+    html.classList.add('sea-ride');                                   // (the band pictures step aside, as on the ski run)
+    try { if (document.fonts) document.fonts.load('20px "Press Start 2P"'); } catch (err) {}
+    var made = [];
+    var keep = function (n) { made.push(n); return n; };
+    var cat = keep(movieSprite('runA', P, 'yarn-cat'));
+    var ball = keep(movieSprite('yarn', Math.round(P * 1.6), 'yarn-ball'));
+    var R = ball.w / 2;
+    var catcher = keep(document.createElement('div'));                // takes the taps, so they don't click the site
+    catcher.className = 'yarn-catcher';
+    document.body.appendChild(catcher);
+    var hint = keep(document.createElement('div'));
+    hint.className = 'moto-hint is-on';
+    hint.innerHTML = (window.matchMedia && matchMedia('(hover: none)').matches) ? 'TAP TAP TAP TO RUN!' : 'MASH ANY KEY TO RUN!';
+    document.body.appendChild(hint);
+    var base = Math.max(300, Math.min(1300, maxScroll / 24));
+    var my = vh * 0.62, by = my - vh * 0.75, ang = 0, sy = 0;        // his feet / the ball's centre, in the page
+    var taps = [], tapsTotal = 0, phase = 'run', t0 = performance.now(), last = t0, at = t0, frameAt = 0, frame = 0, puffAt = 0;
+    var tap = function () { if (phase !== 'run') return; var n = performance.now(); taps.push(n); tapsTotal++; };
+    var onKey = function (e) {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === 'Escape' || e.key === 'Esc') { phase = 'squish'; at = performance.now(); return; }
+      e.preventDefault(); e.stopImmediatePropagation();
+      if (!e.repeat) tap();
+    };
+    var onTap = function (e) { e.preventDefault(); e.stopPropagation(); if (e.type === 'pointerdown') tap(); };
+    window.addEventListener('keydown', onKey, true);
+    ['pointerdown', 'click'].forEach(function (t) { catcher.addEventListener(t, onTap); });
+    popWord('RUN!', vw / 2, vh * 0.62 - cat.h - 20);
+    var finish = function () {
+      made.forEach(function (n) { n.remove(); });
+      window.removeEventListener('keydown', onKey, true);
+      html.classList.remove('sea-ride', 'yarn-rumble');
+      html.style.scrollBehavior = oldBehavior;
+      yarnOn = false;
+      releaseMookie('yarn');
+    };
+    var tick = function (now) {
+      var dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      var t = (now - t0) / 1000, pt = (now - at) / 1000;
+      var mx = vw / 2 + Math.sin(t * 6) * P * 2;
+      if (phase === 'run') {
+        while (taps.length && now - taps[0] > 1000) taps.shift();
+        var rate = t < 1.8 ? 4 : taps.length;                        // a head start while you find the keys
+        var vm = base * (0.86 + 0.065 * Math.min(6, rate));
+        var vb = base * Math.min(1.12, 0.6 + t * 0.4);                // the ball gathers speed
+        my += vm * dt;
+        by += vb * dt;
+        if (my - by - R > vh * 0.55) by = my - R - vh * 0.55;         // it never falls too far behind
+        sy = Math.max(0, Math.min(maxScroll, my - vh * 0.62));
+        window.scrollTo(0, sy);
+        if (hint && t > 4) { hint.remove(); hint = null; }
+        if (now - frameAt > Math.max(60, 140 - rate * 14)) { frameAt = now; frame = 1 - frame; setMovieArt(cat, frame ? 'runB' : 'runA', P); }
+        if (now - puffAt > 120) { puffAt = now; dustPuff(mx + (Math.random() - 0.5) * cat.w * 0.5, my - sy - P * 2, (Math.random() - 0.5) * 60, -30, 500, P * 4, false); }
+        var gap = my - cat.h - (by + R);
+        html.classList.toggle('yarn-rumble', by + R > sy);
+        if (gap < vh * 0.12 && !cat.yelped) { cat.yelped = true; popWord(pick(['faster!', 'nope nope nope', 'eek!']), mx, my - sy - cat.h - 14); }
+        if (gap > vh * 0.25) cat.yelped = false;
+        if (gap <= 0) {                                               // caught: flattened
+          phase = 'squish'; at = now;
+          cat.pic.classList.add('is-flat');
+          popWord('SPLAT!', mx, my - sy - cat.h * 0.3);
+          playCatSound(buildThud, 0.5);
+        } else if (my >= footerTop + P * 4) {                         // made it: dives into the footer
+          phase = 'dive'; at = now;
+          cat.pic.classList.add('is-dive');
+          var hat = keep(movieSprite('fedora', P, 'yarn-hat'));
+          cat.hat = hat; cat.hatX = mx; cat.hatY = footerTop - sy - hat.h * 0.5;
+          moveSprite(hat, cat.hatX, cat.hatY - cat.h * 0.6);
+        }
+      } else if (phase === 'dive') {
+        by += base * 1.1 * dt;
+        var stopAt = footerTop - R;
+        if (cat.hat) {
+          var hu = Math.min(1, pt / 0.5);
+          moveSprite(cat.hat, cat.hatX + hu * P * 10, cat.hatY - Math.sin(hu * Math.PI) * cat.h * 0.6);
+        }
+        if (by >= stopAt) {
+          by = stopAt; phase = 'slam'; at = now;
+          playCatSound(buildThud, 0.7);
+          html.classList.remove('yarn-rumble');
+          html.classList.add('yarn-slam');
+          setTimeout(function () { html.classList.remove('yarn-slam'); }, 500);
+          for (var i = 0; i < 18; i++) dustPuff(mx + (Math.random() - 0.5) * R * 2, footerTop - sy, (Math.random() - 0.5) * 360, -(Math.random() * 160), 900, P * (5 + Math.random() * 4), true);
+        }
+      } else if (phase === 'slam') {
+        if (pt > 0.9 && !cat.grabbed) {                               // a paw reaches out from the footer and drags the hat in
+          cat.grabbed = true;
+          var paw = keep(artDiv('paw', P, 'yarn-paw'));
+          document.body.appendChild(paw);
+          paw.style.left = Math.round(cat.hatX + P * 10 - P * 6) + 'px';
+          paw.style.top = Math.round(cat.hatY + cat.hat.h * 0.2) + 'px';
+          setTimeout(function () {
+            cat.hat.style.transition = paw.style.transition = 'transform 350ms steps(4, end), opacity 350ms';
+            cat.hat.style.opacity = paw.style.opacity = '0';
+            paw.style.transform = 'translateY(' + (P * 8) + 'px)';
+            popWord('phew!', cat.hatX, cat.hatY - cat.h * 0.5);
+            playSample('chirp', 0.7);
+          }, 500);
+          setTimeout(function () {
+            foundEgg('yarn');
+            keep(movieCard('ESCAPED!', 'the yarn of doom never stood a chance', tapsTotal + ' taps'));
+            html.classList.remove('sea-ride');
+          }, 1100);
+        }
+        if (pt > 5.5) { finish(); return; }
+      } else if (phase === 'squish') {
+        by += base * 1.2 * dt;                                        // the ball rolls on over him and away
+        if (pt > 1.4 && !cat.peeled) { cat.peeled = true; cat.pic.classList.remove('is-flat'); cat.pic.classList.add('is-peel'); popWord("...I'm ok", mx, my - sy - cat.h - 14); }
+        if (pt > 2.2 && !cat.carded) { cat.carded = true; keep(movieCard('FLATTENED!', 'mash faster next time', tapsTotal + ' taps')); html.classList.remove('sea-ride', 'yarn-rumble'); }
+        if (pt > 5.5) { finish(); return; }
+      }
+      ang += (phase === 'slam' ? 0 : base * 1.1 * dt / R) * 57.3;
+      moveSprite(cat, mx, my - sy - cat.h / 2);
+      moveSprite(ball, mx, by - sy);
+      ball.pic.style.transform = 'rotate(' + Math.round(ang) + 'deg)';
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+  var yarnTyped = '';
+  window.addEventListener('keydown', function (e) {
+    if (e.key.length !== 1 || e.ctrlKey || e.metaKey || e.altKey || inputish(e.target)) return;
+    yarnTyped = (yarnTyped + e.key.toLowerCase()).slice(-6);
+    if (yarnTyped === 'fedora') { yarnTyped = ''; yarnChase(); }
+  });
+  (function () {                                                      // phones: tap the footer's text 3 times
+    var ft = document.querySelector('.last-block p') || document.querySelector('.last-block');
+    if (!ft) return;
+    var taps = [];
+    ft.addEventListener('click', function (e) {
+      if (e.target.closest && e.target.closest('a')) return;
+      var n = performance.now(); taps.push(n);
+      while (taps.length && n - taps[0] > 1200) taps.shift();
+      if (taps.length >= 3) { taps = []; yarnChase(); }
+    });
+  })();
+  if (hashHas('fedora')) setTimeout(yarnChase, 1000);
+
+  // --- Cat Burglar (a nod to a certain wire-dangling vault heist): type "heist", or on a phone tap
+  // the four corners of the screen in order (top left, top right, bottom right, bottom left). The
+  // screen goes dark; Mookie in a black catsuit and night-vision goggles hangs from a wire above red
+  // laser beams (fixed with gaps, sweeping, sliding gaps, blinking, swinging). A golden fish sits on
+  // a pedestal at the bottom. Steer left/right; hold (mouse, finger or space) to lower him, let go to
+  // stop. Touch a beam: the alarm goes and he's yanked back up. Three alarms: BUSTED. Grab the fish:
+  // the lasers die and he's winched out with it. A bead of sweat drips when he's cutting it close.
+  var heistOn = false;
+  function heist() {
+    if (heistOn || !claimMookie('heist')) return;
+    heistOn = true;
+    var vw = window.innerWidth, vh = window.innerHeight, P = artPx();
+    var HP = 2;                                                       // small, so he fits between the beams
+    var made = [];
+    var keep = function (n) { made.push(n); return n; };
+    try { if (document.fonts) document.fonts.load('20px "Press Start 2P"'); } catch (err) {}
+    document.documentElement.classList.add('sea-ride');               // (the band pictures step aside)
+    var room = keep(document.createElement('div'));
+    room.className = 'heist-room';
+    document.body.appendChild(room);
+    var wire = keep(document.createElement('div'));
+    wire.className = 'heist-wire';
+    document.body.appendChild(wire);
+    var ped = keep(movieSprite('pedestal', P >= 6 ? 3 : 2, 'heist-ped'));
+    var pedX = vw / 2, pedY = vh - ped.h / 2 - 6;
+    moveSprite(ped, pedX, pedY);
+    var fish = keep(movieSprite('goldfish', P >= 6 ? 3 : 2, 'heist-fish'));
+    var fishY = pedY - ped.h / 2 - fish.h * 0.15;
+    var cat = keep(movieSprite('heistA', HP, 'heist-cat', SEA_ART.diveA, HEIST_PAL));
+    cat.pic.style.transform = 'rotate(180deg)';                     // head down, reaching for it
+    var cw = cat.w * 0.55, ch = cat.h * 0.9;                         // his hit box
+    var mx = vw / 2, my = vh * 0.1, target = vw / 2, holding = false;
+    var alarms = 0, phase = 'in', last = performance.now(), at = last, sweatAt = 0;
+    var hint = keep(document.createElement('div'));
+    hint.className = 'moto-hint is-on';
+    hint.innerHTML = (window.matchMedia && matchMedia('(hover: none)').matches) ? 'DRAG TO STEER<br>HOLD TO LOWER' : 'STEER WITH THE MOUSE<br>HOLD THE BUTTON (OR SPACE) TO LOWER';
+    document.body.appendChild(hint);
+    var lives = keep(document.createElement('div'));
+    lives.className = 'ski-hud';
+    lives.setAttribute('role', 'status');
+    document.body.appendChild(lives);
+    var showLives = function () { lives.textContent = 'ALARMS ' + alarms + '/3'; };
+    showLives();
+    // the beams
+    var top = vh * 0.26, bottom = fishY - fish.h - cat.h * 0.2, rows = vw < 700 ? 3 : 4;
+    var gapW = cw * 2.4, beams = [];
+    var kinds = ['gap', 'sweep', 'slide', 'blink', 'swing'];
+    for (var i = 0; i < rows; i++) {
+      var k = i === 0 ? 'gap' : kinds[Math.floor(Math.random() * kinds.length)];
+      beams.push({ k: k, y: top + (bottom - top) * (i + 0.5) / rows, gx: vw * (0.25 + Math.random() * 0.5), ph: Math.random() * 6, els: [] });
+    }
+    var beamEl = function () { var d = keep(document.createElement('div')); d.className = 'heist-beam'; document.body.appendChild(d); return d; };
+    beams.forEach(function (b) { b.els = [beamEl(), beamEl()]; });
+    var segsOf = function (b, t) {                                    // each beam as line segments, right now
+      var y = b.y, gx = b.gx;
+      if (b.k === 'sweep') y += Math.sin(t * 1.1 + b.ph) * vh * 0.05;
+      if (b.k === 'slide') gx = vw / 2 + Math.sin(t * 0.8 + b.ph) * vw * 0.3;
+      if (b.k === 'blink' && (t + b.ph) % 2.4 > 1.5) return [];
+      if (b.k === 'swing') {                                          // a beam swinging from one wall
+        var a = Math.sin(t * 0.9 + b.ph) * 0.22, fromLeft = b.ph > 3;
+        var x0 = fromLeft ? 0 : vw, len = vw * 0.78;
+        return [[x0, y, x0 + (fromLeft ? 1 : -1) * Math.cos(a) * len, y + Math.sin(a) * len]];
+      }
+      if (b.k === 'blink') return [[0, y, vw, y]];
+      return [[0, y, gx - gapW / 2, y], [gx + gapW / 2, y, vw, y]];
+    };
+    var hits = function (s) {                                         // does this segment touch his hit box?
+      var n = Math.ceil(Math.hypot(s[2] - s[0], s[3] - s[1]) / 4);
+      for (var j = 0; j <= n; j++) {
+        var px = s[0] + (s[2] - s[0]) * j / n, py = s[1] + (s[3] - s[1]) * j / n;
+        if (Math.abs(px - mx) < cw / 2 && Math.abs(py - my) < ch / 2) return true;
+      }
+      return false;
+    };
+    var closeTo = function (s) {
+      var n = Math.ceil(Math.hypot(s[2] - s[0], s[3] - s[1]) / 8);
+      for (var j = 0; j <= n; j++) {
+        var px = s[0] + (s[2] - s[0]) * j / n, py = s[1] + (s[3] - s[1]) * j / n;
+        if (Math.abs(px - mx) < cw / 2 + 16 && Math.abs(py - my) < ch / 2 + 16) return true;
+      }
+      return false;
+    };
+    var onMove = function (e) { target = e.clientX; };
+    var onTouch = function (e) { if (e.touches.length) target = e.touches[0].clientX; };
+    var onDown = function (e) { e.preventDefault(); e.stopPropagation(); holding = true; if (e.clientX !== undefined) target = e.clientX; };
+    var onUp = function (e) { holding = false; };
+    var onKey = function (e) {
+      if (e.key === 'Escape' || e.key === 'Esc') { if (e.type === 'keydown') { phase = 'out'; at = performance.now(); } return; }
+      if (e.key !== ' ' && e.key !== 'ArrowDown' && e.key !== 's' && e.key !== 'S') return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      holding = e.type === 'keydown';
+    };
+    document.addEventListener('mousemove', onMove, { passive: true });
+    document.addEventListener('touchmove', onTouch, { passive: true });
+    room.addEventListener('pointerdown', onDown);
+    room.addEventListener('click', function (e) { e.stopPropagation(); });
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
+    window.addEventListener('keydown', onKey, true);
+    window.addEventListener('keyup', onKey, true);
+    var siren = function () {
+      playCatSound(function (ctx, out, t0) {                          // a quiet two-tone wail
+        var o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'square';
+        for (var w = 0; w < 4; w++) { o.frequency.setValueAtTime(760, t0 + w * 0.4); o.frequency.setValueAtTime(560, t0 + w * 0.4 + 0.2); }
+        g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.25, t0 + 0.03);
+        g.gain.setValueAtTime(0.25, t0 + 1.5); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.6);
+        o.connect(g); g.connect(out); o.start(t0); o.stop(t0 + 1.65);
+      }, 0.12);
+    };
+    var finish = function () {
+      made.forEach(function (n) { n.remove(); });
+      document.removeEventListener('mousemove', onMove);
+      document.removeEventListener('touchmove', onTouch);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
+      window.removeEventListener('keydown', onKey, true);
+      window.removeEventListener('keyup', onKey, true);
+      document.documentElement.classList.remove('sea-ride');
+      heistOn = false;
+      releaseMookie('heist');
+    };
+    var tick = function (now) {
+      var dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      var t = now / 1000, pt = (now - at) / 1000;
+      var live = phase === 'play';
+      if (phase === 'in') {                                           // lowered in from the ceiling
+        my = -cat.h + Math.min(1, pt / 0.8) * (vh * 0.1 + cat.h);
+        if (pt > 0.8) { phase = 'play'; at = now; }
+      } else if (phase === 'play') {
+        if (hint && pt > 4) { hint.remove(); hint = null; }
+        mx += (target - mx) * Math.min(1, dt * 6);
+        mx = Math.max(cw, Math.min(vw - cw, mx));
+        if (holding) my = Math.min(fishY, my + vh * 0.16 * dt);
+        if (Math.abs(mx - pedX) < fish.w * 0.6 && my + ch / 2 >= fishY - fish.h * 0.3) {   // got it!
+          phase = 'win'; at = now;
+          popWord('got it!', mx, my - ch);
+          playSample('chirp', 0.8);
+          room.classList.add('is-clear');
+        }
+      } else if (phase === 'alarm') {
+        my -= vh * 1.2 * dt;                                         // yanked back up
+        if (my <= vh * 0.1) {
+          my = vh * 0.1;
+          room.classList.remove('is-alarm');
+          if (alarms >= 3) {
+            phase = 'busted'; at = now;
+            room.classList.add('is-busted');
+            keep(movieCard('BUSTED!', 'the cat burglar was caught red-pawed', '3 alarms'));
+          } else { phase = 'play'; at = now; }
+        }
+      } else if (phase === 'win') {
+        my -= vh * 0.9 * dt;                                         // winched out, fish and all
+        if (my < -cat.h && !cat.done) {
+          cat.done = true;
+          foundEgg('heist');
+          keep(movieCard('HEIST COMPLETE', 'one golden fish, liberated', alarms ? alarms + (alarms > 1 ? ' alarms' : ' alarm') + ' tripped' : 'not a single alarm. smooth.'));
+        }
+        if (pt > 5.5) { finish(); return; }
+      } else if (phase === 'busted' || phase === 'out') {
+        my -= vh * 0.9 * dt;
+        if (pt > (phase === 'out' ? 1 : 4.5)) { finish(); return; }
+      }
+      // the beams: drawn each frame, checked while you're playing
+      var close = false;
+      beams.forEach(function (b) {
+        var segs = phase === 'win' || phase === 'busted' || phase === 'out' ? [] : segsOf(b, t);
+        b.els.forEach(function (el, j) {
+          var s = segs[j];
+          if (!s) { el.style.display = 'none'; return; }
+          el.style.display = '';
+          var len = Math.hypot(s[2] - s[0], s[3] - s[1]), a = Math.atan2(s[3] - s[1], s[2] - s[0]);
+          el.style.width = Math.round(len) + 'px';
+          el.style.transform = 'translate(' + Math.round(s[0]) + 'px,' + Math.round(s[1] - 1) + 'px) rotate(' + a.toFixed(3) + 'rad)';
+        });
+        if (live) segs.forEach(function (s) {
+          if (phase === 'play' && hits(s)) {
+            phase = 'alarm'; at = now; alarms++; showLives();
+            room.classList.add('is-alarm');
+            popWord(pick(['WEE-OO WEE-OO', 'ALARM!', 'abort! abort!']), vw / 2, vh * 0.2);
+            siren();
+          } else if (closeTo(s)) close = true;
+        });
+      });
+      if (close && phase === 'play' && now - sweatAt > 2200) {        // a bead of cat sweat
+        sweatAt = now;
+        var d = keep(document.createElement('div'));
+        d.className = 'heist-sweat';
+        d.style.left = Math.round(mx - 2) + 'px';
+        d.style.top = Math.round(my + ch * 0.3) + 'px';
+        document.body.appendChild(d);
+        setTimeout(function () { d.remove(); }, 900);
+      }
+      moveSprite(cat, mx, my);
+      if (phase === 'win') moveSprite(fish, mx, my + ch * 0.55);
+      else moveSprite(fish, pedX, fishY);
+      wire.style.height = Math.max(0, Math.round(my - cat.h * 0.45)) + 'px';
+      wire.style.transform = 'translateX(' + Math.round(mx) + 'px)';
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+  var heistTyped = '';
+  window.addEventListener('keydown', function (e) {
+    if (e.key.length !== 1 || e.ctrlKey || e.metaKey || e.altKey || inputish(e.target)) return;
+    heistTyped = (heistTyped + e.key.toLowerCase()).slice(-5);
+    if (heistTyped === 'heist') { heistTyped = ''; heist(); }
+  });
+  (function () {                                                      // phones: tap the four corners in order
+    var seq = [], order = ['tl', 'tr', 'br', 'bl'];
+    document.addEventListener('touchstart', function (e) {
+      if (e.touches.length !== 1) return;
+      var x = e.touches[0].clientX, y = e.touches[0].clientY, W = window.innerWidth, H = window.innerHeight, m = 80;
+      var c = (y < m ? 't' : y > H - m ? 'b' : '') + (x < m ? 'l' : x > W - m ? 'r' : '');
+      var now = performance.now();
+      if (c.length !== 2) return;
+      if (seq.length && now - seq[seq.length - 1].t > 2500) seq = [];
+      if (c !== order[seq.length]) seq = c === 'tl' ? [] : seq.slice(0, 0);
+      if (c === order[seq.length]) seq.push({ c: c, t: now });
+      if (seq.length === 4) { seq = []; heist(); }
+    }, { passive: true });
+  })();
+  if (hashHas('heist')) setTimeout(heist, 1000);
 
   // Fun: when you switch to another tab, the tab's title tries to get you back.
   var homeTitle = document.title;
