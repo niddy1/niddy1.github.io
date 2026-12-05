@@ -6,7 +6,7 @@ Ian is not a web developer anymore and isn't looking for work. The site is for f
 ## Working with Ian
 - Plain-language reports. Explain hidden features and how to trigger them.
 - I can't hear audio. Say so honestly and let him judge sounds.
-- Client project links stay exactly as they are. Nothing is saved between visits: a refresh resets all state.
+- Client project links stay exactly as they are. The only thing saved between visits is easter-egg progress (see Notepad below); everything else resets on refresh.
 - Check in a browser (Playwright is installed) before saying something works. Test at desktop and ~390px wide.
 - Commit and push when a piece is done. Commit messages end with the attribution trailers from the session reminder.
 
@@ -58,6 +58,7 @@ Ian is not a web developer anymore and isn't looking for work. The site is for f
 - One Mookie at a time: `mookieAct` / `claimMookie(name)` / `releaseMookie(name)` near the top of `scripts.js`. Every trick that shows Mookie (runner, commando, laser chaser, blessing, nap, box, zoomies, keyboard cat, surf, roomba, hide-and-seek pop-out, treats, nose print, thief, moto, plane, ski, scuba, yarn, heist, finale) claims him first and releases once he's off screen; others can't start meanwhile (blessing fires on the next click once he's free; zoomies retry). Hand-offs: the laser takes over the runner; clicking the box takes over the runner (`runnerGoToBox`: he ignores the arrows and heads for it) or the napper (`nap.divert`). The finale waits for him to be free before it starts. The box shrugs (`.is-nope`) if he's busy with anything else.
 - Also: typing "cat" rains cats (doesn't count for Purr Factory); 3 right-arrow taps summon the running cat; tab-title mischief; the footer cat peeks up at the end of the page.
 - Notepad: `EGGS` / `EGG_ORDER` / `foundEgg(id)` near the top of `scripts.js`. Add a new egg by adding a name, appending to `EGG_ORDER`, adding a hint to `EGG_HINTS`, and calling `foundEgg('id')` where it triggers. Crossings queue so they animate one after another.
+- Saved progress: `foundEgg` writes the found ids (and whether the finale has played) to localStorage key `mookie-eggs-v1` (`saveEggs`/`loadEggs`). On load, saved eggs come back already crossed (`.is-restored`, no animation) and the tab shows the count; all 28 saved = no relaunch, but `r` replays if it was earned. Opened by hand, the list has a "start over" at the foot (tap twice within 4s: `resetEggs` wipes list and save). Private windows/blocked storage quietly fall back to a fresh list. GA `eggs_found` is now the running total across visits.
 - Notepad tab and hints: once the notepad has shown up, a yellow tab (`.egg-tab`, "eggs 3/28") stays at the top right; click it to open the list (`openEggPad(true)`: stays open, has a × close, closes on any click outside). Under the title: "(hover for a hint)" / "(tap for a hint)" on touch screens (`EGG_TOUCH` = `(hover: none)`). Hovering a name (tapping on phones) shows its hint line from `EGG_HINTS` (`d` hint, `m` phone version, `desk: true` adds "(desktop only)" on phones). Desktop only (8 of 28): Konami, chirp, Marathon Man, Kraven, Hissy Fit, Bop, Keyboard Cat, Stop Thief. Hovering the list also stops it sliding away.
 
 ## Analytics

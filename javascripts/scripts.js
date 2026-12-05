@@ -28,7 +28,8 @@
 
   // The easter-egg notepad. Each hidden thing has a name on the list; the first time you find one,
   // a sheet of notepad slides in from the top with all the names (just the names, no hints) and the
-  // one you found gets crossed off in red ink. The list starts fresh on every page load.
+  // one you found gets crossed off in red ink. What you've found is kept in this browser
+  // (localStorage, see "Saved progress" below), so a visitor can come back and carry on.
   var EGGS = {
     konami: 'Konami Code',
     flyby: 'Fly By',
@@ -100,6 +101,23 @@
   var eggItems = {};
   var eggHideTimer = null;
   var finaleDone = false;
+  // Saved progress: the ids found so far, and whether the space finale has played, live in this
+  // browser's localStorage (never sent anywhere, unlike a cookie). Private windows and blocked
+  // storage just fall back to the old behaviour: a fresh list each visit.
+  var EGG_SAVE = 'mookie-eggs-v1';
+  function saveEggs() {
+    try {
+      localStorage.setItem(EGG_SAVE, JSON.stringify({ found: Object.keys(eggsFound), finale: !!finaleSeen }));
+    } catch (err) {}
+  }
+  function loadEggs() {
+    try {
+      var data = JSON.parse(localStorage.getItem(EGG_SAVE) || 'null');
+      if (!data || !data.found || !data.found.forEach) return null;
+      data.found = data.found.filter(function (id) { return !!EGGS[id]; });
+      return data;
+    } catch (err) { return null; }
+  }
   // Once the notepad has shown up, a little tab stays in the top right corner: click it to open the
   // list whenever you like (it stays open until you close it). Hover a name for a hint (tap on phones).
   var eggTab = null, eggManual = false;
@@ -143,6 +161,7 @@
     sub.className = 'egg-sub';
     sub.textContent = EGG_TOUCH ? '(tap for a hint)' : '(hover for a hint)';
     eggPad.appendChild(sub);
+    eggPad.appendChild(buildEggReset());
     EGG_ORDER.forEach(function (id) {
       var row = document.createElement('div');
       row.className = 'egg-row';
@@ -161,8 +180,9 @@
         Array.prototype.forEach.call(eggPad.querySelectorAll('.is-hint'), function (r) { r.classList.remove('is-hint'); });
         row.classList.toggle('is-hint', on);
       });
-      eggPad.appendChild(row);
+      eggPad.insertBefore(row, eggPad.querySelector('.egg-reset'));
       eggItems[id] = row;
+      if (eggsFound[id]) row.classList.add('is-crossed', 'is-restored');   // found on an earlier visit: already crossed, no animation
     });
     // hovering the list keeps it from sliding away
     eggPad.addEventListener('mouseenter', function () { clearTimeout(eggHideTimer); });
@@ -244,11 +264,44 @@
       eggCrossTimer = setTimeout(function () { eggBusy = false; eggCrossing = null; runEggQueue(); }, 1300);
     }, wasOpen ? 250 : 1000);
   }
+  // "start over" at the foot of the list (only when you've opened it yourself): tap once, it asks
+  // "sure? tap again", tap again within 4s and the list (and the saved copy) is wiped.
+  function buildEggReset() {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'egg-reset';
+    b.textContent = 'start over';
+    var armed = null;
+    b.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (!armed) {
+        b.textContent = 'sure? tap again';
+        b.classList.add('is-armed');
+        armed = setTimeout(function () { armed = null; b.textContent = 'start over'; b.classList.remove('is-armed'); }, 4000);
+        return;
+      }
+      clearTimeout(armed); armed = null;
+      b.textContent = 'start over';
+      b.classList.remove('is-armed');
+      resetEggs();
+    });
+    return b;
+  }
+  function resetEggs() {
+    eggsFound = {};
+    eggQueue = [];
+    finaleDone = false;
+    finaleSeen = false;
+    Object.keys(eggItems).forEach(function (id) { eggItems[id].classList.remove('is-crossed', 'is-restored'); });
+    updateEggTab();
+    try { localStorage.removeItem(EGG_SAVE); } catch (err) {}
+  }
   function foundEgg(id) {
     if (!EGGS[id] || eggsFound[id]) return;
     eggsFound[id] = true;
+    saveEggs();
     // Google Analytics: one event each time a visitor finds an easter egg. "eggs_found" is how many
-    // they have crossed off so far this visit, so the biggest value per session is their total.
+    // they have crossed off so far, earlier visits included (progress is saved in the browser).
     try {
       if (typeof window.gtag === 'function') {
         window.gtag('event', 'easter_egg_found', {
@@ -2021,6 +2074,7 @@
     claimMookie('finale');
     finaleOn = true;
     finaleSeen = true;
+    if (finaleDone) saveEggs();              // earned it (not just #liftoff): remember, so "r" works next visit
     unlockAudio();
     try { if (document.fonts) document.fonts.load('20px "Press Start 2P"'); } catch (err) {}   // so the message is ready in pixels
     var px = window.innerWidth <= 700 ? 3 : 5;
@@ -2050,6 +2104,16 @@
       });
     }, 1100);
   }
+  // Bring back progress from an earlier visit: the tab shows up with the count, the list comes back
+  // already crossed off, and "r" still replays the finale if it was earned.
+  (function () {
+    var saved = loadEggs();
+    if (!saved || !saved.found.length) return;
+    saved.found.forEach(function (id) { eggsFound[id] = true; });
+    if (saved.found.length === EGG_ORDER.length) finaleDone = true;   // don't relaunch it on every visit
+    if (saved.finale && finaleDone) finaleSeen = true;
+    buildEggPad();
+  })();
   // For Ian, to see the finale without finding everything: open the page with #liftoff on the end.
   if (hashHas('liftoff')) setTimeout(spaceFinale, 800);
   // Once the finale has played (by finding everything, or #liftoff), "r" launches it again,
