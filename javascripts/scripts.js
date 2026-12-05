@@ -4064,7 +4064,8 @@
       var speed = base * (mx > rampS - vw * 0.9 && mx < rampE ? 1 + 0.4 * Math.min(1, (mx - (rampS - vw * 0.9)) / (vw * 0.9)) : 1);
       if (state === 'ride') {
         mx += speed * dt;
-        var hr = rampH(mx - w * 0.28), hf = rampH(mx + w * 0.28);
+        var fw = mx + w * 0.28;                              // (the front wheel never reads past the lip)
+        var hr = rampH(mx - w * 0.28), hf = fw > rampE && mx - w * 0.28 < rampE ? H : rampH(fw);
         my = groundY - (hr + hf) / 2;
         ang = -Math.atan2(hf - hr, w * 0.56) * 180 / Math.PI;
         // the wheelie, early on (tipping back onto the back wheel)
@@ -4081,12 +4082,12 @@
           th = Math.PI / 2;
           mx = loopX;
         }
-        if (mx >= rampE) {                                   // off the lip!
+        if (mx + w * 0.28 >= rampE) {                        // front wheel at the lip: off he goes
+          // (leaves from exactly where he is, at the angle he's at, so there's no dip or snap)
           state = 'air';
-          var a = Math.atan2(H * 1.8 / (rampE - rampS), 1);
+          var a = -ang * Math.PI / 180;
           vx = speed * Math.cos(a) * 1.25;
           vy = -(speed * Math.sin(a) * 1.25 + 520);
-          my = groundY - H;
           popWord('wheee!', screenX(), my - h - 10);
         }
       } else if (state === 'loop') {
@@ -4125,7 +4126,8 @@
           }
         }
       } else if (state === 'out') {
-        mx += base * dt;
+        vx += (base - vx) * Math.min(1, dt * 1.5);           // rolls off his landing speed gently
+        mx += vx * dt;
         my = groundY;
         if (mx > worldW + w) { state = 'done'; el.style.display = 'none'; glideBack(); return; }
       }
