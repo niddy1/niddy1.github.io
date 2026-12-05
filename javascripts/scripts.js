@@ -5231,8 +5231,122 @@
     'kyk.....',
     '.k......'
   ];
-  var SKI_GATES = 20;
-  var SKI_MEDALS = [[18, 'Gold', 'medalGold'], [14, 'Silver', 'medalSilver'], [10, 'Bronze', 'medalBronze']];
+  var SKI_GATES = 12;
+  var SKI_MEDALS = [[11, 'Gold', 'medalGold'], [8, 'Silver', 'medalSilver'], [6, 'Bronze', 'medalBronze']];
+  // Trees on the run (hit one and the snow-cat gets him), and his crash: sat in the snow seeing
+  // stars while his skis, poles and beanie go flying.
+  ART.skiCrash = [
+    '..........k...........k...........',
+    '.........kck.........kck..........',
+    '.........kcck.......kcck..........',
+    '.........kcdkkkkkkkkkdck..........',
+    '..........kcwwwwwwwwwwck..........',
+    '..........kdddwwwwwwdddk..........',
+    '..........kdmmmmmmmmmmdk..........',
+    '..........kdmkkmmmmmkkdk..........',
+    '.....kk...kdmkkmmmmmkkdk....kk....',
+    '....kddk..kdddmfeefmdddk...kddk...',
+    '....kuuk...kdmmffffmmdk....kuuk...',
+    '.....kuuk...kmmmmmmmmk....kuuk....',
+    '.....kuuk...kkummmmukk....kuuk....',
+    '......kuukkkwwwwwwwwwwkkkkuuk.....',
+    '......kuukkuuuBBBBuuuuuukkuuk.....',
+    '.......kkkuuuBBBBBuuuuuukukk......',
+    '..........kuuuBBBuuuuuuk.k........',
+    '..........kuuuuuuuuuuuukk.........',
+    '..........kuuuuuuuuuuuukk.........',
+    '..........kkuuuuuuuuuukkk.........',
+    '........kkUUkkkkkkkkkkUUkk........',
+    '......kkUUUUk........kUUUUkk......',
+    '....kkUUUUkk..........kkUUUUkk....',
+    '...kUUUUkk..............kkUUUUk...',
+    '...kkUkk..................kkUkk...',
+    '...kkk......................kkk...',
+    '..................................'
+  ];
+  ART.skiLoose = [
+    '.kk.',
+    'kZZk',
+    'kzzk',
+    'kzzk',
+    'kzzk',
+    'kzzk',
+    'kzzk',
+    'kzzk',
+    'kzzk',
+    'kzzk',
+    'kzzk',
+    'kzzk',
+    'kzzk',
+    'kzzk',
+    'kzzk',
+    'kzzk',
+    'kzzk',
+    'kzzk',
+    '.kk.'
+  ];
+  ART.poleLoose = [
+    '.k..',
+    'kyk.',
+    'kyk.',
+    'kyk.',
+    'kyk.',
+    'kyk.',
+    'kyk.',
+    'kyk.',
+    'kyk.',
+    'kyk.',
+    'kyk.',
+    'kyk.',
+    'kyk.',
+    'kyk.',
+    'kkkk',
+    'kyyk',
+    'kkkk'
+  ];
+  ART.beanieLoose = [
+    '......kwwk......',
+    '.k..kkwwwwkk..k.',
+    'kckkRrrRrrRrkkck',
+    'kccRrrRrrRrrRcck',
+    'kcRkhhhZZhhhkrck',
+    'kcrrRrrRrrRrrRck',
+    '.kcRrrRrrRrrRck.'
+  ];
+  var TREE_ART = [
+    '......kWWk......',
+    '......kGGk......',
+    '.....kWGgWk.....',
+    '.....kGgGGk.....',
+    '....kWgGGGWk....',
+    '....kWWWWWWk....',
+    '...kWGGGGgGWk...',
+    '....kGGGgGGk....',
+    '....kGGgGGGk....',
+    '...kWGgGGGGWk...',
+    '..kWGgGGGGgGWk..',
+    '..kGWWWWWWWWGk..',
+    '.kWgGGGGgGGGGWk.',
+    '..kkGGGgGGGGkk..',
+    '..kWGGgGGGGgWk..',
+    '..kGGgGGGGgGGk..',
+    '.kWGgGGGGgGGGWk.',
+    'kWGgGGGGgGGGGgWk',
+    'kGgGGGGgGGGGgGGk',
+    'WgGGGGgttGGgGGGW',
+    'kkkkkkkttkkkkkkk',
+    '......kttk......',
+    '......kttk......',
+    '......kttk......'
+  ];
+  var TREE_PAL = { k: '#1b2a1e', G: '#2f7a4a', g: '#245f3a', W: '#ffffff', t: '#6b4423' };
+  var treeUrlCache = null;
+  function treeUrl() { return treeUrlCache || (treeUrlCache = pixelUrl(TREE_ART, TREE_PAL)); }
+  // what the snow-cat says when Mookie gets away
+  var BEAST_PRAISE = ['ok... that was impressive.', 'fine. you\u2019re fast.', 'respect, tiny cat.', 'teach me to ski?'];
+  var BEAST_SNARK = ['lucky.', 'next time, kitty.', 'I let you win.', 'nice medal. is it chocolate?', 'whatever. I wasn\u2019t even trying.'];
+  var BEAST_NOMEDAL = ['no medal? HA.', 'lucky. no medal though.', 'I let you win. you still lost.'];
+  var BEAST_BRAWL = ['@#$%!', '!!', 'hiss!', 'ROWR!', 'pow!', 'thwack!', 'mrrrow!', '*&%#!'];
   // a little rising "ding" for a gate
   function buildDing(ctx, out, t0) {
     var o = ctx.createOscillator(), g = ctx.createGain();
@@ -5427,7 +5541,33 @@
       });
       gates.push({ y: gy, cx: gcx, done: false, flags: pair });
     }
-    var score = 0;
+    // trees between the gates, kept well off the line from one gate to the next
+    var tw = TREE_ART[0].length * P, th = TREE_ART.length * P, trees = [];
+    var stops = [{ y: vh * 0.95, cx: vw / 2 }].concat(gates.map(function (g) { return { y: g.y, cx: g.cx }; }), [{ y: lastY + vh * 0.25, cx: vw / 2 }]);
+    for (var si = 0; si < stops.length - 1; si++) {
+      [0.35, 0.68].forEach(function (f) {
+        var ty = stops[si].y + (stops[si + 1].y - stops[si].y) * f;
+        var pathX = stops[si].cx + (stops[si + 1].cx - stops[si].cx) * f;
+        for (var tries = 0; tries < 24; tries++) {
+          var tx = tw * 0.5 + Math.random() * (vw - tw);
+          // clear of the diagonal between the gates and of the columns straight above each gate
+          var clear = tw * 0.36 + w * 0.1 + w * 0.4;
+          if (Math.abs(tx - pathX) < clear || Math.abs(tx - stops[si].cx) < clear || Math.abs(tx - stops[si + 1].cx) < clear) continue;
+          var t = document.createElement('div');
+          t.className = 'ski-tree';
+          t.setAttribute('aria-hidden', 'true');
+          t.style.width = tw + 'px';
+          t.style.height = th + 'px';
+          t.style.left = Math.round(tx - tw / 2) + 'px';
+          t.style.top = Math.round(ty - th) + 'px';
+          t.style.backgroundImage = 'url(' + treeUrl() + ')';
+          document.body.appendChild(t);
+          trees.push({ x: tx, y: ty, el: t });
+          break;
+        }
+      });
+    }
+    var score = 0, gatesPassed = 0, beastAfter = 1 + Math.floor(Math.random() * 5);   // the snow-cat turns up after gate 1-5
     var hud = document.createElement('div');
     hud.className = 'ski-hud';
     hud.setAttribute('role', 'status');
@@ -5447,7 +5587,7 @@
     beast.style.backgroundImage = 'url(' + beastUrl('A') + ')';
     var beastPic = 'A';
     document.body.appendChild(beast);
-    var bState = 'waiting', bx = vw / 2, gap = 0, lungeAt = 0, lungeT = -1, shove = 0, bFrameAt = 0, bFrame = 0;
+    var bState = 'waiting', bx = vw / 2, bGap = 0, lungeAt = 0, lungeT = -1, shove = 0, bFrameAt = 0, bFrame = 0;
     var bSadAt = 0, bWalkDir = 1, bWalkX = 0, kickAt = 0, yBase = 0.3;
     var medal = null;
     var x = vw / 2, vx = 0, sy = 0, yOnScreen = vh * 0.1, pose = 'skiS';
@@ -5488,7 +5628,9 @@
       });
     };
     var finish = function () {
-      [el, tc, hud, medal, beast].forEach(function (n) { if (n) n.remove(); });
+      [el, tc, hud, medal, beast, runner2].forEach(function (n) { if (n) n.remove(); });
+      pieces.forEach(function (pc) { pc.el.remove(); });
+      trees.forEach(function (tr) { tr.el.remove(); });
       gates.forEach(function (g) { g.flags.forEach(function (f) { f.remove(); }); });
       var res = document.querySelector('.ski-result');
       if (res) { res.classList.add('is-gone'); setTimeout(function () { res.remove(); }, 700); }
@@ -5506,6 +5648,8 @@
       // the score, and a medal hung on him if he earned one
       var award = null;
       for (var i = 0; i < SKI_MEDALS.length; i++) if (score >= SKI_MEDALS[i][0]) { award = SKI_MEDALS[i]; break; }
+      // gold gets grudging praise, no medal gets snark, silver and bronze could go either way
+      quipText = !award ? pick(BEAST_NOMEDAL) : award[1] === 'Gold' ? pick(BEAST_PRAISE) : pick(Math.random() < 0.5 ? BEAST_PRAISE : BEAST_SNARK);
       var res = document.createElement('div');
       res.className = 'ski-result';
       res.setAttribute('role', 'status');
@@ -5523,10 +5667,143 @@
       }
     };
     sampleEl('applause');
+    var beastIn = function () {
+      bState = 'enter';
+      bGap = yOnScreen + 4;                                           // its paws right at the top edge
+      popWord('ROWR!', vw / 2, 30);
+      playCatSound(buildHiss, 0.25);
+    };
+    // --- the crash: skis, poles and beanie fly everywhere; the snow-cat pounces; a brawl; both run off
+    var pieces = [], crashAt = 0, brawlAt = 0, cx0 = 0, cy0 = 0, fleeDir = 1, runner2 = null, rx2 = 0;
+    var puffAt2 = 0, wordAt2 = 0, bitAt2 = 0, thudAt2 = 0, quipText = '', quipShown = false;
+    var fling = function (name, vx0, vy0, vr0, lie) {
+      var d = artDiv(name, P, 'ski-piece');
+      document.body.appendChild(d);
+      var sz = artSize(name, P);
+      pieces.push({ el: d, w: sz[0], h: sz[1], x: x, y: yOnScreen + h * 0.5, vx: vx0, vy: vy0, r: 0, vr: vr0, lie: lie,
+        landY: yOnScreen + h * (0.5 + Math.random() * 0.9), done: false });
+    };
+    var crash = function (tr, now) {
+      phase = 'crash';
+      crashAt = now;
+      pose = 'skiCrash';
+      tr.el.classList.add('is-hit');
+      for (var i = 0; i < 12; i++) {                                  // the tree dumps its snow on him
+        dustPuff(tr.x + (Math.random() - 0.5) * tw, tr.y - sy - th * (0.3 + Math.random() * 0.6), (Math.random() - 0.5) * 120, 40 + Math.random() * 80, 900, P * (4 + Math.random() * 3), true);
+      }
+      playCatSound(buildThud, 0.55);
+      playSample('meow', 0.6);
+      popWord('OUCH!', x, yOnScreen - 10);
+      setTimeout(function () { if (phase === 'crash') popWord('@ * @', x, yOnScreen + h * 0.1); }, 450);   // seeing stars
+      var spread = Math.min(vw * 0.5, 620);                            // they go everywhere
+      fling('skiLoose', -(spread * (0.5 + Math.random() * 0.5)), -(700 + Math.random() * 250), -(900 + Math.random() * 500), false);
+      fling('skiLoose', spread * (0.5 + Math.random() * 0.5), -(650 + Math.random() * 250), 900 + Math.random() * 500, false);
+      fling('poleLoose', -(spread * (0.3 + Math.random() * 0.4)), -(800 + Math.random() * 200), 1100, false);
+      fling('poleLoose', spread * (0.3 + Math.random() * 0.4), -(500 + Math.random() * 200), -1100, false);
+      fling('beanieLoose', (Math.random() - 0.5) * spread * 0.4, -(950 + Math.random() * 150), 600, true);
+    };
+    var updatePieces = function (dt) {
+      pieces.forEach(function (pc) {
+        if (!pc.done) {
+          pc.vy += 1600 * dt;
+          pc.x += pc.vx * dt;
+          pc.y += pc.vy * dt;
+          pc.r += pc.vr * dt;
+          if (pc.vy > 0 && pc.y >= pc.landY) {                         // thunk: skis and poles stick in the snow
+            pc.done = true;
+            pc.y = pc.landY;
+            pc.r = pc.lie ? 0 : (Math.random() - 0.5) * 50;
+            dustPuff(pc.x, pc.y + pc.h * 0.4, 0, -30, 500, P * 4, true);
+          }
+        }
+        pc.el.style.transform = 'translate(' + Math.round(pc.x - pc.w / 2) + 'px,' + Math.round(pc.y - pc.h / 2) + 'px) rotate(' + pc.r.toFixed(0) + 'deg)';
+      });
+    };
+    var pawUrlW = null;
+    var brawlBit = function () {
+      var white = Math.random() < 0.5;
+      var b = artDiv('paw', P, 'ski-brawl-bit');
+      if (white) b.style.backgroundImage = 'url(' + (pawUrlW || (pawUrlW = pixelUrl(ART.paw, { k: '#16203a', c: '#f4f7fb', m: '#c6d4e6', d: '#8ea6c8' }))) + ')';
+      var a = Math.random() * Math.PI * 2, R = w * 0.55;
+      b.style.transform = 'translate(' + Math.round(cx0 + Math.cos(a) * R - P * 6) + 'px,' + Math.round(cy0 + Math.sin(a) * R * 0.7 - P * 6) + 'px) rotate(' + Math.round(a * 180 / Math.PI) + 'deg)';
+      document.body.appendChild(b);
+      setTimeout(function () { b.remove(); }, 170);
+    };
+    var wipeout = function () {
+      var res = document.createElement('div');
+      res.className = 'ski-result';
+      res.setAttribute('role', 'status');
+      res.innerHTML = '<div class="ski-result-score">WIPEOUT!</div><div class="ski-result-medal">the snow-cat got you \u00b7 ' + score + ' / ' + SKI_GATES + ' gates</div>';
+      document.body.appendChild(res);
+      html.classList.remove('ski-ride');
+    };
+    var quip = function (text) {
+      var q = document.createElement('div');
+      q.className = 'beast-quip';
+      q.setAttribute('role', 'status');
+      q.textContent = text;
+      q.style.left = Math.round(Math.max(vw * 0.25, Math.min(vw * 0.75, bx))) + 'px';
+      q.style.top = Math.round(Math.max(8, yOnScreen - bGap - bh - 50)) + 'px';
+      document.body.appendChild(q);
+      setTimeout(function () { q.remove(); }, 2900);
+    };
     var tick = function (now) {
       var dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       var t = (now - start) / 1000;
+      updatePieces(dt);
+      if (phase === 'crash') {
+        // a moment to see stars, then the snow-cat pounces (bounding in from the top if he wasn't out yet)
+        if (now - crashAt > 650) {
+          if (bState === 'waiting') beastIn();
+          if (bState !== 'pounce') { bState = 'pounce'; popWord('GOTCHA!', bx, Math.max(30, yOnScreen - bGap - bh * 0.6)); }
+          bGap -= vh * 1.4 * dt;
+          bx += (x - bx) * Math.min(1, dt * 6);
+          if (bGap <= -h * 0.35) {
+            phase = 'brawl'; brawlAt = now; bState = 'brawl';
+            cx0 = x; cy0 = yOnScreen + h * 0.55;
+            el.style.display = 'none'; beast.style.display = 'none';
+            playCatSound(buildHiss, 0.35);
+          }
+        }
+      } else if (phase === 'brawl') {
+        // the cartoon dust-up: a swirling cloud, paws flying out of it, cartoon swearing
+        if (now - puffAt2 > 30) {
+          puffAt2 = now;
+          for (var q2 = 0; q2 < 2; q2++) {
+            var a2 = Math.random() * Math.PI * 2, r2 = w * (0.15 + Math.random() * 0.45);
+            dustPuff(cx0 + Math.cos(a2) * r2, cy0 + Math.sin(a2) * r2 * 0.7, -Math.sin(a2) * 160, Math.cos(a2) * 110, 450, P * (6 + Math.random() * 5), true);
+          }
+        }
+        if (now - bitAt2 > 140) { bitAt2 = now; brawlBit(); }
+        if (now - wordAt2 > 300) { wordAt2 = now; popWord(wordAt2 - brawlAt < 320 ? '@#$%!' : pick(BEAST_BRAWL), cx0 + (Math.random() - 0.5) * w * 1.4, cy0 - w * 0.6 - Math.random() * w * 0.4); }
+        if (now - thudAt2 > 420) { thudAt2 = now; playCatSound(buildThud, 0.22); }
+        if (now - brawlAt > 2400) {
+          // out they burst, in opposite directions
+          phase = 'flee';
+          fleeDir = Math.random() < 0.5 ? -1 : 1;
+          runner2 = makeWalker(P, 'ski-runner' + (fleeDir < 0 ? ' is-left' : ''));
+          runner2.style.setProperty('--pace', '320ms');
+          rx2 = cx0;
+          bState = 'flee'; bx = cx0;
+          bGap = yOnScreen - (cy0 + bh * 0.35);
+          beast.style.display = '';
+          for (var q3 = 0; q3 < 14; q3++) dustPuff(cx0 + (Math.random() - 0.5) * w, cy0 + (Math.random() - 0.5) * w * 0.5, (Math.random() - 0.5) * 300, -(Math.random() * 120), 700, P * 7, true);
+          popWord('nope nope nope!', cx0 + fleeDir * w * 0.6, cy0 - w * 0.5);
+          setTimeout(function () { popWord('...ow.', cx0 - fleeDir * w * 0.6, cy0 - w * 0.9); }, 400);
+        }
+      } else if (phase === 'flee') {
+        rx2 += fleeDir * vw * 0.85 * dt;
+        bx -= fleeDir * vw * 0.6 * dt;
+        placeWalker(runner2, rx2 - 19 * P, cy0 - 26 * P);
+        if ((rx2 < -40 * P || rx2 > vw + 40 * P) && (bx < -bw || bx > vw + bw)) {
+          phase = 'wiped'; stopT = now;
+          beast.style.display = 'none'; bState = 'gone';
+          wipeout();
+        }
+      } else if (phase === 'wiped') {
+        if (now - stopT > 3800) { finish(); return; }
+      }
       if (phase === 'ski') {
         // steering: no momentum, he just goes where you point (with a hair of smoothing so it
         // isn't jittery). His speed sideways only decides how hard he leans.
@@ -5549,6 +5826,7 @@
           var g = gates[k];
           if (g.done || feetY < g.y) continue;
           g.done = true;
+          gatesPassed++;
           if (Math.abs(x - g.cx) < gap / 2 - P) {
             score++;
             hud.textContent = 'GATES ' + score + '/' + SKI_GATES;
@@ -5568,25 +5846,25 @@
           stopT = now;
           runFrom = yOnScreen;
         }
-        // the snow-cat gallops down after him (gap = from its paws to Mookie's head, on screen)
+        // the snow-cat gallops down after him (bGap = from its paws to Mookie's head, on screen)
         var mSpeed = base * (1 - 0.3 * Math.abs(steer));
-        if (bState === 'waiting' && t > 4.5) {
-          bState = 'enter';
-          gap = yOnScreen + 4;                                         // its paws right at the top edge
-          popWord('ROWR!', vw / 2, 30);
-          playCatSound(buildHiss, 0.25);
+        if (bState === 'waiting' && gatesPassed >= beastAfter) beastIn();
+        // trees: hit one and that's the end of the run
+        for (var ti = 0; ti < trees.length; ti++) {
+          var tr = trees[ti];
+          if (feetY > tr.y - th * 0.3 && feetY < tr.y + P * 2 && Math.abs(x - tr.x) < tw * 0.36 + w * 0.1) { crash(tr, now); break; }
         }
         if (bState === 'enter' || bState === 'chase') {
           var bSpeed = base * (0.9 + 0.08 * Math.sin(t * 1.3));       // surges now and then
-          gap -= (bSpeed - mSpeed) * dt;
-          if (bState === 'enter' && gap < yOnScreen - bh * 0.15) bState = 'chase';
-          if (shove > 0) { var sh = Math.min(shove, vh * 0.6 * dt); gap += sh; shove -= sh; }   // tumbling back
+          bGap -= (bSpeed - mSpeed) * dt;
+          if (bState === 'enter' && bGap < yOnScreen - bh * 0.15) bState = 'chase';
+          if (shove > 0) { var sh = Math.min(shove, vh * 0.6 * dt); bGap += sh; shove -= sh; }   // tumbling back
           var maxGap = Math.max(h * 0.6, yOnScreen - bh - P * 2);         // never further back than fully on screen
-          if (bState === 'chase') gap = Math.min(gap, maxGap);
+          if (bState === 'chase') bGap = Math.min(bGap, maxGap);
           // lunge when he gets close, miss, and tumble back
-          if (gap < h * 0.35 && now - lungeAt > 2500) {
+          if (bGap < h * 0.35 && now - lungeAt > 2500) {
             lungeAt = now; lungeT = 0;
-            popWord(pick(['ROWR!', 'GRRAAH!', 'mine!']), bx, yOnScreen - gap - bh * 0.8);
+            popWord(pick(['ROWR!', 'GRRAAH!', 'mine!']), bx, yOnScreen - bGap - bh * 0.8);
             playCatSound(buildHiss, 0.3);
             setTimeout(function () {
               if (phase !== 'ski') return;
@@ -5595,7 +5873,7 @@
               shove = vh * 0.22;
             }, 260);
           }
-          gap = Math.max(gap, h * 0.1);
+          bGap = Math.max(bGap, h * 0.1);
           bx += (x - bx) * Math.min(1, dt * 1.6);                      // he can't turn as fast as Mookie
         }
       } else if (phase === 'runout') {
@@ -5618,7 +5896,7 @@
         spray(8, 0, false);
         finish();
         return;
-      } else if (phase === 'stopped' && now - stopT > 5200) {
+      } else if (phase === 'stopped' && now - stopT > 6600) {
         spray(6, 0, false);                                          // and off he goes in a puff of snow
         finish();
         return;
@@ -5629,20 +5907,21 @@
       }
       if (bState === 'sulk') {
         var sulkAt = Math.min(yOnScreen - P * 6, bh + vh * 0.05);      // where his paws rest: fully on screen, above Mookie
-        gap += ((yOnScreen - sulkAt) - gap) * Math.min(1, dt * 2);
+        bGap += ((yOnScreen - sulkAt) - bGap) * Math.min(1, dt * 2);
         bx += (x - bx) * Math.min(1, dt * 0.8);
-        if (now - bSadAt > 500 && beastPic !== 'sad') { beastPic = 'sad'; beast.style.backgroundImage = 'url(' + beastUrl('sad') + ')'; popWord('hmph.', bx, yOnScreen - gap - bh - 10); }
-        if (phase === 'stopped' && now - stopT > 1900) {
+        if (now - bSadAt > 500 && beastPic !== 'sad') { beastPic = 'sad'; beast.style.backgroundImage = 'url(' + beastUrl('sad') + ')'; popWord('hmph.', bx, yOnScreen - bGap - bh - 10); }
+        if (phase === 'stopped' && now - stopT > 1500 && !quipShown && quipText) { quipShown = true; quip(quipText); }
+        if (phase === 'stopped' && now - stopT > 3900) {
           bState = 'leave'; bWalkX = bx; bWalkDir = bx < vw / 2 ? -1 : 1;
-          popWord('*sigh*', bx, yOnScreen - gap - bh - 10);
+          if (BEAST_PRAISE.indexOf(quipText) < 0) popWord('*sigh*', bx, yOnScreen - bGap - bh - 10);
         }
       } else if (bState === 'leave') {
-        bWalkX += bWalkDir * vw * 0.16 * dt;                           // a slow, sad trudge
+        bWalkX += bWalkDir * vw * 0.22 * dt;                           // a slow, sad trudge
         bx = bWalkX;
         if (bx < -bw || bx > vw + bw) { bState = 'gone'; beast.style.display = 'none'; }
       }
-      if (bState !== 'waiting' && bState !== 'gone') {
-        var running = bState === 'enter' || bState === 'chase';
+      if (bState !== 'waiting' && bState !== 'gone' && bState !== 'brawl') {
+        var running = bState === 'enter' || bState === 'chase' || bState === 'pounce' || bState === 'flee';
         if (running && now - bFrameAt > 140) {
           bFrameAt = now; bFrame = 1 - bFrame;
           beastPic = bFrame ? 'B' : 'A';
@@ -5651,15 +5930,16 @@
         var lungeY = 0;
         if (lungeT >= 0) { lungeT += dt; lungeY = Math.sin(Math.min(1, lungeT / 0.35) * Math.PI) * h * 0.45; if (lungeT > 0.35) lungeT = -1; }
         var bob = bState === 'leave' ? Math.abs(Math.sin(now / 160)) * -P * 2 : (running ? (bFrame ? -P : 0) : 0);
-        beast.style.transform = 'translate(' + Math.round(bx - bw / 2) + 'px,' + Math.round(yOnScreen - gap - bh + lungeY + bob) + 'px)';
+        beast.style.transform = 'translate(' + Math.round(bx - bw / 2) + 'px,' + Math.round(yOnScreen - bGap - bh + lungeY + bob) + 'px)';
         if (running && now - kickAt > 120) {                           // snow kicked up behind him
           kickAt = now;
-          dustPuff(bx + (Math.random() - 0.5) * bw * 0.6, yOnScreen - gap - P * 2, (Math.random() - 0.5) * 80, -(30 + Math.random() * 50), 600, P * 4, false);
+          dustPuff(bx + (Math.random() - 0.5) * bw * 0.6, yOnScreen - bGap - P * 2, (Math.random() - 0.5) * 80, -(30 + Math.random() * 50), 600, P * 4, false);
         }
       }
       drawTracks(now);
       setArt(el, pose, P);
-      el.style.transform = 'translate(' + Math.round(x - w / 2) + 'px,' + Math.round(yOnScreen) + 'px)';
+      var yOff = pose === 'skiCrash' ? h - artSize('skiCrash', P)[1] : 0;
+      el.style.transform = 'translate(' + Math.round(x - w / 2) + 'px,' + Math.round(yOnScreen + yOff) + 'px)';
       requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);

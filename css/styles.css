@@ -1423,6 +1423,45 @@ html.cursor-stolen, html.cursor-stolen * { cursor: none !important; }
   left: 0; top: 0;
   z-index: 25;
 }
+.ski-tree {
+  position: absolute;
+  z-index: 19;
+  pointer-events: none;
+  background-size: 100% 100%;
+  image-rendering: pixelated;
+}
+.ski-tree.is-hit { animation: ski-tree-shake 450ms steps(6, end); }
+@keyframes ski-tree-shake {
+  0%, 100% { translate: 0 0; }
+  20% { translate: -6px 0; }
+  40% { translate: 5px 0; }
+  60% { translate: -4px 0; }
+  80% { translate: 2px 0; }
+}
+.ski-piece, .ski-brawl-bit {
+  position: fixed;
+  left: 0; top: 0;
+  z-index: 26;
+  pointer-events: none;
+}
+.walker.ski-runner { z-index: 25; }
+.beast-quip {
+  position: fixed;
+  z-index: 41;
+  transform: translateX(-50%);
+  max-width: min(70vw, 360px);
+  padding: 10px 12px;
+  background: #fff;
+  border: 3px solid #16203a;
+  border-radius: 6px;
+  font-family: 'Press Start 2P', monospace;
+  font-size: clamp(9px, 1.3vw, 13px);
+  line-height: 1.6;
+  color: #16203a;
+  text-align: center;
+  pointer-events: none;
+  animation: moto-card-up 250ms steps(3, end);
+}
 .ski-beast {
   position: fixed;
   left: 0; top: 0;
