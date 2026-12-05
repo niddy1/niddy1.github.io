@@ -4352,7 +4352,7 @@
     var FLIP = 0.55, flipT = -1, flips = 0, queued = 0, flipAng = 0;   // backflips (flipT -1 = not flipping)
     var superOn = false, superT = 0, supers = 0, superOffAt = 0;      // superman: out while the press is held
     var pressing = false, pressAt = 0, HOLD = 170;           // a press shorter than HOLD ms is a tap
-    var landAt = 0, wobT = 0, wobA = 0, landKind = '', arcAng = 0;
+    var landAt = 0, wobT = 0, wobA = 0, landKind = '', arcAng = 0, bailWhy = '';
     var pivotY = h * 0.55 - wheelRow;                        // flips spin round his middle, not his wheels
 
     // the trick button: tap/click anywhere, or space / up / W / Enter. Tap = backflip, hold = superman.
@@ -4456,7 +4456,9 @@
       });
       setTimeout(function () {
         if (!world.isConnected) return;
-        var word = avg >= 10 ? 'PERFECT 10!' : avg >= 8.5 ? 'what a jump!' : avg >= 5.5 ? 'nice!' : avg >= 3.5 ? 'sketchy...' : 'ouch.';
+        // a bad landing says why, so you know what to fix
+        var word = landKind === 'bail' ? (bailWhy === 'super' ? 'let go before you land!' : 'finish the flip first!') :
+          avg >= 10 ? 'PERFECT 10!' : avg >= 8.5 ? 'what a jump!' : avg >= 5.5 ? 'nice!' : avg >= 3.5 ? 'sketchy...' : 'ouch.';
         popWord(word, jx + jStep - camX + P * 7, groundY - FAN_ART.cheer.length * P - P * 16);
         if (avg >= 8) { playSample('applause', 0.3); cheerAll(1400); }
       }, 1700);
@@ -4490,9 +4492,15 @@
         if (mx + w * 0.28 >= rampE) {                        // front wheel at the lip: off he goes
           // (leaves from exactly where he is, at the angle he's at, so there's no dip or snap)
           state = 'air';
+          // the same jump however fast he's going ("vroooooom" used to throw him off the end of the
+          // course): the height comes from his normal speed, and the length is set so he always
+          // touches down in view, in front of the judges
           var a = -ang * Math.PI / 180;
-          vx = speed * Math.cos(a) * 1.25;
-          vy = -(speed * Math.sin(a) * 1.25 + 520);
+          var normal = vw / 2.4 * 1.4;
+          vy = -(normal * Math.sin(a) * 1.25 + 520);
+          var drop = groundY - my;                               // he lands lower than he took off
+          var airT = (-vy + Math.sqrt(vy * vy + 2 * 1500 * drop)) / 1500;
+          vx = (vw * 0.55) / airT;
           arcAng = ang;
           if (queued) { queued = 0; flipT = 0; }
           popWord('wheee!', screenX(), my - h - 10);
@@ -4555,6 +4563,7 @@
           landKind = Math.abs(err) > 45 ? 'bail' : (Math.abs(err) > 15 || stretched ? 'wobbly' : 'clean');
           if (superOn && superT < 0.25) landKind = Math.abs(err) > 45 ? 'bail' : 'wobbly';
           if (superOn && superT >= 0.25) landKind = 'bail';  // landed while still out of the seat
+          bailWhy = superOn ? 'super' : 'flip';
           superOn = false;
           flipT = -1; flipAng = 0;
           playCatSound(buildThud, landKind === 'bail' ? 0.6 : 0.45);
