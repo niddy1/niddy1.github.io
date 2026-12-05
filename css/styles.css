@@ -1435,13 +1435,79 @@ html.cursor-stolen, html.cursor-stolen * { cursor: none !important; }
   pointer-events: none;
 }
 .moto-cam { position: absolute; left: 0; top: 0; width: 0; height: 100%; }
-.moto.is-course { position: absolute; z-index: 2; }
+.moto.is-course { position: absolute; z-index: 3; }
 .moto-stripe, .moto-course { position: absolute; }
 .moto-course { z-index: 1; image-rendering: pixelated; }
 html.moto-cam-on #loop, html.moto-cam-on .last-block { translate: var(--moto-cam, 0px) 0; }
 .blocks::before { transition: opacity 300ms; }
 html.moto-ride .blocks::before { opacity: 0; }
 html.moto-cam-on .blocks { background-image: none; } /* the pinned picture can't follow a slid column */
+
+/* Born to Be Wild's crowd, judges and trick hint */
+.moto-world.is-live { pointer-events: auto; cursor: pointer; touch-action: none; -webkit-user-select: none; user-select: none; }
+.moto-super { position: absolute; }
+.moto-fan {
+  position: absolute;
+  z-index: 1;
+  background-repeat: no-repeat;
+  background-position: left bottom;
+  image-rendering: pixelated;
+}
+.moto-fan.is-cheer { animation: moto-hop 400ms steps(2, end) 3; }
+@keyframes moto-hop {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -8px; }
+}
+.moto-sign {
+  position: absolute;
+  z-index: 2;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #c8925a;
+  border: 3px solid #1b130c;
+  box-shadow: inset 0 -4px 0 #9a6a3a, inset 0 3px 0 #e2b27a;
+  font-family: 'Press Start 2P', monospace;
+  color: #1b130c;
+  line-height: 1;
+  letter-spacing: 0.15em;
+}
+.moto-card {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  border: 3px solid #1b130c;
+  box-sizing: border-box;
+  font-family: 'Press Start 2P', monospace;
+  color: #1b130c;
+  animation: moto-card-up 250ms steps(3, end);
+}
+@keyframes moto-card-up {
+  from { translate: 0 30%; opacity: 0; }
+  to { translate: 0 0; opacity: 1; }
+}
+.moto-hint {
+  position: fixed;
+  top: 12%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 40;
+  font-family: 'Press Start 2P', monospace;
+  font-size: clamp(11px, 1.8vw, 18px);
+  line-height: 1.7;
+  text-align: center;
+  color: #fff;
+  text-shadow: 3px 3px 0 #1b130c;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 200ms;
+}
+.moto-hint small { display: block; font-size: 0.6em; opacity: 0.85; }
+.moto-hint.is-on { opacity: 1; }
 
 /* a bird that has been shot: wings stop flapping */
 .bird.is-hit .bird-sprite {

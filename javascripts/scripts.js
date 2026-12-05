@@ -3864,6 +3864,121 @@
     '..................................................'
   ];
   HAT_SPOTS.motoA = [24, -2];
+  // Superman (a Born to Be Wild trick): the bike with nobody on it, and Mookie stretched out flat
+  // behind it holding the handlebars (drawn as a layer on top, SUPER_AT art pixels from the bike's corner)
+  ART.motoBareA = [
+    '..................................................',
+    '..................................................',
+    '..................................................',
+    '..................................................',
+    '..................................................',
+    '..................................................',
+    '..................................................',
+    '..................................................',
+    '..................................................',
+    '..................................................',
+    '..................................................',
+    '..................................................',
+    '..................................................',
+    '...................................YYkkkk.........',
+    '..................................kYYkhhhk........',
+    '..........kkkkk.kkkkkkkkkkkkkkk...kYYkhhhhk.......',
+    '.........krrrrkkrrrrrrrrssssssskk.kYYYhhhk........',
+    '.........krrrrrrrrrrrrrrrrrrrrrrrk.kYYkkk.........',
+    '..........kk..........rrrrrrrrrrrk.kYYk...........',
+    '.................k...rrrrrrrrrrrrk.kYYYk.kk.......',
+    '.................ky..YYYYYYYYkkkk.krrkkkkrrk......',
+    '...k....kkkkkk...kyYyyyYyyyYyk.....kkkkkkkk.......',
+    '..kykkkkkYYYYkkkkkYyyyYyyyYyyk.....kkYYYYkk.......',
+    '..kyYYkkYkkykYkkyyyyyYyyyYyyyk....kkYkkykYkk......',
+    '...kYkkYk.kykkYkkyyyYyyyYyyyYk....kYk.kykkYk......',
+    '....kkkYkkyykkYkkyyYyyyYyyyYyk....kYkkyykkYk......',
+    '......kYyyyyyyykkkkkkkkkkkkkk.....kYyyyyyyyk......',
+    '......kYkkyykkYk..................kYkkyykkYk......',
+    '......kYk.kykkYk..................kYk.kykkYk......',
+    '......kkYkkykYkk..................kkYkkykYkk......',
+    '.......kkYYYYkk....................kkYYYYkk.......',
+    '........kkkkkk......................kkkkkk........',
+    '..................................................',
+    '..................................................'
+  ];
+  ART.motoBareB = [
+    '..................................................',
+    '..................................................',
+    '..................................................',
+    '..................................................',
+    '..................................................',
+    '..................................................',
+    '..................................................',
+    '..................................................',
+    '..................................................',
+    '..................................................',
+    '..................................................',
+    '..................................................',
+    '..................................................',
+    '...................................YYkkkk.........',
+    '..................................kYYkhhhk........',
+    '..........kkkkk.kkkkkkkkkkkkkkk...kYYkhhhhk.......',
+    '.........krrrrkkrrrrrrrrssssssskk.kYYYhhhk........',
+    '.........krrrrrrrrrrrrrrrrrrrrrrrk.kYYkkk.........',
+    '..........kk..........rrrrrrrrrrrk.kYYk...........',
+    '.................k...rrrrrrrrrrrrk.kYYYk.kk.......',
+    '.................ky..YYYYYYYYkkkk.krrkkkkrrk......',
+    '...k....kkkkkk...kyYyyyYyyyYyk.....kkkkkkkk.......',
+    '..kykkkkkYYYYkkkkkYyyyYyyyYyyk.....kkYYYYkk.......',
+    '..kyYYkkYkkkkYkkyyyyyYyyyYyyyk....kkYkkkkYkk......',
+    '...kYkkYykkkkyYkkyyyYyyyYyyyYk....kYykkkkyYk......',
+    '....kkkYkyyyykYkkyyYyyyYyyyYyk....kYkyyyykYk......',
+    '......kYkkyykkYkkkkkkkkkkkkkk.....kYkkyykkYk......',
+    '......kYkyyyykYk..................kYkyyyykYk......',
+    '......kYykkkkyYk..................kYykkkkyYk......',
+    '......kkYkkkkYkk..................kkYkkkkYkk......',
+    '.......kkYYYYkk....................kkYYYYkk.......',
+    '........kkkkkk......................kkkkkk........',
+    '..................................................',
+    '..................................................'
+  ];
+  ART.superA = [
+    '..................................kck.............',
+    '.................................kcck.kkk.........',
+    '..kk..............................kcckccckk.......',
+    '.kcckkk............................kcDDDGGwk......',
+    '.kccccckkk..........kkkkkkkkk.....kcccccGGGckk....',
+    '..kccccccckkk..kkkkkmmmmmmmmmkkkkkcccccccccccck...',
+    '...kkkccccccckkmmmmmmmmmmmmmmmmmmmkcccccccccckk...',
+    '......kkkccccdddddddddddddddddddddddccccccckkk....',
+    '........kkkkdddddddddddddddddddddddddkccckk.......',
+    '..kkkkkkcccccdddddddddddddddddddDDdDDkkkk.........',
+    '.kcccccccccccckdddddddddddddddddDDDDDDDkk.........',
+    '.kcccccccccccckkkkkkdddddddddkkkkDDDDDDDDkk.......',
+    '..kkcccccccckk......kkkkkkkkk....kkDDDDDDDDk......',
+    '...kccckkkkk.......................kkDDDDDDDk.....',
+    '....kkk..............................kkDccDcck....',
+    '.......................................kkkkkk.....'
+  ];
+  ART.superB = [
+    '..................................kck.............',
+    '.................................kcck.kkk.........',
+    '..................................kcckccckk.......',
+    '...................................kcDDDGGwk......',
+    '....................kkkkkkkkk.....kcccccGGGckk....',
+    '..kkkkkk.......kkkkkmmmmmmmmmkkkkkcccccccccccck...',
+    '.kcccccckkkkkkkmmmmmmmmmmmmmmmmmmmkcccccccccckk...',
+    '.kcccccccccccdddddddddddddddddddddddccccccckkk....',
+    '..kkkkkkccccdddddddddddddddddddddddddkccckk.......',
+    '..kkkkkkcccccdddddddddddddddddddDDdDDkkkk.........',
+    '.kcccccccccccckdddddddddddddddddDDDDDDDkk.........',
+    '.kcccccccccccckkkkkkdddddddddkkkkDDDDDDDDkk.......',
+    '..kkcccccccckk......kkkkkkkkk....kkDDDDDDDDk......',
+    '...kccckkkkk.......................kkDDDDDDDk.....',
+    '....kkk..............................kkDccDcck....',
+    '.......................................kkkkkk.....'
+  ];
+  var SUPER_AT = [-7, 0];
+  HAT_SPOTS.motoBareA = null;                                 // (no hat, but the same headroom as the bike)
+  HAT_SPOTS.motoBareB = null;
+  HAT_SPOTS.superA = [32, -2];
+  HAT_SPOTS.superB = [32, -2];
   HAT_SPOTS.motoB = [24, -2];
   // the engine: a buzzy sawtooth that revs up, putters along, revs for the wheelie and the jump,
   // and drops away as he leaves
@@ -3902,12 +4017,71 @@
       o.start(t0); lfo.start(t0); o.stop(t0 + seconds + 0.05); lfo.stop(t0 + seconds + 0.05);
     } catch (err) {}
   }
+  // The crowd along Born to Be Wild's course: ordinary pixel cats (not Mookie) in four coats.
+  // 'cheer' has a paw up; the three judges hold their score cards up with it.
+  var FAN_ART = {
+    sit: [
+      '.k......k......',
+      'kpk....kpk.....',
+      'kffkkkkffk.....',
+      'kfffffffffk....',
+      'kfekfffekfk....',
+      'kfffffffffk....',
+      'kwffnnffwfk....',
+      '.kwwkkkwwk..kk.',
+      '.kffwwwffk..kfk',
+      'kfffwwwfffk.kfk',
+      'kffwwwwwffk.kfk',
+      'kffwwwwwffkkffk',
+      'kffwwwwwfffffk.',
+      'kffkwwwkfffkk..',
+      '.kkkkkkkkkk....'
+    ],
+    cheer: [
+      '...........kk...',
+      '.k......k..kfk..',
+      'kpk....kpk.kfk..',
+      'kffkkkkffk.kfk..',
+      'kfffffffffkkfk..',
+      'kfekfffekfkfk...',
+      'kfffffffffkfk...',
+      'kwffnnffwfkfk...',
+      '.kwwkkkwwkfk.kk.',
+      '.kffwwwffkk..kfk',
+      'kfffwwwfffk..kfk',
+      'kffwwwwwffk..kfk',
+      'kffwwwwwffkkkffk',
+      'kffwwwwwfffffkk.',
+      'kffkwwwkfffkk...',
+      '.kkkkkkkkkk.....'
+    ]
+  };
+  var FAN_COATS = [
+    { k: '#1b130c', f: '#e08a3c', w: '#f6e7d0', e: '#1b130c', n: '#e88a9a', p: '#e88a9a' },   // ginger
+    { k: '#1b130c', f: '#8d929c', w: '#e6e8ec', e: '#2a7a3a', n: '#e88a9a', p: '#e88a9a' },   // grey
+    { k: '#000000', f: '#2c2c33', w: '#2c2c33', e: '#f2d23c', n: '#55555f', p: '#55555f' },   // black
+    { k: '#1b130c', f: '#f2f2f2', w: '#ffffff', e: '#3a7fd0', n: '#f0a0b0', p: '#f0a0b0' }    // white
+  ];
+  var fanCache = {};
+  function fanUrl(pose, coat) {
+    var key = pose + coat;
+    if (!fanCache[key]) {
+      var rows = FAN_ART[pose], wd = Math.max.apply(null, rows.map(function (r) { return r.length; }));
+      fanCache[key] = pixelUrl(rows.map(function (r) { return (r + new Array(wd + 1).join('.')).slice(0, wd); }), FAN_COATS[coat]);
+    }
+    return fanCache[key];
+  }
   var motoOn = false;
   // The course. When he takes off, the site slides away left as if the page were ~6 screens wide
   // (we slide the band column ourselves: a really wider page makes phones zoom out). The band
   // colours carry on across the new space, a wooden track runs along the bottom, with a wooden
   // loop-de-loop he rides right round (upside down over the top), then the track builds up into a
-  // big kicker ramp he launches off. He lands, rides off the end, and the page glides back.
+  // big kicker ramp he launches off. In the air the visitor does tricks: a quick tap (or space / up /
+  // click) is a backflip, more than one if they're quick; press and hold is a superman (he lets go
+  // of the seat and flies flat out behind the bike, holding the bars) for as long as they hold.
+  // A crowd of cats lines the course and three judges hold up score cards for the tricks and how
+  // cleanly he lands (still flipping or still stretched out at touchdown = a wobble or a bail).
+  // He rides off the end, and the page glides back.
   function moto(opts) {
     opts = opts || {};
     if (motoOn) return;
@@ -4010,6 +4184,49 @@
     var rEnd = Math.ceil(rampE / U), rTop = Math.round(deckTop - H / U);
     for (var fy = rTop - 1; fy < deckTop; fy++) { px(rEnd, fy, 'k'); px(rEnd - 1, fy, 'O'); }
 
+    // the crowd, sitting on the boardwalk behind him (none inside the loop or on the ramp)
+    var fans = [], judges = [];
+    var fanAt = function (fx, coat, judge) {
+      var f = document.createElement('div');
+      f.className = 'moto-fan';
+      var fh2 = FAN_ART.cheer.length * P;
+      f.style.width = (FAN_ART.cheer[0].length * P) + 'px';
+      f.style.height = fh2 + 'px';
+      f.style.left = Math.round(fx) + 'px';
+      f.style.top = Math.round(groundY - fh2) + 'px';
+      f.coat = coat;
+      sitDown(f);
+      add(f);
+      (judge ? judges : fans).push(f);
+      return f;
+    };
+    function sitDown(f) {
+      f.style.backgroundSize = 'auto ' + (FAN_ART.sit.length * P) + 'px';
+      f.style.backgroundImage = 'url(' + fanUrl('sit', f.coat) + ')';
+    }
+    var cheerUp = function (f, ms) {
+      f.style.backgroundSize = 'auto ' + (FAN_ART.cheer.length * P) + 'px';
+      f.style.backgroundImage = 'url(' + fanUrl('cheer', f.coat) + ')';
+      f.classList.remove('is-cheer'); void f.offsetWidth; f.classList.add('is-cheer');
+      if (ms) setTimeout(function () { f.classList.remove('is-cheer'); sitDown(f); }, ms);
+    };
+    var cheerAll = function (ms) { fans.forEach(function (f, i) { setTimeout(function () { cheerUp(f, ms); }, i * 40); }); };
+    [1.12, 1.27, 1.74, 1.88, 2.8, 2.94, 3.08, 3.5, 3.64, 3.8].forEach(function (f, i) { fanAt(vw * f, (i * 3 + 1) % 4); });
+    // the judges' table, near the end where he lands
+    var jx = vw * 5.4, jStep = Math.max(FAN_ART.cheer[0].length * P * 1.25, vw * 0.13);
+    for (var j = 0; j < 3; j++) fanAt(jx + j * jStep, [0, 3, 1][j], true);
+    var sign = document.createElement('div');               // the judges' table: they sit behind it
+    sign.className = 'moto-sign';
+    sign.textContent = 'JUDGES';
+    var tLeft = jx - P * 3, tW = jStep * 2 + FAN_ART.cheer[0].length * P + P * 4, tH = P * 7;
+    sign.style.left = Math.round(tLeft) + 'px';
+    sign.style.width = Math.round(tW) + 'px';
+    sign.style.height = Math.round(tH) + 'px';
+    sign.style.top = Math.round(groundY - tH) + 'px';
+    sign.style.fontSize = Math.max(7, Math.round(P * 2)) + 'px';
+    sign.style.borderWidth = Math.max(2, Math.round(P / 2)) + 'px';
+    add(sign);
+
     // Mookie and his bike: the outer box sits in the page; the picture tilts round his wheel line
     var el = document.createElement('div');
     el.className = 'moto is-course';
@@ -4019,6 +4236,11 @@
     var pic = artDiv('motoA', P, 'moto-pic');
     pic.style.transformOrigin = '50% ' + (wheelRow / h * 100).toFixed(1) + '%';
     el.appendChild(pic);
+    var sup = artDiv('superA', P, 'moto-super');              // superman Mookie, shown only during the trick
+    sup.style.left = (SUPER_AT[0] * P) + 'px';
+    sup.style.top = (SUPER_AT[1] * P) + 'px';
+    sup.style.display = 'none';
+    pic.appendChild(sup);
     add(el);
 
     var base = vw / 2.4 * Math.min(2, opts.boost || 1);
@@ -4026,6 +4248,48 @@
     var my = groundY;                                        // ...and its height on screen
     var ang = 0, state = 'ride', th = 0, vx = 0, vy = 0, camX = 0;
     var wheelie = 0, wheelieDone = mx > vw * 0.12, saidLoop = false;
+    var FLIP = 0.55, flipT = -1, flips = 0, queued = 0, flipAng = 0;   // backflips (flipT -1 = not flipping)
+    var superOn = false, superT = 0, supers = 0, superOffAt = 0;      // superman: out while the press is held
+    var pressing = false, pressAt = 0, HOLD = 170;           // a press shorter than HOLD ms is a tap
+    var landAt = 0, wobT = 0, wobA = 0, landKind = '', arcAng = 0;
+    var pivotY = h * 0.55 - wheelRow;                        // flips spin round his middle, not his wheels
+
+    // the trick button: tap/click anywhere, or space / up / W / Enter. Tap = backflip, hold = superman.
+    var hint = document.createElement('div');
+    hint.className = 'moto-hint';
+    hint.setAttribute('aria-hidden', 'true');
+    var coarse = window.matchMedia && matchMedia('(pointer: coarse)').matches;
+    try { if (document.fonts) document.fonts.load('20px "Press Start 2P"'); } catch (err) {}
+    hint.innerHTML = (coarse ? '' : '<small>SPACE OR CLICK</small>') + 'TAP: BACKFLIP<br>HOLD: SUPERMAN';
+    document.body.appendChild(hint);
+    var press = function () { if (pressing) return; pressing = true; pressAt = performance.now(); };
+    var release = function () {
+      if (!pressing) return;
+      pressing = false;
+      if (superOn) { superOn = false; superOffAt = performance.now(); return; }
+      if (performance.now() - pressAt >= HOLD) return;       // a hold that never became a superman
+      if (state === 'air') {
+        if (flipT < 0) flipT = 0; else queued = 1;
+      } else if (state === 'ride' && mx > rampS + (rampE - rampS) * 0.6) {
+        queued = 1;                                          // a tap just before the lip counts
+      }
+    };
+    var KEYS = /^( |ArrowUp|Enter|w|W)$/;
+    var onKey = function (e) {
+      if (!KEYS.test(e.key) || e.ctrlKey || e.metaKey || e.altKey) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (e.type === 'keydown') { if (!e.repeat) press(); } else release();
+    };
+    var onPoint = function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.type === 'pointerdown') press(); else if (e.type !== 'click') release();
+    };
+    window.addEventListener('keydown', onKey, true);
+    window.addEventListener('keyup', onKey, true);
+    world.classList.add('is-live');
+    ['pointerdown', 'pointerup', 'pointercancel', 'pointerleave', 'click'].forEach(function (t) { world.addEventListener(t, onPoint); });
     var last = performance.now(), frameAt = 0, frame = 0, puffAt = 0, lineAt = 0;
     var dist = worldW + w - mx;
     engineSound(dist / base + 3, Math.max(0.4, (vw * 0.12 - mx) / base), (rampS - mx) / base);
@@ -4041,6 +4305,9 @@
     };
     var cleanup = function () {
       world.remove();
+      hint.remove();
+      window.removeEventListener('keydown', onKey, true);
+      window.removeEventListener('keyup', onKey, true);
       html.classList.remove('moto-cam-on');
       html.style.removeProperty('--moto-cam');
       setTimeout(function () { html.classList.remove('moto-ride'); }, 50);
@@ -4057,9 +4324,46 @@
       };
       requestAnimationFrame(step);
     };
+    // the judges hold up their cards, one after another. Tricks: 3 a backflip, 2.5 a superman,
+    // +1 for doing both kinds; on top of 6 for a clean landing (capped at 10), 5 for a wobbly one
+    // (capped at 8.5), and a bail is a bail.
+    var judge = function () {
+      var pts = flips * 3 + supers * 2.5 + (flips && supers ? 1 : 0);
+      var raw = landKind === 'clean' ? 6 + pts : (landKind === 'wobbly' ? Math.min(8.5, 5 + pts / 2) : 2);
+      var marks = judges.map(function () {
+        if (landKind === 'clean' && raw >= 10) return 10;
+        var j = landKind === 'bail' ? pick([-2, -1, -1, 0, 0.5]) : pick([-0.5, 0, 0, 0.5]);
+        return Math.max(0, Math.min(10, Math.round((Math.min(10, raw) + j) * 2) / 2));
+      });
+      var avg = (marks[0] + marks[1] + marks[2]) / 3;
+      judges.forEach(function (f, i) {
+        setTimeout(function () {
+          if (!world.isConnected) return;
+          cheerUp(f, 0);
+          var c = document.createElement('div');
+          c.className = 'moto-card';
+          c.textContent = marks[i] % 1 ? marks[i].toFixed(1) : String(marks[i]);
+          var cw2 = Math.max(P * 10, 40), ch2 = Math.max(P * 6, 24);   // (readable on phones too)
+          c.style.width = cw2 + 'px';
+          c.style.height = ch2 + 'px';
+          c.style.fontSize = Math.max(11, Math.round(P * 2.2)) + 'px';
+          c.style.left = Math.round(12.5 * P - cw2 / 2) + 'px';
+          c.style.bottom = Math.round(FAN_ART.cheer.length * P - P) + 'px';
+          f.appendChild(c);
+          playCatSound(buildDing, 0.25);
+        }, 650 + i * 300);
+      });
+      setTimeout(function () {
+        if (!world.isConnected) return;
+        var word = avg >= 10 ? 'PERFECT 10!' : avg >= 8.5 ? 'what a jump!' : avg >= 5.5 ? 'nice!' : avg >= 3.5 ? 'sketchy...' : 'ouch.';
+        popWord(word, jx + jStep - camX + P * 7, groundY - FAN_ART.cheer.length * P - P * 16);
+        if (avg >= 8) { playSample('applause', 0.3); cheerAll(1400); }
+      }, 1700);
+    };
     var tick = function (now) {
       var dt = Math.min(0.05, (now - last) / 1000);
       last = now;
+      hint.classList.toggle('is-on', (state === 'ride' && mx > rampS - vw * 0.5) || state === 'air');
       // a little build-up of speed before the ramp
       var speed = base * (mx > rampS - vw * 0.9 && mx < rampE ? 1 + 0.4 * Math.min(1, (mx - (rampS - vw * 0.9)) / (vw * 0.9)) : 1);
       if (state === 'ride') {
@@ -4088,6 +4392,8 @@
           var a = -ang * Math.PI / 180;
           vx = speed * Math.cos(a) * 1.25;
           vy = -(speed * Math.sin(a) * 1.25 + 520);
+          arcAng = ang;
+          if (queued) { queued = 0; flipT = 0; }
           popWord('wheee!', screenX(), my - h - 10);
         }
       } else if (state === 'loop') {
@@ -4102,6 +4408,7 @@
           ang = 0;
           playSample('chirp', 0.8);
           popWord('loop-de-loop!', screenX(), groundY - h - 10);
+          cheerAll(1400);
         } else {
           mx = loopX + R * Math.cos(th);
           my = loopCY + R * Math.sin(th);
@@ -4114,26 +4421,96 @@
         // nose follows the arc, but levels out for the landing (no nosedives)
         var arc = Math.max(-30, Math.min(30, Math.atan2(vy, vx) * 180 / Math.PI * 0.7));
         var near = Math.max(0, Math.min(1, (groundY - my) / (h * 2.5)));
-        ang = vy > 0 ? arc * near : arc;
-        if (vy > 0 && my >= groundY) {                       // touchdown
-          my = groundY;
-          ang = 0;
-          state = 'out';
-          playCatSound(buildThud, 0.45);
-          playSample('applause', 0.3);
-          for (var i = 0; i < 10; i++) {
-            dustPuff(screenX() + (Math.random() - 0.5) * w * 0.8, groundY - 4, -(30 + Math.random() * 90), -(5 + Math.random() * 25), 900 + Math.random() * 500, P * (5 + Math.random() * 3));
+        arcAng = vy > 0 ? arc * near : arc;
+        // a held press turns into a superman (not mid-flip: it waits for the flip to finish)
+        if (pressing && !superOn && flipT < 0 && now - pressAt >= HOLD) { superOn = true; superT = 0; }
+        if (superOn) {
+          superT += dt;
+          if (superT - dt < 0.25 && superT >= 0.25) {
+            supers++;
+            playSample('meow', 0.45);
+            popWord(supers > 1 ? 'superman again!' : 'SUPERMAN!', screenX(), my - h - 14);
           }
         }
+        if (flipT >= 0) {                                    // mid backflip
+          flipT += dt / FLIP;
+          if (flipT >= 1) {
+            flips++;
+            flipT = queued ? 0 : -1;
+            queued = 0;
+            playSample('chirp', 0.5);
+            popWord(['backflip!', 'double!!', 'TRIPLE?!'][Math.min(2, flips - 1)], screenX(), my - h - 14);
+          }
+        }
+        var ease = flipT < 0 ? 0 : (0.5 - Math.cos(flipT * Math.PI) / 2);
+        flipAng = -360 * ease;
+        ang = arcAng + flipAng;
+        if (vy > 0 && my >= groundY) {                       // touchdown: how clean was it?
+          my = groundY;
+          landAt = now;
+          hint.remove();
+          var err = ((ang % 360) + 540) % 360 - 180;         // how far off level he is
+          var stretched = superOn || now - superOffAt < 120; // still flying flat out = not on the seat
+          landKind = Math.abs(err) > 45 ? 'bail' : (Math.abs(err) > 15 || stretched ? 'wobbly' : 'clean');
+          if (superOn && superT < 0.25) landKind = Math.abs(err) > 45 ? 'bail' : 'wobbly';
+          if (superOn && superT >= 0.25) landKind = 'bail';  // landed while still out of the seat
+          superOn = false;
+          flipT = -1; flipAng = 0;
+          playCatSound(buildThud, landKind === 'bail' ? 0.6 : 0.45);
+          for (var i = 0; i < (landKind === 'bail' ? 16 : 10); i++) {
+            dustPuff(screenX() + (Math.random() - 0.5) * w * 0.8, groundY - 4, -(30 + Math.random() * 90), -(5 + Math.random() * 25), 900 + Math.random() * 500, P * (5 + Math.random() * 3));
+          }
+          if (landKind === 'bail') {                         // bounces, tumbles back upright
+            state = 'bounce';
+            wobA = Math.abs(err) > 45 ? err : -40;
+            vy = -Math.max(260, vh * 0.45);
+            vx *= 0.6;
+            wobT = 0;
+            popWord('oof!', screenX(), my - h - 10);
+          } else {
+            state = 'out';
+            wobA = landKind === 'wobbly' ? (err || 20) : 0;
+            wobT = 0;
+            ang = wobA;
+            popWord(landKind === 'wobbly' ? 'whoa whoa!' : (flips || supers ? 'nailed it!' : 'smooth!'), screenX(), my - h - 10);
+            cheerAll(1600);
+          }
+          judge();
+        }
+      } else if (state === 'bounce') {
+        vy += 1500 * dt;
+        mx += vx * dt;
+        my += vy * dt;
+        wobT += dt;
+        ang = wobA * Math.max(0, 1 - wobT / 0.6);            // tumbles back onto his wheels
+        if (vy > 0 && my >= groundY) {
+          my = groundY;
+          ang = 0;
+          wobA = 0;
+          state = 'out';
+          vx = Math.min(vx, base * 0.7);
+          playCatSound(buildThud, 0.3);
+          popWord("I'm ok!", screenX(), my - h - 10);
+        }
       } else if (state === 'out') {
-        vx += (base - vx) * Math.min(1, dt * 1.5);           // rolls off his landing speed gently
+        vx += ((landKind === 'bail' ? base * 0.7 : base) - vx) * Math.min(1, dt * 1.5);   // rolls off his landing speed gently
         mx += vx * dt;
         my = groundY;
-        if (mx > worldW + w) { state = 'done'; el.style.display = 'none'; glideBack(); return; }
+        if (wobA) { wobT += dt; ang = wobA * Math.cos(wobT * 22) * Math.exp(-wobT * 4.5); }
+        if (mx > worldW + w) { state = 'wait'; el.style.display = 'none'; }
+      } else if (state === 'wait') {                         // gone: let the judges finish
+        if (now - landAt > 3800) { state = 'done'; glideBack(); return; }
+        requestAnimationFrame(tick);
+        return;
       }
       // the camera follows him
       setCam(Math.max(0, Math.min(worldW - vw, mx - vw * 0.38)));
-      if (now - frameAt > 60) { frameAt = now; frame = 1 - frame; setArt(pic, frame ? 'motoB' : 'motoA', P); }
+      if (now - frameAt > 60) {
+        frameAt = now; frame = 1 - frame;
+        setArt(pic, (superOn ? 'motoBare' : 'moto') + (frame ? 'B' : 'A'), P);
+        if (superOn) setArt(sup, frame ? 'superB' : 'superA', P);
+      }
+      sup.style.display = superOn ? '' : 'none';
       var rad = ang * Math.PI / 180;
       if (now - puffAt > 70) {                               // exhaust out of the back of the pipe
         puffAt = now;
@@ -4153,7 +4530,9 @@
         document.body.appendChild(ln);
         setTimeout(function () { ln.remove(); }, 420);
       }
-      el.style.transform = 'translate(' + Math.round(mx - w / 2) + 'px,' + Math.round(my - wheelRow) + 'px)';
+      // (a flip turns round his middle: shift him to make up for the picture turning round his wheels)
+      var fr = flipAng * Math.PI / 180, ox = pivotY * Math.sin(fr), oy = pivotY - pivotY * Math.cos(fr);
+      el.style.transform = 'translate(' + Math.round(mx - w / 2 + ox) + 'px,' + Math.round(my - wheelRow + oy) + 'px)';
       pic.style.transform = 'rotate(' + ang.toFixed(1) + 'deg)';
       requestAnimationFrame(tick);
     };
