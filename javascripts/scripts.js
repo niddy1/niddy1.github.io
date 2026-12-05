@@ -6,7 +6,7 @@
 (function () {
   'use strict';
 
-  var LOOP_COPIES = 3; // extra copies after the original set (4 passes total)
+  var LOOP_COPIES = 1; // extra copies after the original set (2 passes total; it was 4, which was a lot of scrolling)
   var loop = document.getElementById('loop');
   if (!loop) return;
 
@@ -7291,7 +7291,7 @@
     };
     var count = function (p, a, b) { return Math.random() < p ? a + Math.floor(Math.random() * (b - a + 1)) : 0; };
     var i, n;
-    var screens = Math.max(6, span / vh);                             // how many screens of water: longer dives get more
+    var screens = Math.max(6, span / vh * 1.5);                       // how many screens' worth of sea life: longer dives get more (x1.5 keeps it as packed as it was on the old, twice-as-long page)
     var per = function (every) { return Math.max(1, Math.round(screens / every * rnd(0.8, 1.25))); };
     for (i = per(5); i > 0; i--) {                                    // schools of little fish
       var sx = rnd(vw * 0.2, vw * 0.8), syy = at(0, 0.8), coat = Math.floor(Math.random() * FISH_COATS.length);
@@ -7382,7 +7382,7 @@
     var target = pointerNowX, targetY = null;
     var sy = 0, phase = 'boat', t0 = performance.now(), last = t0, phaseAt = t0;
     var kickAt = 0, kick = 0, bubbleAt = 0, depthHud = null, hint = null, card = null;
-    var base = Math.max(220, Math.min(1200, maxScroll / 32));         // the whole site in about 30-40 seconds
+    var base = Math.max(220, Math.min(1200, maxScroll / 24));         // the whole site in about 25-30 seconds
     var onMove = function (e) { target = e.clientX; targetY = e.clientY; };
     var onTouch = function (e) { if (e.touches.length) { target = e.touches[0].clientX; targetY = e.touches[0].clientY; } };
     var onEnd = function () { targetY = null; };
