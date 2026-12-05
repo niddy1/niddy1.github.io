@@ -1424,6 +1424,25 @@ html.cursor-stolen, html.cursor-stolen * { cursor: none !important; }
   to   { opacity: 1; translate: 0 0; }
 }
 
+/* Born to Be Wild's course: a screen-sized layer holding the band colours carried on sideways, the
+   wooden track (one canvas) and Mookie; .moto-cam slides with the camera. The real band column
+   slides the same distance (--moto-cam), so it looks like one long page scrolling sideways. */
+.moto-world {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  z-index: 21;
+  pointer-events: none;
+}
+.moto-cam { position: absolute; left: 0; top: 0; width: 0; height: 100%; }
+.moto.is-course { position: absolute; z-index: 2; }
+.moto-stripe, .moto-course { position: absolute; }
+.moto-course { z-index: 1; image-rendering: pixelated; }
+html.moto-cam-on #loop, html.moto-cam-on .last-block { translate: var(--moto-cam, 0px) 0; }
+.blocks::before { transition: opacity 300ms; }
+html.moto-ride .blocks::before { opacity: 0; }
+html.moto-cam-on .blocks { background-image: none; } /* the pinned picture can't follow a slid column */
+
 /* a bird that has been shot: wings stop flapping */
 .bird.is-hit .bird-sprite {
   animation: none;

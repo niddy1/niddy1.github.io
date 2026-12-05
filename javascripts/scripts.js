@@ -3788,9 +3788,8 @@
 
   // --- Born to Be Wild: type "vroom" (more o's, more speed: "vroooooom"), or on a phone hold a
   // finger still for half a second then drag it sideways like a throttle, or press V while the
-  // running cat is out and he hops on mid-run. Mookie roars across on a pixel motorbike in
-  // goggles, ears streaming back, exhaust puffing: a wheelie (VROOM VROOM!), a ramp jump, a
-  // landing with a skid mark, and off he goes.
+  // running cat is out and he hops on mid-run. Mookie in goggles on a pixel motorbike: the page
+  // turns into a sideways course about 6 screens long (see moto() below).
   MOOKIE_PAL.h = '#ffe66b';                 // the headlight
   ART.motoA = [
     '......................kkk.........................',
@@ -3864,20 +3863,6 @@
     '.........kkkk........................kkkk.........',
     '..................................................'
   ];
-  ART.ramp = [
-    '...........................kkO',
-    '........................kkkqqO',
-    '......................kkqqqoOO',
-    '...................kkkqqOOOOoO',
-    '................kkkqqqOOoooooO',
-    '..............kkqqqOooooooooOO',
-    '...........kkkqqooooooooOOOOoO',
-    '........kkkqqqooooooOOOOoooooO',
-    '......kkqqqoooooOOOOooooooooOO',
-    '...kkkqqooooOOOOooooooooOOOOoO',
-    'kkkqqqooOOOOooooooooOOOOoooooO',
-    'qqqoOOOOooooooooOOOOooooooooOO'
-  ];
   HAT_SPOTS.motoA = [24, -2];
   HAT_SPOTS.motoB = [24, -2];
   // the engine: a buzzy sawtooth that revs up, putters along, revs for the wheelie and the jump,
@@ -3918,6 +3903,11 @@
     } catch (err) {}
   }
   var motoOn = false;
+  // The course. When he takes off, the site slides away left as if the page were ~6 screens wide
+  // (we slide the band column ourselves: a really wider page makes phones zoom out). The band
+  // colours carry on across the new space, a wooden track runs along the bottom, with a wooden
+  // loop-de-loop he rides right round (upside down over the top), then the track builds up into a
+  // big kicker ramp he launches off. He lands, rides off the end, and the page glides back.
   function moto(opts) {
     opts = opts || {};
     if (motoOn) return;
@@ -3927,161 +3917,242 @@
     var P = artPx();
     var size = artSize('motoA', P), w = size[0], h = size[1];
     var rowsN = artRows('motoA').length, pad = rowsN - ART.motoA.length;
-    var dir = opts.dir || 1;
-    var speed = vw / 2.6 * Math.min(2, opts.boost || 1);
-    // three layers: the outer box moves; the middle one faces him left or right; the inner one tilts
-    // (wheelie, ramp) around the back wheel. (Tilting or flipping the moving box itself would also
-    // move where it is: see the notes about the Roomba.)
+    var wheelRow = (32.7 + pad) * P;                         // his wheel line, from the top of the sprite
+    var html = document.documentElement;
+    var y0 = window.pageYOffset;                             // the page stays at this height for the ride
+    var worldW = Math.round(vw * 6);
+    // everything on the course lives in one screen-sized layer; .moto-cam inside it slides with the camera
+    var world = document.createElement('div');
+    world.className = 'moto-world';
+    world.setAttribute('aria-hidden', 'true');
+    var camEl = document.createElement('div');
+    camEl.className = 'moto-cam';
+    world.appendChild(camEl);
+    document.body.appendChild(world);
+    var add = function (n) { camEl.appendChild(n); return n; };
+    html.classList.add('moto-ride');                         // phones: their pinned band pictures fade out first
+
+    // the band colours, carried on across the new space (sampled down the middle of the screen)
+    var stripes = [], cur = null;
+    for (var sy = 0; sy < vh; sy += 4) {
+      var at = document.elementFromPoint(vw / 2, sy), col = '';
+      while (at && at !== document.documentElement) {
+        var bg = getComputedStyle(at).backgroundColor;
+        if (bg && bg !== 'transparent' && !/rgba\(.*,\s*0\)$/.test(bg)) { col = bg; break; }
+        at = at.parentElement;
+      }
+      col = col || 'ghostwhite';
+      if (cur && cur.col === col) cur.h += 4; else { cur = { col: col, top: sy, h: 4 }; stripes.push(cur); }
+    }
+    stripes.forEach(function (s) {
+      var d = document.createElement('div');
+      d.className = 'moto-stripe';
+      d.style.left = vw + 'px';
+      d.style.top = s.top + 'px';
+      d.style.width = (worldW - vw) + 'px';
+      d.style.height = s.h + 'px';
+      d.style.background = s.col;
+      add(d);
+    });
+
+    // the track, drawn in pixels on one canvas laid across the whole course
+    var U = P;                                               // one track pixel
+    var cw = Math.ceil(worldW / U), ch = Math.ceil(vh / U);
+    var cv = document.createElement('canvas');
+    cv.className = 'moto-course';
+    cv.width = cw; cv.height = ch;
+    cv.style.left = '0px';
+    cv.style.top = '0px';
+    cv.style.width = (cw * U) + 'px';
+    cv.style.height = (ch * U) + 'px';
+    add(cv);
+    var g = cv.getContext('2d');
+    var WOOD = { k: '#1b130c', q: '#e2b27a', o: '#c8925a', O: '#9a6a3a', n: '#6e4421' };
+    var px = function (x, y, c) { g.fillStyle = WOOD[c]; g.fillRect(x, y, 1, 1); };
+    var deckTop = ch - 4;                                    // the top of the boardwalk, in track pixels
+    var groundY = deckTop * U;                               // ...and on screen (from the top of the screen)
+    for (var x = 0; x < cw; x++) {                           // the boardwalk along the bottom
+      px(x, deckTop - 1, 'k');
+      px(x, deckTop, 'q'); px(x, deckTop + 1, x % 11 ? 'o' : 'O'); px(x, deckTop + 2, x % 11 ? 'o' : 'O'); px(x, deckTop + 3, 'O');
+    }
+    var R = Math.min(vh * 0.3, vw * 0.3, 230);               // the loop: its riding surface is a circle this big
+    var loopX = vw * 2.3, loopCY = groundY - R;
+    var lx = loopX / U, ly = loopCY / U, lr = R / U, lt = 3;
+    for (var yy = Math.floor(ly - lr - lt - 2); yy <= deckTop; yy++) {        // scaffolding under and round it
+      [-0.95, -0.55, 0.55, 0.95].forEach(function (f) {
+        var postX = Math.round(lx + f * (lr + lt));
+        var ringY = ly + Math.sqrt(Math.max(0, (lr + lt) * (lr + lt) - (f * (lr + lt)) * (f * (lr + lt))));
+        if (yy > ringY) { px(postX, yy, 'n'); px(postX + 1, yy, 'n'); }
+      });
+    }
+    for (var by = Math.floor(ly - lr - lt - 1); by <= Math.ceil(ly + lr + lt + 1); by++) {   // the ring of planks
+      for (var bx = Math.floor(lx - lr - lt - 1); bx <= Math.ceil(lx + lr + lt + 1); bx++) {
+        var d = Math.hypot(bx + 0.5 - lx, by + 0.5 - ly);
+        if (d < lr - 1 || d > lr + lt + 1) continue;
+        if (d < lr || d > lr + lt) { px(bx, by, 'k'); continue; }
+        var a = Math.atan2(by + 0.5 - ly, bx + 0.5 - lx);
+        var seam = Math.abs(((a * 180 / Math.PI) + 360) % 9) < 1.2;
+        px(bx, by, seam ? 'O' : (d < lr + 1 ? 'q' : 'o'));
+      }
+    }
+    var rampS = vw * 4.05, rampE = vw * 4.8;                  // the kicker: builds up, steeper and steeper
+    var H = Math.min(vh * 0.36, 300);
+    var rampH = function (wx) {                              // its height above the track at world x
+      if (wx < rampS || wx > rampE) return 0;
+      var u = (wx - rampS) / (rampE - rampS);
+      return H * Math.pow(u, 1.8);
+    };
+    for (var rx = Math.floor(rampS / U); rx <= Math.ceil(rampE / U); rx++) {
+      var top = Math.round(deckTop - rampH(rx * U) / U);
+      for (var ry = top; ry < deckTop; ry++) px(rx, ry, ry === top ? 'q' : (rx % 6 === 0 ? 'n' : ((ry - top) % 4 ? 'o' : 'O')));
+      px(rx, top - 1, 'k');
+    }
+    var rEnd = Math.ceil(rampE / U), rTop = Math.round(deckTop - H / U);
+    for (var fy = rTop - 1; fy < deckTop; fy++) { px(rEnd, fy, 'k'); px(rEnd - 1, fy, 'O'); }
+
+    // Mookie and his bike: the outer box sits in the page; the picture tilts round his wheel line
     var el = document.createElement('div');
-    el.className = 'moto';
+    el.className = 'moto is-course';
     el.setAttribute('aria-hidden', 'true');
-    var flip = document.createElement('div');
-    flip.className = 'moto-flip';
-    flip.style.transform = 'scaleX(' + dir + ')';
-    var pic = artDiv('motoA', P, 'moto-pic');
-    pic.style.transformOrigin = (11 / 50 * 100).toFixed(1) + '% ' + ((32.7 + pad) / rowsN * 100).toFixed(1) + '%';
-    flip.appendChild(pic);
-    el.appendChild(flip);
     el.style.width = w + 'px';
     el.style.height = h + 'px';
-    document.body.appendChild(el);
+    var pic = artDiv('motoA', P, 'moto-pic');
+    pic.style.transformOrigin = '50% ' + (wheelRow / h * 100).toFixed(1) + '%';
+    el.appendChild(pic);
+    add(el);
 
-    // the ramp, a bit past halfway
-    var narrow = vw <= 700;
-    var RP = narrow ? P : Math.round(P * 1.3);     // (a smaller ramp on phones, so the wheelie has room first)
-    var rs = artSize('ramp', RP), rw = rs[0], rh = rs[1];
-    var rampAt = narrow ? 0.68 : 0.62;
-    var rampLeft = dir > 0 ? Math.round(vw * rampAt - rw / 2) : Math.round(vw * (1 - rampAt) - rw / 2);
-    var ramp = artDiv('ramp', RP, 'moto-ramp');
-    ramp.style.left = rampLeft + 'px';
-    if (dir < 0) ramp.classList.add('is-left');
-    document.body.appendChild(ramp);
-    void ramp.offsetWidth;
-    ramp.classList.add('is-up');
-    // the height of the ramp's top surface at screen x: 0 before it, null past the lip
-    var rampH = function (sx) {
-      var u = (sx - rampLeft) / rw;
-      if (dir < 0) u = 1 - u;
-      if (u < 0) return 0;
-      if (u > 1) return null;
-      return (u * 11 + 2) * RP;                   // (its top edge, outline included)
-    };
-    var WB = 28 * P;                             // wheelbase: back wheel to front wheel
-    var gap = (rowsN - pad - 32.7) * P;          // the sprite's outline row under the tyres: drop it so the tyres touch
-    var slope = Math.atan2(11 * RP, rw);
-
-    var x = opts.startX !== undefined ? opts.startX : (dir > 0 ? -w : vw);
-    // (if he hopped on already past the start of the ramp, there's no jump this time)
-    var jumped = dir > 0 ? x + w * 0.78 > rampLeft : x + w * 0.22 < rampLeft + rw;
-    if (jumped) ramp.remove();
-    var lift = 0, vUp = 0, ang = 0, state = 'ride', wheelie = 0;
-    var wheelieStart = dir > 0 ? vw * 0.08 : vw * 0.92, wheelieDone = false;   // early, so it's over well before the ramp
+    var base = vw / 2.4 * Math.min(2, opts.boost || 1);
+    var mx = opts.startX !== undefined ? opts.startX + w / 2 : -w / 2;     // his wheel-line centre, in world x
+    var my = groundY;                                        // ...and its height on screen
+    var ang = 0, state = 'ride', th = 0, vx = 0, vy = 0, camX = 0;
+    var wheelie = 0, wheelieDone = mx > vw * 0.12, saidLoop = false;
     var last = performance.now(), frameAt = 0, frame = 0, puffAt = 0, lineAt = 0;
-    var skid = null, skidFrom = 0, skidUntil = 0;
-    var dist = Math.abs((dir > 0 ? vw + w : -w) - x);
-    var tWheelie = Math.max(0, Math.abs(wheelieStart - (x + w / 2)) / speed);
-    var tJump = Math.max(0, Math.abs((dir > 0 ? rampLeft + rw : rampLeft) - (x + w / 2)) / speed);
-    engineSound(dist / speed + 0.4, tWheelie, tJump);
+    var dist = worldW + w - mx;
+    engineSound(dist / base + 3, Math.max(0.4, (vw * 0.12 - mx) / base), (rampS - mx) / base);
+    sampleEl('applause');
+
+    var screenX = function () { return mx - camX; };
+    var setCam = function (x) {                              // slide the site and the course together
+      camX = x;
+      if (x > 0) html.classList.add('moto-cam-on');
+      html.style.setProperty('--moto-cam', (-x).toFixed(1) + 'px');
+      camEl.style.transform = 'translateX(' + (-x).toFixed(1) + 'px)';
+      if (window.pageYOffset !== y0) window.scrollTo(window.pageXOffset, y0);
+    };
+    var cleanup = function () {
+      world.remove();
+      html.classList.remove('moto-cam-on');
+      html.style.removeProperty('--moto-cam');
+      setTimeout(function () { html.classList.remove('moto-ride'); }, 50);
+      motoOn = false;
+      releaseMookie('moto');
+      foundEgg('moto');
+    };
+    var glideBack = function () {                            // the page glides back to where it was
+      var from = camX, t0 = performance.now();
+      var step = function (now) {
+        var u = Math.min(1, (now - t0) / 1100);
+        setCam(from * (1 - (0.5 - Math.cos(u * Math.PI) / 2)));
+        if (u < 1) requestAnimationFrame(step); else cleanup();
+      };
+      requestAnimationFrame(step);
+    };
     var tick = function (now) {
       var dt = Math.min(0.05, (now - last) / 1000);
       last = now;
-      x += dir * speed * dt;
-      var cx = x + w / 2;
-      var rearX = dir > 0 ? x + w * 0.22 : x + w * 0.78;
-      var frontX = dir > 0 ? x + w * 0.78 : x + w * 0.22;
-      if (state === 'ride' || state === 'ramp') {
-        var hr = rampH(rearX), hf = rampH(frontX);
-        if (state === 'ramp' && hr === null) {
-          state = 'air';                                   // back wheel off the lip: airborne
-          jumped = true;
-          vUp = speed * Math.tan(slope) * 1.15 + 140;
-          ang = -slope * 180 / Math.PI;
-          ramp.classList.remove('is-up');
-          setTimeout(function () { ramp.remove(); }, 700);
-        } else if (!jumped && (hf === null || hf > 0 || state === 'ramp')) {
-          // on the ramp: the back wheel sits on its surface, and the bike tips up to where the
-          // front wheel touches it (or holds the ramp's angle once the front is past the lip)
-          state = 'ramp';
-          wheelie = 0;
-          lift = hr || 0;
-          ang = hf === null ? -slope * 180 / Math.PI : -Math.atan2(hf - (hr || 0), WB) * 180 / Math.PI;
+      // a little build-up of speed before the ramp
+      var speed = base * (mx > rampS - vw * 0.9 && mx < rampE ? 1 + 0.4 * Math.min(1, (mx - (rampS - vw * 0.9)) / (vw * 0.9)) : 1);
+      if (state === 'ride') {
+        mx += speed * dt;
+        var hr = rampH(mx - w * 0.28), hf = rampH(mx + w * 0.28);
+        my = groundY - (hr + hf) / 2;
+        ang = -Math.atan2(hf - hr, w * 0.56) * 180 / Math.PI;
+        // the wheelie, early on (tipping back onto the back wheel)
+        if (!wheelieDone && mx >= vw * 0.12) { wheelieDone = true; wheelie = 0.001; popWord('VROOM VROOM!', screenX(), my - h - 10); }
+        if (wheelie > 0) {
+          wheelie += dt / 0.8;
+          var wa = 16 * Math.sin(Math.min(1, wheelie) * Math.PI);
+          ang = -wa;
+          my -= (w * 0.28) * Math.sin(wa * Math.PI / 180);
+          if (wheelie >= 1) wheelie = 0;
+        }
+        if (Math.abs(mx - loopX) < speed * dt && !saidLoop) {  // into the loop
+          state = 'loop';
+          th = Math.PI / 2;
+          mx = loopX;
+        }
+        if (mx >= rampE) {                                   // off the lip!
+          state = 'air';
+          var a = Math.atan2(H * 1.8 / (rampE - rampS), 1);
+          vx = speed * Math.cos(a) * 1.25;
+          vy = -(speed * Math.sin(a) * 1.25 + 520);
+          my = groundY - H;
+          popWord('wheee!', screenX(), my - h - 10);
+        }
+      } else if (state === 'loop') {
+        // round the inside of the loop: his wheels on the planks, his head toward the middle
+        var lsp = Math.max(speed, R * 2.6) * (0.7 + 0.3 * (Math.sin(th) + 1) / 2);
+        th -= lsp / R * dt;
+        if (th <= Math.PI / 2 - Math.PI * 2) {
+          state = 'ride';
+          saidLoop = true;
+          mx = loopX + 1;
+          my = groundY;
+          ang = 0;
+          playSample('chirp', 0.8);
+          popWord('loop-de-loop!', screenX(), groundY - h - 10);
         } else {
-          // the wheelie, a little way in
-          if (!wheelieDone && (dir > 0 ? cx >= wheelieStart : cx <= wheelieStart)) {
-            wheelieDone = true;
-            wheelie = 0.001;
-            popWord('VROOM VROOM!', cx, vh - h - 34);
-          }
-          if (wheelie > 0) {
-            wheelie += dt / (narrow ? 0.6 : 0.8);
-            ang = -16 * Math.sin(Math.min(1, wheelie) * Math.PI);
-            if (wheelie >= 1) { wheelie = 0; ang = 0; }
-          } else {
-            ang = 0;
-          }
-          lift = Math.random() < 0.3 ? 1 : 0;             // the engine rumbling
+          mx = loopX + R * Math.cos(th);
+          my = loopCY + R * Math.sin(th);
+          ang = (th - Math.PI / 2) * 180 / Math.PI;
         }
       } else if (state === 'air') {
-        vUp -= 1900 * dt;
-        lift += vUp * dt;
-        ang += (8 - ang) * Math.min(1, dt * 2.5);         // nose drops a little as he comes down
-        if (lift <= 0) {
-          lift = 0;
+        vy += 1500 * dt;
+        mx += vx * dt;
+        my += vy * dt;
+        // nose follows the arc, but levels out for the landing (no nosedives)
+        var arc = Math.max(-30, Math.min(30, Math.atan2(vy, vx) * 180 / Math.PI * 0.7));
+        var near = Math.max(0, Math.min(1, (groundY - my) / (h * 2.5)));
+        ang = vy > 0 ? arc * near : arc;
+        if (vy > 0 && my >= groundY) {                       // touchdown
+          my = groundY;
           ang = 0;
-          state = 'ride';
-          wheelieDone = true;
+          state = 'out';
           playCatSound(buildThud, 0.45);
-          for (var i = 0; i < 8; i++) {
-            dustPuff(cx + (Math.random() - 0.5) * w * 0.8, vh - P * 2, -dir * (30 + Math.random() * 90), -(5 + Math.random() * 25), 900 + Math.random() * 500, P * (5 + Math.random() * 3));
+          playSample('applause', 0.3);
+          for (var i = 0; i < 10; i++) {
+            dustPuff(screenX() + (Math.random() - 0.5) * w * 0.8, groundY - 4, -(30 + Math.random() * 90), -(5 + Math.random() * 25), 900 + Math.random() * 500, P * (5 + Math.random() * 3));
           }
-          skid = document.createElement('div');                // a skid mark from the back tyre
-          skid.className = 'moto-skid';
-          skid.setAttribute('aria-hidden', 'true');
-          skid.style.height = Math.max(3, Math.round(P * 1.2)) + 'px';
-          skid.style.top = (vh - Math.max(3, Math.round(P * 1.2))) + 'px';
-          document.body.appendChild(skid);
-          skidFrom = rearX;
-          skidUntil = now + 450;
         }
+      } else if (state === 'out') {
+        mx += base * dt;
+        my = groundY;
+        if (mx > worldW + w) { state = 'done'; el.style.display = 'none'; glideBack(); return; }
       }
-      if (skid && now < skidUntil) {
-        skid.style.left = Math.round(Math.min(skidFrom, rearX)) + 'px';
-        skid.style.width = Math.round(Math.abs(rearX - skidFrom)) + 'px';
-      } else if (skid && !skid.classList.contains('is-gone')) {
-        var sk = skid;
-        sk.classList.add('is-gone');
-        setTimeout(function () { sk.remove(); }, 2600);
-      }
+      // the camera follows him
+      setCam(Math.max(0, Math.min(worldW - vw, mx - vw * 0.38)));
       if (now - frameAt > 60) { frameAt = now; frame = 1 - frame; setArt(pic, frame ? 'motoB' : 'motoA', P); }
+      var rad = ang * Math.PI / 180;
       if (now - puffAt > 70) {                               // exhaust out of the back of the pipe
         puffAt = now;
-        var ex = dir > 0 ? x + 3 * P : x + w - 3 * P;
-        dustPuff(ex, vh - h + (23 + pad) * P - lift, -dir * (40 + Math.random() * 50), -(10 + Math.random() * 25), 650, P * 4);
+        var bx2 = -w * 0.44, by2 = -wheelRow * 0.3;
+        dustPuff(screenX() + bx2 * Math.cos(rad) - by2 * Math.sin(rad), my + bx2 * Math.sin(rad) + by2 * Math.cos(rad), -40 * Math.cos(rad), -15, 650, P * 4);
       }
-      if (now - lineAt > 85) {                               // speed lines streaming off behind him
+      if (now - lineAt > 85 && state !== 'loop') {            // speed lines streaming off behind him
         lineAt = now;
         var ln = document.createElement('div');
-        ln.className = 'moto-line' + (dir < 0 ? ' is-left' : '');
+        ln.className = 'moto-line';
         ln.setAttribute('aria-hidden', 'true');
         var lw = Math.round(w * (0.3 + Math.random() * 0.5));
         ln.style.width = lw + 'px';
         ln.style.height = Math.max(2, Math.round(P / 2)) + 'px';
-        ln.style.left = Math.round(dir > 0 ? x - lw * 0.6 : x + w - lw * 0.4) + 'px';
-        ln.style.top = Math.round(vh - h - lift + h * (0.15 + Math.random() * 0.55)) + 'px';
+        ln.style.left = Math.round(screenX() - w * 0.5 - lw * 0.6) + 'px';
+        ln.style.top = Math.round(my - h * (0.2 + Math.random() * 0.55)) + 'px';
         document.body.appendChild(ln);
         setTimeout(function () { ln.remove(); }, 420);
       }
-      el.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(vh - h - lift + gap) + 'px)';
+      el.style.transform = 'translate(' + Math.round(mx - w / 2) + 'px,' + Math.round(my - wheelRow) + 'px)';
       pic.style.transform = 'rotate(' + ang.toFixed(1) + 'deg)';
-      if ((dir > 0 && x > vw + w * 0.2) || (dir < 0 && x < -w * 1.2)) {
-        el.remove();
-        if (ramp.parentNode) { ramp.classList.remove('is-up'); setTimeout(function () { ramp.remove(); }, 700); }
-        if (skid && !skid.classList.contains('is-gone')) { skid.classList.add('is-gone'); var s2 = skid; setTimeout(function () { s2.remove(); }, 2600); }
-        motoOn = false;
-        releaseMookie('moto');
-        foundEgg('moto');
-        return;
-      }
       requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
