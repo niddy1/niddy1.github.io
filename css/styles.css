@@ -1294,7 +1294,7 @@ html.cursor-stolen, html.cursor-stolen * { cursor: none !important; }
 }
 .walker .walker-sprite { transform-origin: 50% 100%; }
 
-/* Born to Be Wild: the bike (outer box moves, .moto-flip faces it, .moto-pic tilts), ramp, speed lines, skid */
+/* Mookie Knievel: the bike (outer box moves, .moto-flip faces it, .moto-pic tilts), ramp, speed lines, skid */
 .moto {
   position: fixed;
   left: 0; top: 0;
@@ -1424,7 +1424,7 @@ html.cursor-stolen, html.cursor-stolen * { cursor: none !important; }
   to   { opacity: 1; translate: 0 0; }
 }
 
-/* Born to Be Wild's course: a screen-sized layer holding the band colours carried on sideways, the
+/* Mookie Knievel's course: a screen-sized layer holding the band colours carried on sideways, the
    wooden track (one canvas) and Mookie; .moto-cam slides with the camera. The real band column
    slides the same distance (--moto-cam), so it looks like one long page scrolling sideways. */
 .moto-world {
@@ -1440,10 +1440,11 @@ html.cursor-stolen, html.cursor-stolen * { cursor: none !important; }
 .moto-course { z-index: 1; image-rendering: pixelated; }
 html.moto-cam-on #loop, html.moto-cam-on .last-block { translate: var(--moto-cam, 0px) 0; }
 .blocks::before { transition: opacity 300ms; }
-html.moto-ride .blocks::before { opacity: 0; }
+html.moto-ride .blocks::before, html.ski-ride .blocks::before { opacity: 0; }
+html.ski-ride .blocks { background-image: none; }  /* skiing: the band pictures step aside until the medal */
 html.moto-cam-on .blocks { background-image: none; } /* the pinned picture can't follow a slid column */
 
-/* Born to Be Wild's crowd, judges and trick hint */
+/* Mookie Knievel's crowd, judges and trick hint */
 .moto-world.is-live { pointer-events: auto; cursor: pointer; touch-action: none; -webkit-user-select: none; user-select: none; }
 .moto-super { position: absolute; }
 .moto-fan {

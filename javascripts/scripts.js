@@ -52,7 +52,7 @@
     treats: 'Treat Yo Self',
     face: 'Nose Print',
     thief: 'Stop, Thief!',
-    moto: 'Born to Be Wild',
+    moto: 'Mookie Knievel',
     plane: 'Loop-de-Loop',
     ski: 'Black Diamond'
   };
@@ -3786,7 +3786,7 @@
     }, 500);
   }
 
-  // --- Born to Be Wild: type "vroom" (more o's, more speed: "vroooooom"), or on a phone hold a
+  // --- Mookie Knievel: type "vroom" (more o's, more speed: "vroooooom"), or on a phone hold a
   // finger still for half a second then drag it sideways like a throttle, or press V while the
   // running cat is out and he hops on mid-run. Mookie in goggles on a pixel motorbike: the page
   // turns into a sideways course about 6 screens long (see moto() below).
@@ -3864,7 +3864,7 @@
     '..................................................'
   ];
   HAT_SPOTS.motoA = [24, -2];
-  // Superman (a Born to Be Wild trick): the bike with nobody on it, and Mookie stretched out flat
+  // Superman (a Mookie Knievel trick): the bike with nobody on it, and Mookie stretched out flat
   // behind it holding the handlebars (drawn as a layer on top, SUPER_AT art pixels from the bike's corner)
   ART.motoBareA = [
     '..................................................',
@@ -4017,7 +4017,7 @@
       o.start(t0); lfo.start(t0); o.stop(t0 + seconds + 0.05); lfo.stop(t0 + seconds + 0.05);
     } catch (err) {}
   }
-  // The crowd along Born to Be Wild's course: ordinary pixel cats (not Mookie) in four coats.
+  // The crowd along Mookie Knievel's course: ordinary pixel cats (not Mookie) in four coats.
   // 'cheer' has a paw up; the three judges hold their score cards up with it.
   var FAN_ART = {
     sit: [
@@ -5158,6 +5158,7 @@
     window.scrollTo(0, 0);
     var maxScroll = Math.max(0, html.scrollHeight - vh);
     var stopSnow = XMAS ? null : startSnow();                        // (in December it's already snowing)
+    html.classList.add('ski-ride');                                  // the band cat pictures step aside for the run
 
     // the ski tracks: one canvas over the screen, drawn from a list of points kept in page terms
     var tc = document.createElement('canvas');
@@ -5245,6 +5246,7 @@
       document.removeEventListener('touchmove', onTouch);
       window.removeEventListener('keydown', onKey, true);
       html.style.scrollBehavior = oldBehavior;
+      html.classList.remove('ski-ride');
       if (stopSnow) setTimeout(stopSnow, 1500);
       skiing = false;
       releaseMookie('ski');
@@ -5259,6 +5261,7 @@
       res.innerHTML = '<div class="ski-result-score">' + score + ' / ' + SKI_GATES + ' gates</div>' +
         '<div class="ski-result-medal">' + (award ? award[1] + ' medal!' : 'no medal this time') + '</div>';
       document.body.appendChild(res);
+      html.classList.remove('ski-ride');                             // the band pictures come back once it's over
       if (award) {
         medal = artDiv(award[2], P, 'ski-medal');
         medal.style.left = Math.round(x - artSize(award[2], P)[0] / 2) + 'px';
