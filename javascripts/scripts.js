@@ -6483,6 +6483,192 @@
       '.KzZzK....',
       '.KzzK.....',
       '.KzZK.....'
+    ],
+    wreck: [
+      '................................................................................................',
+      '..........................................................kkk...................................',
+      '.........................................................knnnkk.................................',
+      '........................................................knnnnnnk................................',
+      '........................................................knnnnnnnk...............................',
+      '.......................................................knnnkknnnkkkkkkkkk.......................',
+      '.......................................................knnnkWWhhhhhhhhhhhk......................',
+      '......................................................knnnkkhWWWhhhhhhhhhk......................',
+      '......................................................knnnkkhhhhWWWhhhhhhk......................',
+      '.....................................................knnnk.khhhhhhWWWhhhhk......................',
+      '.....................................................knnnk.khhhhhhhhhWWWhk......................',
+      '....................................................knnnk..khhhhhhhhhhhWWk......................',
+      '....................................................knnnk...kkkkkkkkkkkkk.......................',
+      '...................................................knnnk........................................',
+      '...................................................knnnk........................................',
+      '..................................................knnnk......................kkkkkkkkkkkkk......',
+      '........................................kkkkkkkkkkknnnkkkkkkkkkkkkkkkkkkkkkkkOOOOOOOOOOOOOk.....',
+      '.......................................kqqqqqqqqqqnnnqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqk.....',
+      '...................................kkkkkqqqqqqqqqqnnnqqqqqqqqqqqqqqqqqqqqqqqqqqqqqnqqqqqqqk.....',
+      '.....................kkkkkkkkkkkkkkOOOOOqqqqqqqqqqnnqqqqqqqqqqqqnqqqqqnqqqqqnqqqqqqqqqqqqqk.....',
+      '......kkkkkkkkkkkkkkkOOOOOOOOOOOOOOooooooooooooooooonooooonoooooooooooooooooooooooooooooook.....',
+      '.....kqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqnooooonooooooooooooooooooooooooooooooOOOOOOOOOOOOOk.....',
+      '.....kqqqqqqqqqqqqqqqqnqqqqqnqqqqqnqqqqqqooooooooooooooooooooooOOOOOOOOOOOKKKKooooooooooook.....',
+      '.....kqqqqnqqqqqnqqqqqqqqqqqqqqqqqqqqqqqqooooooooOOOOOOOOOOOOOOoooooooooooKGKKooooooooooook.....',
+      '.....koooooooooooooooooooooooooooooOOOOOOOOOOOOOOoooooooooKKKKooooooooooooKKKKooooooooooook.....',
+      '.....koooooooooooooooOOOOOOOOOOOOOOoooooooooooooooooooooooKGKKooooooooooooKKKKooooooooooook.....',
+      '.....koOOOOOOOOOOOOOOoooooooooooooooooooooKKKKooooooooooooKKKKoooooooooooooooOOOOOOOOOOOOOk.....',
+      '.....kOoooooooooooooooooooooooooooooooooooKGKKooooooooooooKKKKoOOOOOOOOOOOOOOoooooooooooook.....',
+      '.....kooooooooooooooooooooKKKKooooooooooooKKKKoooOOOOOOOOOOOOOOoooooooooooooooooooooooooook.....',
+      '.....kooooooooooooooooooooKGKKoooooOOOOOOOKKKKOOOoooooooooooooooooooooooooooooooooooooooook.....',
+      '.....koooooooooooooooOOOOOKKKKOOOOOoooooooooooooooooooooooooooooooooooooooooooooooooooooook.....',
+      '.....koOOOOOOOOOOOOOOoooooKKKKoooooooooooooooooooooooooooooooooKKooooooooooooOOOOOOOOOOOOOk.....',
+      '.....kOoooooooooooooooooooooooooooooooooooooooooooooooooooooooKKKKOOOOOOOOOOOoooooooooooook.....',
+      '.....koooooooooooooooooooooooooooooooooooooooooooOOOOOOOOOOOOOKKKKKoooooooooooooooooooooook.....',
+      '.....koooooooooooooooooooooooooooooOOOOOOOOOOOOOOooooooooooooKKKKKKKooooooooooooooooooooook.....',
+      '.....koooooooooooooooOOOOOOOOOOOOOOooooooooooooooooooooooooooKKKKKKKooooooooooooooooooooook.....',
+      '......kkkkkkkOOOOOOOOoooooooooooooooooooooooooooooooooooooooKKKKKKKKKooooooooOOOOOOOkkkkkk......',
+      '.............kkkkkkkoooooooooooooooooooooooooooooooooooooooKKKKKKKKKKKOOOOOOOkkkkkkk............',
+      '.........k......k...kkkkkkkooooooooooooooooooooooOOOOOOOOOOKKKKKKKKKKKKkkkkkk..k......k.........',
+      '........kzk....kzk....kzk..kkkzkkkoOOzOOOOOOzOOOOoozoooooozKKKKKKzKKKKKKzk....kzk....kzk........',
+      '.......kZk....kZk....kZk....kZk...kkZkkkkooZooooooZoooookZkkkkkkZkkkkkkZk....kZk....kZk.........',
+      '.......kzk....kzk....kzk....kzk....kzk...kkzkkkkokzkkkkkkzk....kzk....kzk....kzk....kzk.........',
+      '........k......k......k......k......k......k....k.k......k......k......k......k......k..........',
+      '................................................................................................',
+      '................................................................................................',
+      '................................................................................................'
+    ],
+    swordfish: [
+      '......................kNNNk...............................',
+      '.....................kNNNNNkk.............................',
+      '....k...............kNNNNNNNNk............................',
+      '...kNk.............kNNNNNNNNNNkk..........................',
+      '...kNNk...........kNNNNNNNNNNNNNk.........................',
+      '...kNNNk.......kkkNNNNNNNNNNNNNNNkkkk.....................',
+      '...kNNNk....kkkNNNNNNNNNNNNNNNNNNNNNNkkk..................',
+      '...kNNNNk.kkNNNNNNNNNNNNNNNNNNNNNNNNNNwNkk................',
+      '...kNNNNNkNNNNNNNNNNNNNNNNNNNNNNNNNNNNeNNNkkkkkkkkkkkkkkkk',
+      '...kNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNGGGGGGGGGGGGGGGG',
+      '...kNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNGGGGGGGGGGGGGGGG',
+      '...kNNNNNkNNNNllllllllllllllllllllllllllNNkkkkkkkkkkkkkkkk',
+      '...kNNNNk.kkNNllllllllllllllllllllllllllkk................',
+      '...kNNNk....kkkNNNllllllllllllllllllNkkk..................',
+      '...kNNNk.......kkkkkkkkkkBBBBBkkkkkkk.....................',
+      '...kNNk................kBBBBkk............................',
+      '...kNk.................kBkkk..............................',
+      '....k...................k.................................'
+    ],
+    angler: [
+      '..................................',
+      '....................KKKK..KKK.....',
+      '...................KkkkkKKyyyK....',
+      '..................KkKKKkkyywyyK...',
+      '.................KkkK..KKyyyyyK...',
+      '.................KkK.....KyyyK....',
+      '................KkkK......KKK.....',
+      '.............KKKKkKKK.............',
+      '..........KKKAAAkAAAAKKK..........',
+      '.........KAAAAAAAAAAAAAAK.........',
+      '........KAAAAAAAAAAAAAAAAK........',
+      'K......KAAAAAAAAAAAAAAAAAAK.......',
+      'AK....KAAAAAAAAAAAAAAAAwAAAK......',
+      'AAK..KAAAAAAAAAAAAAAAAAyyAAAK.....',
+      'AAAKKAAAAAAAAAAAAAAAAAAAAAAAAK....',
+      'AAAAKAAAAAAAAAAAAAAAAAAAAAAAAK....',
+      'AAAAAAAAaaaaaaaaaaaaaaaaaaAAAK....',
+      'AAAAAAAaaaaaaaaaaaaaaaaaaaaAAK....',
+      'AAAAKAAaaaaaaaaaaaaaaaaaaaaAAK....',
+      'AAAKKAAaaaaaaaaaaaaaKwKwKwKwKwK...',
+      'AAK..KAaaaaaaaaaaaaaKKKKKKKKKKK...',
+      'AK....KAaaaaaaaaaaaaKKKKKKKKKKK...',
+      'K......KAaaaaaaaaaaaKKKKKKKKKKK...',
+      '........KAaaaaaaaaaaKKwKwKwKwKwK..',
+      '.........KAAAaaaaaaaaAAAK.K.K.K...',
+      '..........KKKAAAAAAAAKKK..........',
+      '.............KKKKKKKK.............',
+      '..................................'
+    ],
+    clown: [
+      '.....kkkkkk.....',
+      '...kkwsssswkk...',
+      'kkksswsssswssk..',
+      'swssswsssswsssk.',
+      'swssswsssswsesk.',
+      'swssswsssswsssk.',
+      'swssswsssswsssk.',
+      'kkksswsssswssk..',
+      '...kkwsssswkk...',
+      '.....kkkkkk.....'
+    ],
+    anemone: [
+      '..........................',
+      '..........................',
+      '..........................',
+      '..J.J..J...J..J...J..J.J..',
+      '.JjJjJJjJ.JjJJjJ.JjJJjJjJ.',
+      '.JjJjJJjJ.JjJ.JjJJjJjJjJ..',
+      'JiJJiJ.JiJ.JiJJiJiJiJJiJ..',
+      'JjJ.JjJ.JjJJjJJjJjJjJJjJ..',
+      'JjJ.JjJ.JjJJjJjJjJJjJ.JjJ.',
+      '.JiJ.JiJJiJiJiJJiJ.JiJ.JiJ',
+      '..JjJJjJjJjJJjJJjJ.JjJ.JjJ',
+      '..JjJJjJjJjJJjJ.JjJ.JjJJjJ',
+      '..JJJJJJJJJJJJJJJJJJJJJiJ.',
+      '.JjJJJJJJJJJJJJJJJJJJJJjJ.',
+      '..JJJJJJJJJJJJJJJJJJJJJJ..',
+      '...JJJJJJJJJJJJJJJJJJJJ...'
+    ],
+    angel: [
+      '............kk........',
+      '...........kByk.......',
+      '..........kBBByk......',
+      '.........kBBBByk......',
+      '.........kBBBBByk.....',
+      '........kBBBBBByyk....',
+      'k......kBBBBBBBByk....',
+      'yk....kBBBhBBBBByyk...',
+      'yk...kBBBhvhvvBBByk...',
+      'yyk.kBBBBvhvhvvwBkyk..',
+      'yyykkBBBvvvvhvveBkyk..',
+      'yyyyBBBBvvvvvhvvBBkyk.',
+      'yyyyBBBBvvvvvvhvBBkk..',
+      'yyykkBBBvvvvvvvvBkkyk.',
+      'yyk.kBBBBvvvvvvBBkyk..',
+      'yk...kBBBBvvvvBBkkyk..',
+      'yk....kBBBBBBBBBkyk...',
+      'k......kBBBBBBBByyk...',
+      '........kBBBBBBkyk....',
+      '.........kBBBBByyk....',
+      '..........kBBBkyk.....',
+      '..........kBBByk......',
+      '...........kBkyk......',
+      '............kyk.......'
+    ],
+    crabA: [
+      '.........k.....k........',
+      '........kek...kek.......',
+      '........krk...krk.......',
+      '.kkkk...krk...krk..kkkk.',
+      'krrrrk..krkkkkkrk.krrrrk',
+      'rrrrrrkkkrrrrrrrkkrrrrrr',
+      'rrrrrrkrrrrrrrrrrkrrrrrr',
+      'krrrrkrrrrrrrrrrrrkrrrrk',
+      '.kkkkrrrrrrrrrrrrrrkkkk.',
+      '....krrrrrrrrrrrrrrk....',
+      '.....kRRRRRRRRRRRRk.....',
+      '.....kRrRRRRRRRRRkRk....',
+      '....kRkRkrrrrrrkkRkRk...',
+      '...kRRRRkkkkkkk.kRRRRk..'
+    ],
+    crabB: [
+      '.........k.....k........',
+      '........kek...kek.......',
+      '........krk...krk....kk.',
+      '...kk...krk...krk..kkrrk',
+      'kkkrrk..krkkkkkrk.krrrkk',
+      'rrrrrrkkkrrrrrrrkkrrrrrr',
+      'rrrrrrkrrrrrrrrrrkrrrrrr',
+      'krrrrkrrrrrrrrrrrrkrrrrk',
+      '.kkkkrrrrrrrrrrrrrrkkkk.',
+      '....krrrrrrrrrrrrrrk....',
+      '.....kRRRRRRRRRRRRk.....',
+      '.....kRrRRRRRRRRRkRk....',
+      '....kRkRkrrrrrrkkRkRk...',
+      '...kRRRRkkkkkkk.kRRRRk..'
     ]
   };
   var SEA_PAL = { k: '#141820', K: '#0b0d12', d: '#c0b19a', m: '#816d52', c: '#422907', D: '#553f1f', b: '#6dc7de', w: '#ffffff', W: '#d9e2ea', x: '#1d2733', X: '#33465c', v: '#19a7c9', T: '#f2a516', U: '#b77408', F: '#ffd23f', Q: '#c99a1c', p: '#e88aa8', r: '#d8263a', R: '#9c1626', o: '#c8925a', O: '#9a6a3a', q: '#e2b27a', n: '#6e4421', g: '#8a96a8', G: '#5d6878', h: '#dfe6ee', e: '#141820', j: '#e7a6f2', J: '#b468d1', i: '#f7d6ff', B: '#3b6fb6', N: '#28508a', l: '#a9c8ee', s: '#f07a2e', S: '#c2531b', y: '#f6c94a', Y: '#d49a1c', t: '#e9ddb0', z: '#5b8f3a', Z: '#3e6b27', a: '#7c6a5a', A: '#57493c', P: '#f7f3ee', u: '#d6a62e', E: '#8f2a1f' };
@@ -6517,7 +6703,8 @@
     o.pic.style.backgroundImage = 'url(' + seaUrl(name, coat) + ')';
   }
   function placeThing(o, x, y) { o.style.transform = 'translate(' + Math.round(x - o.w / 2) + 'px,' + Math.round(y - o.h / 2) + 'px)'; }
-  var SEA_KINDS = { shark: 'shark', dolphin: 'dolphins', whale: 'whale', jelly: 'jellyfish', puffer: 'pufferfish', star: 'starfish', school: 'a school of fish', clam: 'clams' };
+  var SEA_KINDS = { shark: 'shark', sword: 'swordfish', dolphin: 'dolphins', whale: 'whale', jelly: 'jellyfish', puffer: 'pufferfish',
+    angel: 'angelfish', clown: 'clownfish', angler: 'anglerfish', star: 'starfish', crab: 'crab', school: 'a school of fish', clam: 'clams', wreck: 'a shipwreck' };
   var diving = false;
   function scuba() {
     if (diving || !claimMookie('scuba')) return;
@@ -6558,7 +6745,7 @@
     var spawn = function (kind, name, x, y, extra) {
       var o = seaThing(name, P, 'sea-' + kind);
       var d = depthOf(y);
-      if (kind === 'jelly' && d > 0.5) o.classList.add('is-glow');   // deep jellies glow, over the murk
+      if ((kind === 'jelly' && d > 0.5) || kind === 'angler') o.classList.add(kind === 'angler' ? 'is-lure' : 'is-glow');   // deep jellies glow, anglers' lures shine, over the murk
       else o.pic.style.filter = 'brightness(' + (1 - d * 0.35).toFixed(2) + ')';
       add(o);
       var t = { kind: kind, o: o, x: x, y: y, x0: x, y0: y, t0: Math.random() * 10, state: 'idle', dir: 1 };
@@ -6569,8 +6756,10 @@
     };
     var count = function (p, a, b) { return Math.random() < p ? a + Math.floor(Math.random() * (b - a + 1)) : 0; };
     var i, n;
-    for (i = count(0.9, 1, 3); i > 0; i--) {                         // schools of little fish
-      var sx = rnd(vw * 0.2, vw * 0.8), syy = at(0, 0.75), coat = Math.floor(Math.random() * FISH_COATS.length);
+    var screens = Math.max(6, span / vh);                             // how many screens of water: longer dives get more
+    var per = function (every) { return Math.max(1, Math.round(screens / every * rnd(0.8, 1.25))); };
+    for (i = per(5); i > 0; i--) {                                    // schools of little fish
+      var sx = rnd(vw * 0.2, vw * 0.8), syy = at(0, 0.8), coat = Math.floor(Math.random() * FISH_COATS.length);
       var dirS = Math.random() < 0.5 ? -1 : 1, fishes = [];
       for (n = 0; n < 10 + Math.floor(Math.random() * 8); n++) {
         var f = seaThing('fish', P, 'sea-fish');
@@ -6582,22 +6771,33 @@
       }
       things.push({ kind: 'school', x: sx, y: syy, dir: dirS, fishes: fishes, state: 'idle', t0: 0 });
     }
-    for (i = count(0.7, 1, 2); i > 0; i--) spawn('shark', 'shark', -999, at(0.2, 0.8), { state: 'wait' });
-    if (Math.random() < 0.65) {                                       // a pod of dolphins, up in the shallows
+    if (Math.random() < 0.75) for (i = per(14); i > 0; i--) spawn('shark', 'shark', -999, at(0.15, 0.8), { state: 'wait' });
+    if (Math.random() < 0.65) for (i = per(16); i > 0; i--) spawn('sword', 'swordfish', -999, at(0.1, 0.7), { state: 'wait' });
+    if (Math.random() < 0.7) {                                        // a pod of dolphins, up in the shallows
       var dy0 = at(0, 0.3), podDir = Math.random() < 0.5 ? -1 : 1;
       for (n = 0; n < 2 + Math.floor(Math.random() * 2); n++) spawn('dolphin', 'dolphin', -999, dy0 + rnd(-1, 1) * P * 14, { state: 'wait', dir: podDir, lag: n * 0.35 });
     }
-    if (Math.random() < 0.6) spawn('whale', 'whale', -999, at(0.6, 0.85), { state: 'wait' });
-    for (i = count(0.85, 2, 6); i > 0; i--) spawn('jelly', 'jellyA', rnd(vw * 0.1, vw * 0.9), at(0, 1));
-    for (i = count(0.8, 1, 3); i > 0; i--) spawn('puffer', 'puffer', rnd(vw * 0.15, vw * 0.85), at(0, 0.9));
-    // rocky ledges at the sides, with a starfish and/or a clam on top
-    var ledges = 2 + Math.floor(Math.random() * 3);
+    if (Math.random() < 0.65) spawn('whale', 'whale', -999, at(0.55, 0.85), { state: 'wait' });
+    if (Math.random() < 0.85) for (i = per(3.5); i > 0; i--) spawn('jelly', 'jellyA', rnd(vw * 0.1, vw * 0.9), at(0, 1));
+    if (Math.random() < 0.85) for (i = per(7); i > 0; i--) spawn('puffer', 'puffer', rnd(vw * 0.15, vw * 0.85), at(0, 0.85));
+    if (Math.random() < 0.85) for (i = per(7); i > 0; i--) spawn('angel', 'angel', rnd(vw * 0.15, vw * 0.85), at(0, 0.6), { dir: Math.random() < 0.5 ? -1 : 1 });
+    if (Math.random() < 0.8) for (i = per(14); i > 0; i--) spawn('angler', 'angler', rnd(vw * 0.15, vw * 0.85), at(0.65, 1));
+    // rocky ledges at the sides, dressed with starfish, clams, crabs, or an anemone with clownfish
+    var ledges = Math.max(4, Math.round(screens / 3.5));
     for (i = 0; i < ledges; i++) {
-      var left = i % 2 === 0, ly = at(i / ledges, (i + 0.8) / ledges);
+      var left = Math.random() < 0.5, ly = at(i / ledges, (i + 0.8) / ledges);
       var lsz = seaSize('ledge', P), lx = left ? lsz[0] / 2 - P * 4 : vw - lsz[0] / 2 + P * 4;
+      var lTop = ly - lsz[1] * 0.3, inward = left ? 1 : -1;
       spawn('ledge', 'ledge', lx, ly);
-      if (Math.random() < 0.6) spawn('star', 'starfish', lx + (left ? 1 : -1) * lsz[0] * 0.25, ly - lsz[1] * 0.45 - seaSize('starfish', P)[1] * 0.35);
-      if (Math.random() < 0.6) spawn('clam', 'clam', lx - (left ? 1 : -1) * lsz[0] * 0.05, ly - lsz[1] * 0.35 - seaSize('clam', P)[1] * 0.35);
+      var dress = Math.random();
+      if (dress < 0.3) {
+        var an = spawn('anemone', 'anemone', lx + inward * lsz[0] * 0.1, lTop - seaSize('anemone', P)[1] * 0.4);
+        for (n = 0; n < 2; n++) spawn('clown', 'clown', an.x, an.y - P * 6, { cx: an.x, cy: an.y - P * 8, ph: n * Math.PI });
+      } else {
+        if (Math.random() < 0.55) spawn('star', 'starfish', lx + inward * lsz[0] * 0.25, lTop - seaSize('starfish', P)[1] * 0.35);
+        if (Math.random() < 0.55) spawn('clam', 'clam', lx - inward * lsz[0] * 0.08, lTop - seaSize('clam', P)[1] * 0.35);
+        if (Math.random() < 0.45) spawn('crab', 'crabA', lx + inward * lsz[0] * 0.05, lTop - seaSize('crabA', P)[1] * 0.4, { range: lsz[0] * 0.25 });
+      }
     }
     // the sea floor: seaweed, a clam or two, a starfish, and the treasure chest
     var chestX = rnd(vw * 0.35, vw * 0.65);
@@ -6608,6 +6808,9 @@
     }
     for (i = count(0.8, 1, 2); i > 0; i--) spawn('clam', 'clam', rnd(vw * 0.1, vw * 0.9), floorTop + P * 6);
     for (i = count(0.6, 1, 2); i > 0; i--) spawn('star', 'starfish', rnd(vw * 0.08, vw * 0.92), floorTop + P * 8);
+    var wsz = seaSize('wreck', P), wreckX = chestX + (chestX < vw / 2 ? 1 : -1) * Math.min(vw * 0.3, wsz[0] * 0.55);
+    spawn('wreck', 'wreck', wreckX, floorTop + P * 10 - wsz[1] / 2);
+    for (i = count(0.85, 1, 2); i > 0; i--) spawn('crab', 'crabA', rnd(vw * 0.1, vw * 0.9), floorTop + P * 6, { range: P * 30 });
     var chest = spawn('chest', 'chest', chestX, floorTop + P * 6 - seaSize('chest', P)[1] / 2 + P * 4);
 
     // the boat, and Mookie aboard
@@ -6622,7 +6825,7 @@
     var target = pointerNowX, targetY = null;
     var sy = 0, phase = 'boat', t0 = performance.now(), last = t0, phaseAt = t0;
     var kickAt = 0, kick = 0, bubbleAt = 0, depthHud = null, hint = null, card = null;
-    var base = Math.max(220, Math.min(900, maxScroll / 38));          // the whole site in about 40 seconds
+    var base = Math.max(220, Math.min(1200, maxScroll / 32));         // the whole site in about 30-40 seconds
     var onMove = function (e) { target = e.clientX; targetY = e.clientY; };
     var onTouch = function (e) { if (e.touches.length) { target = e.touches[0].clientX; targetY = e.touches[0].clientY; } };
     var onEnd = function () { targetY = null; };
@@ -6781,7 +6984,7 @@
     var seaLife = function (t, now, dt) {
       var o = t.o;
       if (t.kind !== 'school' && !onScreen(t) && t.state !== 'go') return;
-      if (onScreen(t) && t.y - sy > vh * 0.05 && t.y - sy < vh * 0.95 && t.kind !== 'ledge' && t.kind !== 'weed' && t.kind !== 'chest') spotted[t.kind] = true;
+      if (onScreen(t) && t.y - sy > vh * 0.05 && t.y - sy < vh * 0.95 && SEA_KINDS[t.kind] && t.kind !== 'clam') spotted[t.kind] = true;
       var tt = now / 1000 + t.t0;
       if (t.kind === 'school') {
         if (!onScreen(t) && t.state === 'idle') return;
@@ -6803,7 +7006,7 @@
         });
         return;
       }
-      if (t.kind === 'shark' || t.kind === 'dolphin' || t.kind === 'whale') {
+      if (t.kind === 'shark' || t.kind === 'sword' || t.kind === 'dolphin' || t.kind === 'whale') {
         if (t.state === 'wait' && t.y - sy < vh * 0.9) {               // he's coming into view: in they swim
           t.state = 'go';
           if (t.kind !== 'dolphin') t.dir = Math.random() < 0.5 ? -1 : 1;
@@ -6814,11 +7017,12 @@
           if (t.kind === 'dolphin' && !t.lag) popWord('eee-eee!', vw / 2, t.y - sy - o.h);
         }
         if (t.state !== 'go') return;
-        var sp = t.kind === 'shark' ? 0.3 : (t.kind === 'dolphin' ? 0.55 : 0.1);
+        var sp = t.kind === 'shark' ? 0.3 : t.kind === 'sword' ? 0.75 : (t.kind === 'dolphin' ? 0.55 : 0.1);
         t.x += t.dir * vw * sp * dt;
         var yy = t.y + (t.kind === 'dolphin' ? Math.sin(tt * 4) * P * 6 : Math.sin(tt) * P * 2);
         placeThing(o, t.x, yy);
         if (t.kind === 'shark' && !t.eep && near({ x: t.x, y: yy }, o.w * 0.7)) { t.eep = true; popWord('eep!', mx, my - diver.h * 0.7); }
+        if (t.kind === 'sword' && !t.eep && near({ x: t.x, y: yy }, o.w * 0.6)) { t.eep = true; popWord('whoosh!', t.x, yy - sy - o.h); }
         if (t.kind === 'whale' && Math.random() < dt * 2) bubble(t.x + t.dir * o.w * 0.2, yy - sy - o.h * 0.4, true);
         if (t.x < -o.w * 2 || t.x > vw + o.w * 2) { t.state = 'done'; o.style.display = 'none'; }
         return;
@@ -6853,6 +7057,24 @@
             popWord('blub', t.x, t.y - sy - o.h);
           }
         }
+      } else if (t.kind === 'angel') {                                 // drifts slowly back and forth
+        t.x = t.x0 + Math.sin(tt * 0.35) * vw * 0.12;
+        t.y = t.y0 + Math.sin(tt * 1.1) * P * 3;
+        o.pic.classList.toggle('is-left', Math.cos(tt * 0.35) < 0);
+      } else if (t.kind === 'angler') {                                // lurks in the dark, lure glowing
+        t.x = t.x0 + Math.sin(tt * 0.25) * P * 14;
+        t.y = t.y0 + Math.sin(tt * 0.7) * P * 4;
+        o.pic.classList.toggle('is-left', Math.cos(tt * 0.25) < 0);
+        if (!t.said && near(t, P * 40)) { t.said = true; popWord('...hello.', t.x, t.y - sy - o.h); }
+      } else if (t.kind === 'clown') {                                 // darts in and out of the anemone
+        t.x = t.cx + Math.sin(tt * 2.2 + t.ph) * P * 10;
+        t.y = t.cy + Math.cos(tt * 3.1 + t.ph) * P * 4;
+        o.pic.classList.toggle('is-left', Math.cos(tt * 2.2 + t.ph) < 0);
+      } else if (t.kind === 'crab') {                                  // scuttles sideways, snaps when he's close
+        t.x = t.x0 + Math.sin(tt * 1.3) * (t.range || P * 20);
+        var cf = (t.state === 'snap' ? Math.floor(tt * 6) : Math.floor(tt * 3)) % 2 ? 'crabB' : 'crabA';
+        if (o.art !== cf) setSeaArt(o, cf, P);
+        if (t.state === 'idle' && near(t, P * 26)) { t.state = 'snap'; popWord('snip snip!', t.x, t.y - sy - o.h); }
       } else if (t.kind === 'weed') {
         var wf = Math.floor(tt * 1.6) % 2 ? 'weedB' : 'weedA';
         if (o.art !== wf) setSeaArt(o, wf, P);

@@ -1700,3 +1700,7 @@ html.moto-cam-on .blocks { background-image: none; } /* the pinned picture can't
 }
 .sea-result-list { font-size: clamp(9px, 1.4vw, 12px); line-height: 1.8; color: #bfe8ff; }
 .moto-hint.sea-hint { top: auto; bottom: 14%; }
+.sea-thing.is-lure { z-index: 23; }
+.sea-thing.is-lure .sea-pic { filter: brightness(0.75) drop-shadow(0 0 5px #fff3a0); animation: sea-lure 1.8s ease-in-out infinite; }
+@keyframes sea-lure { 50% { filter: brightness(0.75) drop-shadow(0 0 12px #ffe45c); } }
+.sea-wreck { z-index: 20; }
