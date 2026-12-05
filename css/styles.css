@@ -1748,3 +1748,5 @@ html.yarn-slam #loop { animation: yarn-rumble 70ms steps(2, end) 6; }
 }
 @keyframes heist-sweat { to { translate: 0 40px; opacity: 0; } }
 .heist-cat .movie-pic { filter: drop-shadow(0 0 1px #cfe3ff) drop-shadow(0 0 4px rgba(170, 210, 255, 0.7)); }
+.sea-necklace .sea-pic { animation: sea-shine 1.6s ease-in-out infinite; }
+@keyframes sea-shine { 50% { filter: brightness(1.25) drop-shadow(0 0 5px #8fe7ff); } }

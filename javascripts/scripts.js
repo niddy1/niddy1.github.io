@@ -2568,7 +2568,8 @@
   var boxTimer = null;
   function showBox() {
     if (boxEl) return;
-    if (bigShowOn() || document.hidden || nap) { boxTimer = setTimeout(showBox, 20000); return; }
+    // not while one of the big rides is on (diving, skiing, the bike, the yarn chase, the heist)
+    if (bigShowOn() || document.hidden || nap || diving || skiing || motoOn || yarnOn || heistOn) { boxTimer = setTimeout(showBox, 20000); return; }
     var P = artPx();
     boxEl = artDiv('box', P, 'mookie-box');
     boxEl.style.left = Math.round(window.innerWidth * 0.04) + 'px';
@@ -5521,6 +5522,7 @@
   var skiing = false;
   function ski() {
     if (skiing || !claimMookie('ski')) return;
+    if (boxEl && boxState !== 'filling') hideBox();                 // the cardboard box gets out of the way
     skiing = true;
     var vw = window.innerWidth, vh = window.innerHeight;
     var P = artPx();
@@ -6355,18 +6357,22 @@
       '..kkkaaaaaaaakkk..'
     ],
     ledge: [
-      '........kkzZk......kzZkkkkk......kkzZk......',
-      'kk.....kGGGgk......kGkGgGzZk....kGGkGk......',
-      'zZk..kkkGGgGGk.kk.kGGGgGGGk...kkGGgGGGk.kk.k',
-      'kgkkkzZGGgGGGgkzZkGGGgGGGgGk.kzZGgGGGgGkzZkG',
-      'gGGGgGGGgGGGgGkGgGGGgGGGgGGGkGGGgGGGgGGGgGkG',
-      'GGGgGGGgGGGgGGGgGGGgGGGgGGGgGGGgGGGgGGGgGGGg',
-      'GGgGGGgGGGgGGGgGGGgGGGgGGGgGGGgGGGgGGGgGGGgG',
-      'GgGGGgGGGgGGGgGGGgGGGgGGGgGGGgGGGgGGGgGGGgGG',
-      'gGGGgGGGgGGGgGGGgGGGgGGGgGGGgGGGgGGGgGGGgGGG',
-      'GGGgGGGgGGGgGGGgGGGgGGGgGGGgGGGgGGGgGGGgGGGg',
-      'GGgGGGgGGGgGGGgGGGgGGGgGGGgGGGgGGGgGGGgGGGgG',
-      'GgGGGgGGGgGGGgGGGgGGGgGGGgGGGgGGGgGGGgGGGgGG'
+      '................kkkkkkkk......................',
+      '..............kkGzZGGzZGkkk...................',
+      '.............kGgggggGGGGGzZk..................',
+      '.....kkkkkk.kzZggggggGGGGGGk.kkkkkkkk.........',
+      '...kkzZGGzZkGgggggggggGGGGGGkzZGGzZGGkk.......',
+      '..kGggggGGGGggggggggggGGGGGGgggggGGGGzZk......',
+      '.kgggggggGGGGgggggggggGGGGgggggggggGGGGGk.....',
+      'kzZgggggggGGGggggggggGGGGggggggggggGGGGGGkkk..',
+      'GgggggggggGGGGGggggGGGGGGggggggggggGGGGGGzZGkk',
+      'GGgggggggGGGGGGGGGGGGGGGGGggggggggGGGGgggggGGz',
+      'GGGGgggGGGGGGGGGGGGGGGGGGGGGGgggGGGGGGgggggGGG',
+      'GGGGGGGGGGGGGGKKGGGGGGGGGGGGGGGGGGGGGGgggggGGG',
+      'kGGGGGGGGGGGGGGGGGGGGGGGGGGKKGGGGGGGGGGGGGGGGG',
+      '.kGGGKKGGGGGGGGGGGGGGGKKGGGGGGGGGGGGGGKKGGGGGG',
+      '..kGGGGGGGGGGkkkGGGGGGGGkkkGGGGGGGGGGGGGGGGGGG',
+      '...kkGGGGGGkk...kkkkkkkk...kkGGGGGGGGkkkGGGGkk'
     ],
     chest: [
       '..............................',
@@ -6624,12 +6630,12 @@
       '.........kBBBBByk.....',
       '........kBBBBBByyk....',
       'k......kBBBBBBBByk....',
-      'yk....kBBBhBBBBByyk...',
-      'yk...kBBBhvhvvBBByk...',
-      'yyk.kBBBBvhvhvvwBkyk..',
-      'yyykkBBBvvvvhvveBkyk..',
-      'yyyyBBBBvvvvvhvvBBkyk.',
-      'yyyyBBBBvvvvvvhvBBkk..',
+      'yk....kBBBvBBBBByyk...',
+      'yk...kBBBvvvvvBBByk...',
+      'yyk.kBBBBvvvvvvwBkyk..',
+      'yyykkBBBvvvvvvveBkyk..',
+      'yyyyBBBBvvvvvvvvBBkyk.',
+      'yyyyBBBBvvvvvvvvBBkk..',
       'yyykkBBBvvvvvvvvBkkyk.',
       'yyk.kBBBBvvvvvvBBkyk..',
       'yk...kBBBBvvvvBBkkyk..',
@@ -6673,6 +6679,462 @@
       '.....kRrRRRRRRRRRkRk....',
       '....kRkRkrrrrrrkkRkRk...',
       '...kRRRRkkkkkkk.kRRRRk..'
+    ],
+    angelScar: [
+      '............kk........',
+      '...........kByk.......',
+      '..........kBBByk......',
+      '.........kBBBByk......',
+      '.........kBBBBByk.....',
+      '........kBBBBBByyk....',
+      'k......kBBBBBBBByk....',
+      'yk....kBBBhBBBBByyk...',
+      'yk...kBBBhvhvvBBByk...',
+      'yyk.kBBBBvhvhvvwBkyk..',
+      'yyykkBBBvvvvhvveBkyk..',
+      'yyyyBBBBvvvvvhvvBBkyk.',
+      'yyyyBBBBvvvvvvhvBBkk..',
+      'yyykkBBBvvvvvvvvBkkyk.',
+      'yyk.kBBBBvvvvvvBBkyk..',
+      'yk...kBBBBvvvvBBkkyk..',
+      'yk....kBBBBBBBBBkyk...',
+      'k......kBBBBBBBByyk...',
+      '........kBBBBBBkyk....',
+      '.........kBBBBByyk....',
+      '..........kBBBkyk.....',
+      '..........kBBByk......',
+      '...........kBkyk......',
+      '............kyk.......'
+    ],
+    hammer: [
+      '.....................kggk.......................',
+      '....................kgggk.......................',
+      'k...................kggggk......................',
+      'gk.................kgggggk...............kkk....',
+      'gk.............kkkkgggggggkkk...........kgegk...',
+      'ggk.......kkkkkggggggggggggggkkkkk......kgggk...',
+      'gggk...kkkggggggggggggggggggggggggkkkkkkkgggk...',
+      'gggk..kgggggggggggggggggggggggggggggggggggggk...',
+      'ggggkkggggggggggggggggggggggggggggggggggggggk...',
+      'ggggggggggggggggggggggggggggggGGGgggggggggggk...',
+      'ggggggggggggggggggggggggggggggggggggggggggggk...',
+      'ggggkkgggghhhhhhhhhhhhhhhhhhhhhhhhhhggggggggk...',
+      'gggk..kggghhhhhhhhhhhhhhhhhhhhhhhhhhggggggggk...',
+      'gggk...kkkggghhhhhhhhhhhhhhhhhhhhgkkkgggggggk...',
+      'ggk.......kkkkkgggggGGGGGggggkkkkk...kkkkgggk...',
+      'gk.............kkkkGGGGGkkkkk...........kgggk...',
+      'gk................kGGGkk................kgegk...',
+      'k.................kGGk...................kkk....',
+      '.................kGkk...........................',
+      '..................k.............................'
+    ],
+    whaleshark: [
+      '...........................................KNNK...........................................',
+      '..........................................KNNNNK..........................................',
+      '.........................................KNNNNNK..........................................',
+      'K.......................................KNNNNNNNK.........................................',
+      'NK..............................KKKKKKKKNNNNNNNNNKKKKKKK..................................',
+      'NNK.....................KKKKKKKKNNNNNNNNNNNNNNNNNNNNNNNNKKKKKKKK..........................',
+      'NNK................KKKKKNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNKKKKK.....................',
+      'NNNK...........KKKKNNNNwNNNNwNNNNwNNNNwNNNNwNNNNwNNNNwNNNNwNNNNwNNNNwKKKK.................',
+      'NNNNK.......KKKNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNKKK..............',
+      'NNNNK.....KKNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNKK............',
+      'NNNNNK..KKNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNKK..........',
+      'NNNNNNKKNNNNwNNNNwNNNNwNNNNwNNNNwNNNNwNNNNwNNNNwNNNNwNNNNwNNNNwNNNNwNNNNwNNNNwNNK.........',
+      'NNNNNNKNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNeNNK........',
+      'NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNK.......',
+      'NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNK.......',
+      'NNNNNNNNNNNNNwNNNNwNNNNwNNNNwNNNNwNNNNwNNNNwNNNNwNNNNwNNNNwNNNNwNNNNwNNNNwNNNNwNNNK.......',
+      'NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNK.......',
+      'NNNNNNKNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNKKKKKKKK......',
+      'NNNNNNKKNNNNNNllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllKKKKKKKK......',
+      'NNNNNK..KKNNNNllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllK...........',
+      'NNNNK.....KKNNNllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllK............',
+      'NNNNK.......KKKNNNllllllllllllllllllllllllllllllllllllllllllllllllllllllllKKK.............',
+      'NNNK...........KKKKNNNNlllllllllllllllllllllBBBBBBBBBllllllllllllllllKKKKK................',
+      'NNK................KKKKKNNNNNNNNlllllllllllBBBBBBBBlllllllllNNNNKKKKK.....................',
+      'NNK.....................KKKKKKKKNNNNNNNNNNNBBBBBBNNNNNNNKKKKKKKK..........................',
+      'NK..............................KKKKKKKKKKBBBBBKKKKKKKKK..................................',
+      'K........................................KBBBBK...........................................',
+      '........................................KBBBKK............................................',
+      '........................................KBKK..............................................',
+      '.........................................K................................................'
+    ],
+    orca: [
+      '..............................eKe.................................',
+      '.............................eKKe.................................',
+      '.............................eKKKe................................',
+      '............................eKKKKKe...............................',
+      '............................eKKKKKe...............................',
+      '.......................eeeeeeKKKKKKeeeeee.........................',
+      'e...............eeeeeeeKKKKKKKKKKKKKKKKKKeeeeeee..................',
+      'Ke..........eeeeKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKeeee..............',
+      'KKe.......eeKKKKKKKKKKhhhhhhhhKKKKKKKKKKKKKKKKKKwwwwee............',
+      'KKe.....eeKKKKKKKKKKKKhhhhhhhhKKKKKKKKKKKKKKKKwwwwwwwwee..........',
+      'KKKe..eeKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKwwwwwwwwKKee........',
+      'KKKKeeKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKwwwwKKKKKKe.......',
+      'KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKe......',
+      'KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKe......',
+      'KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKe......',
+      'KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKe......',
+      'KKKKeeKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKe.......',
+      'KKKe..eeKKKKwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwee........',
+      'KKe.....eeKKwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwe.........',
+      'KKe.......eeKKwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwee..........',
+      'Ke..........eeeeKKKwwwwwwwwwwwwwKKKKKKKwwwwwwwwwweeeee............',
+      'e...............eeeeeeeKKKKKKKKKKKKKKKKKKeeeeeeee.................',
+      '.......................eeeeeeeKKKKKeeeeee.........................',
+      '............................eKKKeee...............................',
+      '............................eKee..................................',
+      '.............................e....................................'
+    ],
+    sperm: [
+      '........................................................................................',
+      '........................................................................................',
+      '........................................................................................',
+      '........................................................................................',
+      '........................................................................................',
+      'K.............................KKKKKKKKKKKKKKKKKKKK..KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK...',
+      'gK.....................KKKKKKKggggggggggggggggggggKKgggggggggggggggggggggggggggggggggK..',
+      'ggK................KKKKggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggK..',
+      'gggK............KKKgGgggggGgggggGgggggGgggggGgggggGgggggGgggggGgggggGgggggGggggggggggK..',
+      'ggggK.........KKgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggK..',
+      'gggggK......KKgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggK..',
+      'ggggggK....KgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggK..',
+      'gggggggK..KgggggggggggGgggggGgggggGgggggGgggggGgggggGgggggGgggwgGgggggGgggggGggggggggK..',
+      'ggggggggKKggggggggggggggggggggggggggggggggggggggggggggggggggggeggggggggggggggggggggggK..',
+      'gggggggggKgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggK..',
+      'gggggggggKgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggK..',
+      'ggggggggKKgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggK..',
+      'gggggggK..KggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggK..',
+      'ggggggK....KgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggK..',
+      'gggggK......KKgghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgggggggggggggggggK..',
+      'ggggK.........KKhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgggggggggggggggggK..',
+      'gggK............KKhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgggggggggggggggggggK..',
+      'ggK...............KKKKhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgggggggggggggggggggggggK..',
+      'gK....................KKKKKKKhhhhhhhhhhhhhhhGGGGGGGhhhhgggGGGGGGGGGGGGGGGGGGGGGGGggggK..',
+      'K............................KKKKKKKKKKKKKKGGGGGGKKKggggggGGGGGGGGGGGGGGGGGGGGGGGggggK..',
+      '.........................................KGGGGGKK...KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK...',
+      '.........................................KGGGGK.........................................',
+      '........................................KGGGKK..........................................',
+      '........................................KGKK............................................',
+      '.........................................K..............................................'
+    ],
+    turtle: [
+      '......................kktk........',
+      '..k..................ktttk........',
+      '.ktk...............kktttk.........',
+      '..ktk.......kkkkkkktttttk.........',
+      '..kttk....kkZZZZZZZttttk..........',
+      '...kttk.kkZZZZZZZZZZZtkk..........',
+      '...ktttkZZZzzzzzzzzzzZZZk..kkkk...',
+      '....ktkZZZzzzzzzzzzzzzZZZkkttttk..',
+      '.....kkZZzzzzzzzZZzzzzzZZkttttttk.',
+      '.....kZZzzzzZZzzZZzzZZzzZtttttettk',
+      '.....kZZzzzzZZzzzzzzZZzzZttttttttk',
+      '.....kZZzzzzzzzzzzzzzzzzZZttttttk.',
+      '.....kZZzzzzzzzzzzzzzzzzZZkttttk..',
+      '.....kkZZzzzzzZZzzZZzzzZZk.kkkk...',
+      '....ktkZZZzzzzZZzzZZzzZZZk........',
+      '...ktttkZZZzzzzzzzzzzZZZk.........',
+      '...kttk.kkZZZZZZZZZZZtkk..........',
+      '..kttk....kkZZZZZZZttttk..........',
+      '..ktk.......kkkkkkktttttk.........',
+      '.ktk...............kkttttk........',
+      '..k..................kkktk........',
+      '........................k.........'
+    ],
+    octopus: [
+      '............kkkkkk............',
+      '..........kkJJJJJJkk..........',
+      '........kkJJJJJJJJJJkk........',
+      '.......kJJJJJJJJJJJJJJk.......',
+      '.......kJJiiiiJJJJJJJJk.......',
+      '......kJJiiiiiiJJJJJJJJk......',
+      '.....kJJJiiiiiiJJJJJJJJJk.....',
+      '.....kJJJJiiiiJJJJJJJJJJk.....',
+      '.....kJJJJJJJJJJJJJJJJJJk.....',
+      '.....kJJJJJwJJJJJJwJJJJJk.....',
+      '.....kJJJJJeJJJJJJeJJJJJk.....',
+      '.....kJJJJJJJJJJJJJJJJJJk.....',
+      '......kJJJJJJJJJJJJJJJJk......',
+      '.......kJJJJJJJJJJJJJJk.......',
+      '.......kJJJJJJJJJJJJJJk.......',
+      '.......kJJJJJJJJJJJJJJk.......',
+      '.......kJjkJjJjJJjkkkJjk......',
+      '.......kJjJjJjkkJjk..kJjk.....',
+      '......kJJJJkJJk.kJJk..kJJk....',
+      '.....kJjJjkkJjk..kJjk..kJjk...',
+      '....kJjkJjk.kJjk..kJjk.kJjk...',
+      '...kJJkkJJk..kJJk..kJJkkJJk...',
+      '...kJjk.kJjk..kJjk.kJjkJjk....',
+      '...kJjk..kJjk..kJjkkJjJjk.....',
+      '....kJJk..kJJk.kJJkJJJJk......',
+      '.....kJjk..kJjkkJjJjkJjk......',
+      '......kJjk.kJjkJjJjkJjk.......',
+      '.......kJJkkJJJJkJJkJJk.......',
+      '.......kJjkJjJjkJjkkJjk.......',
+      '........kk.kkkk.kk..kk........'
+    ],
+    seahorse: [
+      '..............',
+      '......kkkk....',
+      '.....kyyyyk...',
+      '....kyyyeyykkk',
+      '....kyyyyyyyyy',
+      '.....kyyyyyyyy',
+      '......kyyyyykk',
+      '......kyyyyYk.',
+      '......kyyyyYk.',
+      '.....kyyyyyk..',
+      '....kyyyyYk...',
+      '....kyyyyYk...',
+      '....kyyyyyk...',
+      '....kyyyyYk...',
+      '....kyyyyYk...',
+      '....kyyyyyk...',
+      '....kyyyyYk...',
+      '.....kyyyyYk..',
+      '....kkYyyyyk..',
+      '...kYkkYyyyYk.',
+      '....k..kkYkk..',
+      '...kYkkYkk....',
+      '....kkYk......',
+      '......k.......',
+      '..............',
+      '..............'
+    ],
+    manta: [
+      '....................................................',
+      '....................................................',
+      '.........................kk.........................',
+      '.......................kkNNkk.......................',
+      '....................kkkNNNNNNkk.....................',
+      '..................kkNNNNNNNNNNNkk...................',
+      '................kkNNNNeNNNNNNNeNNkkk................',
+      '..............kkNNNNNNNNNNNNNNNNNNNNkk..............',
+      '............kkNNNNNNNNNNNNNNNNNNNNNNNNkk............',
+      '.........kkkNNNNNNNNNNNNNNNNNNNNNNNNNNNNkk..........',
+      '.......kkNNNNNNNNNNNNNNNBBBBNNNNNNNNNNNNNNkk........',
+      '.....kkNNNNNNNNNNNNNNNBBBBBBBBNNNNNNNNNNNNNNkk......',
+      '...kkNNNNNNNNNNNNNNNNNBBBBBBBBNNNNNNNNNNNNNNNNkk....',
+      '.kkNNNNNNNNNNNNNNNNNNBBBBBBBBBBNNNNNNNNNNNNNNNNNkk..',
+      'kNNNNNNNNNNNNNNNNNNNNBBBBBBBBBBNNNNNNNNNNNNNNNNNNNk.',
+      'kNNNNNNNNNNNNNNNNNNNNBBBBBBBBBBNNNNNNNNNNNNNNNNNNNk.',
+      '.kkkkNNNNNNNNNNNNNNNNBBBBBBBBBBNNNNNNNNNNNNNNNkkkk..',
+      '.....kkkkNNNNNNNNNNNNNBBBBBBBBNNNNNNNNNNNNkkkk......',
+      '.........kkkkNNNNNNNNNBBBBBBBBNNNNNNNNNkkk..........',
+      '.............kkkkNNNNNNNBBBBNNNNNNNkkkk.............',
+      '.................kkkNNNNNNNNNNNkkkk.................',
+      '....................kkkkNNNNkkk.....................',
+      '........................kNNk........................',
+      '........................kNNk........................',
+      '........................kNNk........................',
+      '........................kNNk........................'
+    ],
+    eel: [
+      '........................................',
+      '............kkkk..............kkkk......',
+      '.........kkkzzzzkk.........kkkzzzzkkk...',
+      'kkk....kkzzzzzzzzzkkk....kkzzzzzzzzzzkk.',
+      'zzzkkkkzzzzzzzZzzzzzzkkkkzzzzzZzzzzyezzk',
+      'zzzzzzzzzzZzzzzzzzzzzzzzzzzzzzzzzzzzzzzk',
+      'zzZzzzzzzzzzzzzzzzZzzzzzzzZzzzzzzzzzzzzk',
+      'zzzzzzZzzzzzkkkkzzzzzzZzzzzzzzzzzzzZZwZZ',
+      'zzzzzzzzzkkk....kkzzzzzzzzzkkkkzzzzZZZZZ',
+      'kkkzzzzkk.........kkkzzzzkk....kkkkkkkkk',
+      '...kkkk..............kkkk...............',
+      '........................................'
+    ],
+    volleyball: [
+      '........kkkkkk........',
+      '......kkPPPWPPkk......',
+      '....kkPPPPPWPPPPkk....',
+      '...kPPPPPPPWPPPPPPk...',
+      '..kPPPPPPPWWPPPPPPPk..',
+      '..kPPPPPPPWPPPPPPPPkk.',
+      '.kPPPPPPPPWPPPPPWWWWWk',
+      '.kPPPPPWWWWWWWWWPPPPk.',
+      'kPWWWWKKPPWPPPKKPPPPPk',
+      'kPPPPPKKPPWPPPKKPPPPPk',
+      'kPPPPPPPPPWPPPPPPPPPPk',
+      'kPPPPPPPPWWPPPPPPPPPPk',
+      'kPPPPPPPPWPPPPPPPPPPPk',
+      'kPPPPPPPPWPPPPPPPPPPPk',
+      '.kPPPPPKKWPPPPKKPPPPk.',
+      '.kPWWWWWKKKWKKKPPPPPk.',
+      '..kPPPPPPWKKKWWWWWWWk.',
+      '..kPPPPPPWPPPPPPPPPk..',
+      '...kPPPPWWPPPPPPPPk...',
+      '....kkPPWPPPPPPPkk....',
+      '......kkWPPPPPkk......',
+      '.......kWkkkkk........'
+    ],
+    bottle: [
+      '....ZOOOZ...',
+      '....ZOOOZ...',
+      '...ZzzzzzZ..',
+      '...ZzzzzzZ..',
+      '...ZzzzzzZ..',
+      '...ZzzzzzZ..',
+      '...ZzzzzzZ..',
+      '...ZzzzzZ...',
+      '..ZzzzzzzZ..',
+      '..ZzzzzzzZ..',
+      '.ZzziizzzzZ.',
+      '.ZziiiizzzZ.',
+      'ZzziqqqqqzzZ',
+      'ZzziOOOOOzzZ',
+      'ZzziqqqqqzzZ',
+      'ZzziqqqqqzzZ',
+      'ZzziOOOOOzzZ',
+      'ZzzzqqqqqzzZ',
+      'ZzzzqqqqqzzZ',
+      'ZzzzqqqqqzzZ',
+      '.ZzzzzzzzzZ.',
+      '.ZzzzzzzzzZ.',
+      '..ZzzzzzzZ..',
+      '..ZzzzzzzZ..',
+      '...ZzzzzZ...',
+      '....ZZZZ....'
+    ],
+    necklace: [
+      '........................',
+      '..k...................k.',
+      '.kuk.................kuk',
+      '.kuk.................kuk',
+      '..kk.................kk.',
+      '..kuk...............kuk.',
+      '..kuk...............kuk.',
+      '...kk......kk.......kk..',
+      '...kuk...kkuukk....kuk..',
+      '....kukkkuvvvvukkkkuk...',
+      '.....kkuuvvvvvvuuukk....',
+      '.......kvvwGvvvvkk......',
+      '......kuvvGGvvvvuk......',
+      '......kuvvvvvvvvuk......',
+      '.......kvvvvvvvvk.......',
+      '.......kuvvvvvvuk.......',
+      '........kuvvvvuk........',
+      '.........kkuukk.........'
+    ],
+    barrels: [
+      '..kYYYYYk.....kYYYYYk....kYYYYYk..',
+      '.kkYYYYYkk...kkYYYYYkk..kkYYYYYkk.',
+      'kyyyyyyyyyk.kyyyyyyyyykkyyyyyyyyyk',
+      'kyyyyyyyyyk.kyyyyyyyyykkyyyyyyyyyk',
+      'kyyyyyyyyyk.kyyyyyyyyykkyyyyyyyyyk',
+      'kYYYYYYYYYk.kYYYYYYYYYkkYYYYYYYYYk',
+      'kyyyyyyyyyk.kyyyyyyyyykkyyyyyyyyyk',
+      'kyyyyyyyyyk.kyyyyyyyyykkyyyyyyyyyk',
+      'kyyyyyyyyyk.kyyyyyyyyykkyyyyyyyyyk',
+      'kyyyyyyyyyk.kyyyyyyyyykkyyyyyyyyyk',
+      'kyyyyyyyyyk.kyyyyyyyyykkyyyyyyyyyk',
+      'kyyyyyyyyyk.kyyyyyyyyykkyyyyyyyyyk',
+      'kYYYYYYYYYk.kYYYYYYYYYkkYYYYYYYYYk',
+      'kyyyyyyyyyk.kyyyyyyyyykkyyyyyyyyyk',
+      'kyyyyyyyyyk.kyyyyyyyyykkyyyyyyyyyk',
+      'kyyyyyyyyyk.kyyyyyyyyykkyyyyyyyyyk',
+      'kyyyyyyyyyk.kyyyyyyyyykkyyyyyyyyyk',
+      '.kkkkkkkkk...kkkkkkkkk..kkkkkkkkk.'
+    ],
+    compassA: [
+      '......kkkkkk......',
+      '....kkuuuuuukk....',
+      '...kuuuuuuuuuuk...',
+      '..kuuuPPPGPPuuuk..',
+      '.kuuuPPPPPPPPuuuk.',
+      '.kuuPPPPPPPPPPuuk.',
+      'kuuPPrPPPPPPPPPuuk',
+      'kuuPPPrrPPPPPPPuuk',
+      'kuuPPPPrrPPPPPPuuk',
+      'kuuGPPPPPGPPPPPGuk',
+      'kuuPPPPPPPGPPPPuuk',
+      'kuuPPPPPPPPGPPPuuk',
+      '.kuuPPPPPPPPGPuuk.',
+      '.kuuuPPPPPPPPuuuk.',
+      '..kuuuPPPPPPuuuk..',
+      '...kuuuuuGuuuuk...',
+      '....kkuuuuuukk....',
+      '......kkkkkk......'
+    ],
+    compassB: [
+      '......kkkkkk......',
+      '....kkuuuuuukk....',
+      '...kuuuuuuuuuuk...',
+      '..kuuuPPPGPPuuuk..',
+      '.kuuuPPPPPPPPuuuk.',
+      '.kuuPPPPPPPPPruuk.',
+      'kuuPPPPPPPPPrPPuuk',
+      'kuuPPPPPPPPrPPPuuk',
+      'kuuPPPPPPPrPPPPuuk',
+      'kuuGPPPPPGPPPPPGuk',
+      'kuuPPPPPGPPPPPPuuk',
+      'kuuPPPPGPPPPPPPuuk',
+      '.kuuPPGPPPPPPPuuk.',
+      '.kuuuPPPPPPPPuuuk.',
+      '..kuuuPPPPPPuuuk..',
+      '...kuuuuuGuuuuk...',
+      '....kkuuuuuukk....',
+      '......kkkkkk......'
+    ],
+    helmet: [
+      '.......kkuYYYYukk.......',
+      '.....kkuuuYYYYuuukk.....',
+      '....kuuuuuuYYuuuuuuk....',
+      '...kuuuuuuuuuuuuuuuuk...',
+      '...kuuuyyyyuuuuuuuuuk...',
+      '..kuuuyyyyyyuuuuuuuuuk..',
+      '..kuuuyyyyKKKKuuuuuuuk..',
+      '.kuuuuyyKKbbbbKKuuuuuuk.',
+      '.kYYuuyyKbbbbbbKuuuuYYk.',
+      'kYYYYuuKbbwbbbbbKuuYYYYk',
+      'kYYYYuuKbbbbbbbbKuuYYYYk',
+      '.kYYuuuKbbbbbbbbKuuuYYk.',
+      '.kuuuuuKbbbbbbbbKuuuuuk.',
+      '..kuuuuuKbbbbbbKuuuuuk..',
+      '..kuuuuuKKbbbbKKuuuuuk..',
+      '...kuuuuuuKKKKuuuuuuk...',
+      '...kuuuuuuuuuuuuuuuuk...',
+      '....kuuuuuuuuuuuuuuk....',
+      '...kkkkuuuuuuuuuukkkkk..',
+      '..kuuuuuuuuuuuuuuuuuuuk.',
+      '..kYYYYYYYYYYYYYYYYYYYk.',
+      '..kuuuuuuuuuuuuuuuuuuuk.',
+      '..kuuuuuuuuuuuuuuuuuuuk.',
+      '..kuuuuuuuuuuuuuuuuuuuk.'
+    ],
+    anchor: [
+      '.........kGGGGk.........',
+      '........kGGGGGGk........',
+      '........kGGkkGGk........',
+      '........kGGkkGGk........',
+      '........kGGGGGGk........',
+      '.........kGGGGk.........',
+      '..........kGGGk.........',
+      '..........kGGGk.........',
+      '......kkkkkGGGkkkkk.....',
+      '.....kGGGGGGGGGGGGGk....',
+      '.....kGGGGGGGGGGGGGk....',
+      '......kkkkkGGGkkkkk.....',
+      '..........kGGGk.........',
+      '..........kGGGk.........',
+      '...k......kGGGk.....k...',
+      '..kGk.....kGGGk....kGk..',
+      '.kGGk.....kGGGk....kGGk.',
+      'kGGGk.....kGGGk....kGGGk',
+      'GGGGk.....kGGGk....kGGGG',
+      'kGGGk.....kGGGk....kGGGk',
+      '.kGGk.....kGGGk....kGkGk',
+      '.kGk......kGGGk.....kkGk',
+      '.kGGk.....kGGGk.....kGGk',
+      '..kGGkk...kGGGk...kkGGk.',
+      '...kGkGkk.kGGGk.kkGkGk..',
+      '....kkGkGkkGGGkkGkGkk...',
+      '......kkGkGGGGGkGkk.....',
+      '........kkGkGkGkk.......',
+      '..........k.k.k.........',
+      '........................'
     ]
   };
   var SEA_PAL = { k: '#141820', K: '#0b0d12', d: '#c0b19a', m: '#816d52', c: '#422907', D: '#553f1f', b: '#6dc7de', w: '#ffffff', W: '#d9e2ea', x: '#1d2733', X: '#33465c', v: '#19a7c9', T: '#f2a516', U: '#b77408', F: '#ffd23f', Q: '#c99a1c', p: '#e88aa8', r: '#d8263a', R: '#9c1626', o: '#c8925a', O: '#9a6a3a', q: '#e2b27a', n: '#6e4421', g: '#8a96a8', G: '#5d6878', h: '#dfe6ee', e: '#141820', j: '#e7a6f2', J: '#b468d1', i: '#f7d6ff', B: '#3b6fb6', N: '#28508a', l: '#a9c8ee', s: '#f07a2e', S: '#c2531b', y: '#f6c94a', Y: '#d49a1c', t: '#e9ddb0', z: '#5b8f3a', Z: '#3e6b27', a: '#7c6a5a', A: '#57493c', P: '#f7f3ee', u: '#d6a62e', E: '#8f2a1f' };
@@ -6707,11 +7169,16 @@
     o.pic.style.backgroundImage = 'url(' + seaUrl(name, coat) + ')';
   }
   function placeThing(o, x, y) { o.style.transform = 'translate(' + Math.round(x - o.w / 2) + 'px,' + Math.round(y - o.h / 2) + 'px)'; }
-  var SEA_KINDS = { shark: 'shark', sword: 'swordfish', dolphin: 'dolphins', whale: 'whale', jelly: 'jellyfish', puffer: 'pufferfish',
-    angel: 'angelfish', clown: 'clownfish', angler: 'anglerfish', star: 'starfish', crab: 'crab', school: 'a school of fish', clam: 'clams', wreck: 'a shipwreck' };
+  var SEA_KINDS = { shark: 'shark', hammer: 'hammerhead', whaleshark: 'whale shark', sword: 'swordfish', dolphin: 'dolphins',
+    whale: 'blue whale', orca: 'orca', sperm: 'sperm whale', turtle: 'sea turtle', manta: 'manta ray', jelly: 'jellyfish',
+    puffer: 'pufferfish', angel: 'angelfish', clown: 'clownfish', angler: 'anglerfish', octopus: 'octopus', seahorse: 'seahorse',
+    eel: 'moray eel', star: 'starfish', crab: 'crab', school: 'a school of fish', clam: 'clams', wreck: 'a shipwreck',
+    volleyball: 'a lost volleyball', bottle: 'a message in a bottle', necklace: 'a blue gem necklace', barrels: 'yellow barrels',
+    compass: 'a compass', helmet: 'a diving helmet', anchor: 'an anchor' };
   var diving = false;
   function scuba() {
     if (diving || !claimMookie('scuba')) return;
+    if (boxEl && boxState !== 'filling') hideBox();                 // the cardboard box gets out of the way
     diving = true;
     var vw = window.innerWidth, vh = window.innerHeight;
     var P = artPx(), DP = P >= 6 ? 4 : 2;                             // the diver's a bit smaller, to fit in the boat
@@ -6750,7 +7217,7 @@
       var o = seaThing(name, P, 'sea-' + kind);
       var d = depthOf(y);
       if ((kind === 'jelly' && d > 0.5) || kind === 'angler') o.classList.add(kind === 'angler' ? 'is-lure' : 'is-glow');   // deep jellies glow, anglers' lures shine, over the murk
-      else o.pic.style.filter = 'brightness(' + (1 - d * 0.35).toFixed(2) + ')';
+      else o.pic.style.filter = 'brightness(' + (1 - d * (/^(ledge|star|clam|crab|anemone|necklace|compass|helmet|anchor|weed|wreck|eel)$/.test(kind) ? 0.12 : 0.3)).toFixed(2) + ')';
       add(o);
       var t = { kind: kind, o: o, x: x, y: y, x0: x, y0: y, t0: Math.random() * 10, state: 'idle', dir: 1 };
       for (var k in extra || {}) t[k] = extra[k];
@@ -6781,10 +7248,23 @@
       var dy0 = at(0, 0.3), podDir = Math.random() < 0.5 ? -1 : 1;
       for (n = 0; n < 2 + Math.floor(Math.random() * 2); n++) spawn('dolphin', 'dolphin', -999, dy0 + rnd(-1, 1) * P * 14, { state: 'wait', dir: podDir, lag: n * 0.35 });
     }
-    if (Math.random() < 0.65) spawn('whale', 'whale', -999, at(0.55, 0.85), { state: 'wait' });
+    if (Math.random() < 0.55) spawn('whale', 'whale', -999, at(0.55, 0.85), { state: 'wait' });
+    if (Math.random() < 0.5) spawn('orca', 'orca', -999, at(0.2, 0.6), { state: 'wait' });
+    if (Math.random() < 0.45) spawn('sperm', 'sperm', -999, at(0.65, 0.95), { state: 'wait' });
+    if (Math.random() < 0.5) spawn('hammer', 'hammer', -999, at(0.25, 0.75), { state: 'wait' });
+    if (Math.random() < 0.4) spawn('whaleshark', 'whaleshark', -999, at(0.35, 0.8), { state: 'wait' });
+    if (Math.random() < 0.65) for (i = per(18); i > 0; i--) spawn('turtle', 'turtle', -999, at(0, 0.55), { state: 'wait' });
+    if (Math.random() < 0.55) spawn('manta', 'manta', -999, at(0.2, 0.7), { state: 'wait' });
+    if (Math.random() < 0.6) for (i = per(20); i > 0; i--) spawn('octopus', 'octopus', rnd(vw * 0.15, vw * 0.85), at(0.2, 0.9));
+    if (Math.random() < 0.6) for (i = per(20); i > 0; i--) spawn('seahorse', 'seahorse', rnd(vw * 0.1, vw * 0.9), at(0, 0.7));
+    // things lost at sea
+    if (Math.random() < 0.5) spawn('volleyball', 'volleyball', rnd(vw * 0.2, vw * 0.8), at(0, 0.35));
+    if (Math.random() < 0.5) spawn('bottle', 'bottle', rnd(vw * 0.2, vw * 0.8), at(0.1, 0.7));
+    if (Math.random() < 0.45) spawn('barrels', 'barrels', rnd(vw * 0.25, vw * 0.75), at(0, 0.25));
     if (Math.random() < 0.85) for (i = per(3.5); i > 0; i--) spawn('jelly', 'jellyA', rnd(vw * 0.1, vw * 0.9), at(0, 1));
     if (Math.random() < 0.85) for (i = per(7); i > 0; i--) spawn('puffer', 'puffer', rnd(vw * 0.15, vw * 0.85), at(0, 0.85));
-    if (Math.random() < 0.85) for (i = per(7); i > 0; i--) spawn('angel', 'angel', rnd(vw * 0.15, vw * 0.85), at(0, 0.6), { dir: Math.random() < 0.5 ? -1 : 1 });
+    var scarLeft = Math.random() < 0.6;                               // at most one angelfish has a scar
+    if (Math.random() < 0.85) for (i = per(7); i > 0; i--) { spawn('angel', scarLeft ? 'angelScar' : 'angel', rnd(vw * 0.15, vw * 0.85), at(0, 0.6), { dir: Math.random() < 0.5 ? -1 : 1 }); scarLeft = false; }
     if (Math.random() < 0.8) for (i = per(14); i > 0; i--) spawn('angler', 'angler', rnd(vw * 0.15, vw * 0.85), at(0.65, 1));
     // rocky ledges at the sides, dressed with starfish, clams, crabs, or an anemone with clownfish
     var ledges = Math.max(4, Math.round(screens / 3.5));
@@ -6794,7 +7274,13 @@
       var lTop = ly - lsz[1] * 0.3, inward = left ? 1 : -1;
       spawn('ledge', 'ledge', lx, ly);
       var dress = Math.random();
-      if (dress < 0.3) {
+      if (dress < 0.18) {                                             // a moray eel living in the rocks
+        spawn('eel', 'eel', lx + inward * lsz[0] * 0.2, ly - P * 2, { inward: inward });
+      } else if (dress < 0.25) {
+        spawn('necklace', 'necklace', lx + inward * lsz[0] * 0.15, lTop - seaSize('necklace', P)[1] * 0.4);
+      } else if (dress < 0.32) {
+        spawn('compass', 'compassA', lx + inward * lsz[0] * 0.15, lTop - seaSize('compassA', P)[1] * 0.4);
+      } else if (dress < 0.55) {
         var an = spawn('anemone', 'anemone', lx + inward * lsz[0] * 0.1, lTop - seaSize('anemone', P)[1] * 0.4);
         for (n = 0; n < 2; n++) spawn('clown', 'clown', an.x, an.y - P * 6, { cx: an.x, cy: an.y - P * 8, ph: n * Math.PI });
       } else {
@@ -6815,6 +7301,9 @@
     var wsz = seaSize('wreck', P), wreckX = chestX + (chestX < vw / 2 ? 1 : -1) * Math.min(vw * 0.3, wsz[0] * 0.55);
     spawn('wreck', 'wreck', wreckX, floorTop + P * 10 - wsz[1] / 2);
     for (i = count(0.85, 1, 2); i > 0; i--) spawn('crab', 'crabA', rnd(vw * 0.1, vw * 0.9), floorTop + P * 6, { range: P * 30 });
+    if (Math.random() < 0.5) spawn('helmet', 'helmet', rnd(vw * 0.08, vw * 0.92), floorTop + P * 4 - seaSize('helmet', P)[1] * 0.3);
+    if (Math.random() < 0.5) spawn('anchor', 'anchor', rnd(vw * 0.08, vw * 0.92), floorTop + P * 4 - seaSize('anchor', P)[1] * 0.35);
+    if (Math.random() < 0.3) spawn('compass', 'compassA', rnd(vw * 0.08, vw * 0.92), floorTop + P * 6);
     var chest = spawn('chest', 'chest', chestX, floorTop + P * 6 - seaSize('chest', P)[1] / 2 + P * 4);
 
     // the boat, and Mookie aboard
@@ -7010,7 +7499,7 @@
         });
         return;
       }
-      if (t.kind === 'shark' || t.kind === 'sword' || t.kind === 'dolphin' || t.kind === 'whale') {
+      if (/^(shark|sword|dolphin|whale|hammer|whaleshark|orca|sperm|turtle|manta)$/.test(t.kind)) {
         if (t.state === 'wait' && t.y - sy < vh * 0.9) {               // he's coming into view: in they swim
           t.state = 'go';
           if (t.kind !== 'dolphin') t.dir = Math.random() < 0.5 ? -1 : 1;
@@ -7018,16 +7507,19 @@
           t.x -= t.dir * (t.lag || 0) * vw * 0.3;
           o.pic.classList.toggle('is-left', t.dir < 0);
           if (t.kind === 'whale') popWord('~ mmmOOOOooo ~', vw / 2, t.y - sy - o.h * 0.6);
+          if (t.kind === 'sperm') popWord('~ click click click ~', vw / 2, t.y - sy - o.h * 0.6);
+          if (t.kind === 'orca') popWord('*squeak*', vw / 2, t.y - sy - o.h);
           if (t.kind === 'dolphin' && !t.lag) popWord('eee-eee!', vw / 2, t.y - sy - o.h);
         }
         if (t.state !== 'go') return;
-        var sp = t.kind === 'shark' ? 0.3 : t.kind === 'sword' ? 0.75 : (t.kind === 'dolphin' ? 0.55 : 0.1);
+        var sp = { shark: 0.3, sword: 0.75, dolphin: 0.55, whale: 0.1, hammer: 0.32, whaleshark: 0.07, orca: 0.45, sperm: 0.09, turtle: 0.12, manta: 0.2 }[t.kind];
         t.x += t.dir * vw * sp * dt;
-        var yy = t.y + (t.kind === 'dolphin' ? Math.sin(tt * 4) * P * 6 : Math.sin(tt) * P * 2);
+        var yy = t.y + (t.kind === 'dolphin' ? Math.sin(tt * 4) * P * 6 : t.kind === 'manta' ? Math.sin(tt * 1.5) * P * 8 : Math.sin(tt) * P * 2);
+        if (t.kind === 'turtle' && !t.said && near({ x: t.x, y: yy }, o.w * 1.2)) { t.said = true; popWord('dude.', t.x, yy - sy - o.h); }
         placeThing(o, t.x, yy);
         if (t.kind === 'shark' && !t.eep && near({ x: t.x, y: yy }, o.w * 0.7)) { t.eep = true; popWord('eep!', mx, my - diver.h * 0.7); }
         if (t.kind === 'sword' && !t.eep && near({ x: t.x, y: yy }, o.w * 0.6)) { t.eep = true; popWord('whoosh!', t.x, yy - sy - o.h); }
-        if (t.kind === 'whale' && Math.random() < dt * 2) bubble(t.x + t.dir * o.w * 0.2, yy - sy - o.h * 0.4, true);
+        if ((t.kind === 'whale' || t.kind === 'sperm' || t.kind === 'whaleshark') && Math.random() < dt * 2) bubble(t.x + t.dir * o.w * 0.2, yy - sy - o.h * 0.4, true);
         if (t.x < -o.w * 2 || t.x > vw + o.w * 2) { t.state = 'done'; o.style.display = 'none'; }
         return;
       }
@@ -7079,6 +7571,38 @@
         var cf = (t.state === 'snap' ? Math.floor(tt * 6) : Math.floor(tt * 3)) % 2 ? 'crabB' : 'crabA';
         if (o.art !== cf) setSeaArt(o, cf, P);
         if (t.state === 'idle' && near(t, P * 26)) { t.state = 'snap'; popWord('snip snip!', t.x, t.y - sy - o.h); }
+      } else if (t.kind === 'octopus') {                               // squirts ink and jets off if he gets close
+        if (t.state === 'idle') {
+          t.x = t.x0 + Math.sin(tt * 0.5) * P * 8; t.y = t.y0 + Math.sin(tt * 1.2) * P * 4;
+          if (near(t, P * 30)) {
+            t.state = 'ink'; t.vy = -vh * 0.8;
+            popWord('ink!', t.x, t.y - sy - o.h);
+            for (var ik = 0; ik < 12; ik++) dustPuff(t.x + (Math.random() - 0.5) * o.w, t.y - sy + o.h * 0.2, (Math.random() - 0.5) * 120, Math.random() * 60, 1200, P * (5 + Math.random() * 4), true);
+          }
+        } else { t.y += t.vy * dt; t.vy *= 0.97; o.style.opacity = Math.max(0, (o.style.opacity || 1) - dt * 0.6); }
+      } else if (t.kind === 'seahorse') {
+        t.y = t.y0 + Math.sin(tt * 1.6) * P * 4;
+        t.x = t.x0 + Math.sin(tt * 0.3) * P * 4;
+      } else if (t.kind === 'eel') {                                   // pokes in and out of the rocks
+        var out = t.state === 'hiss' ? 1 : 0.5 + 0.5 * Math.sin(tt * 0.8);
+        t.x = t.x0 - t.inward * o.w * 0.6 * (1 - out);
+        o.pic.classList.toggle('is-left', t.inward < 0);
+        if (t.state === 'idle' && near(t, P * 34)) { t.state = 'hiss'; popWord('hssss!', t.x, t.y - sy - o.h); }
+      } else if (t.kind === 'volleyball' || t.kind === 'barrels' || t.kind === 'bottle') {   // bobbing, drifting
+        t.y = t.y0 + Math.sin(tt * 1.1) * P * 4;
+        t.x = t.x0 + Math.sin(tt * 0.3) * P * 6;
+        if (t.kind === 'bottle') o.pic.style.transform = 'rotate(' + Math.round(Math.sin(tt) * 20) + 'deg)';
+        if (!t.said && near(t, P * 34)) {
+          t.said = true;
+          popWord({ volleyball: 'hey, buddy!', barrels: 'uh oh.', bottle: 'a message!' }[t.kind], t.x, t.y - sy - o.h);
+          if (t.kind === 'volleyball') playSample('chirp', 0.5);
+        }
+      } else if (t.kind === 'compass') {                               // the needle never settles
+        var cf2 = Math.floor(tt * 5) % 2 ? 'compassB' : 'compassA';
+        if (o.art !== cf2) setSeaArt(o, cf2, P);
+        if (!t.said && near(t, P * 30)) { t.said = true; popWord('which way is north?!', t.x, t.y - sy - o.h); }
+      } else if (t.kind === 'necklace' || t.kind === 'helmet') {
+        if (!t.said && near(t, P * 30)) { t.said = true; popWord(t.kind === 'necklace' ? 'ooh, shiny!' : 'anybody home?', t.x, t.y - sy - o.h); }
       } else if (t.kind === 'weed') {
         var wf = Math.floor(tt * 1.6) % 2 ? 'weedB' : 'weedA';
         if (o.art !== wf) setSeaArt(o, wf, P);
@@ -7341,6 +7865,7 @@
   var yarnOn = false;
   function yarnChase() {
     if (yarnOn || !claimMookie('yarn')) return;
+    if (boxEl && boxState !== 'filling') hideBox();                 // the cardboard box gets out of the way
     yarnOn = true;
     var vw = window.innerWidth, vh = window.innerHeight, P = artPx();
     var html = document.documentElement;
@@ -7499,6 +8024,7 @@
   var heistOn = false;
   function heist() {
     if (heistOn || !claimMookie('heist')) return;
+    if (boxEl && boxState !== 'filling') hideBox();                 // the cardboard box gets out of the way
     heistOn = true;
     var vw = window.innerWidth, vh = window.innerHeight, P = artPx();
     var HP = 2;                                                       // small, so he fits between the beams
