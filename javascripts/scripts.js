@@ -56,6 +56,36 @@
     plane: 'Loop-de-Loop',
     ski: 'Black Diamond'
   };
+  // Hints, shown in the notepad when you hover a name (tap it on a phone). d = the hint, m = a phone
+  // version where the trick is done differently there, desk = needs a keyboard or mouse.
+  var EGG_HINTS = {
+    konami: { d: 'up, up, down, down... you know the rest', desk: true },
+    flyby: { d: 'press and hold anywhere for a bit (or wait, someone might fly by)', m: 'hold a finger down for a bit (or wait, someone might fly by)' },
+    chirp: { d: 'get the running cat out while a bird is around', desk: true },
+    marathon: { d: 'tap the right arrow 3 times, then keep him running', desk: true },
+    blessing: { d: 'click on nothing. lots of nothing.', m: 'tap on nothing. lots of nothing.' },
+    purr: { d: 'the cat at the very bottom loves pets' },
+    laser: { d: 'hold shift, then hold the mouse down. pew pew.', m: 'hold one finger very, very still' },
+    rainbow: { d: 'swap the colours. then again. and again...' },
+    kraven: { d: 'Konami Mookie vs. a bird', desk: true },
+    hissy: { d: 'introduce the running cat to the cat at the bottom', desk: true },
+    bop: { d: 'running cat + bottom cat + up arrow', desk: true },
+    scrollmaster: { d: 'the very bottom has a link you can\u2019t resist' },
+    gravity: { d: 'rest your mouse on some words', m: 'keep tapping some words' },
+    nap: { d: 'do absolutely nothing for a whole minute' },
+    box: { d: 'keep an eye on the bottom left corner' },
+    keyboard: { d: 'mash the keyboard like a cat walking on it', desk: true },
+    surf: { d: 'wave the mouse back and forth. fast!', m: 'swipe back and forth. fast!' },
+    roomba: { d: 'double-click the floor (the bottom of the screen)', m: 'double-tap the floor (the bottom of the screen)' },
+    hide: { d: 'someone\u2019s peeking between the bands further down' },
+    treats: { d: 'type what he always wants', m: 'shake your phone' },
+    face: { d: 'leave your mouse in the middle of the screen', m: 'tap with two fingers' },
+    thief: { d: 'keep your mouse still. he\u2019s watching it.', desk: true },
+    moto: { d: 'vroom vroooom', m: 'vroom vroooom (hold a finger still, then drag it sideways)' },
+    plane: { d: 'type what planes do', m: 'draw a quick circle with your finger' },
+    ski: { d: 'click my name at the top a few times', m: 'tap my name at the top a few times' }
+  };
+  var EGG_TOUCH = !!(window.matchMedia && matchMedia('(hover: none)').matches);
   var EGG_ORDER = ['konami', 'flyby', 'chirp', 'marathon', 'blessing', 'purr', 'laser', 'rainbow', 'kraven', 'hissy', 'bop', 'scrollmaster', 'gravity', 'nap', 'box', 'keyboard', 'surf', 'roomba', 'hide', 'treats', 'face', 'thief', 'moto', 'plane', 'ski'];
   var eggsFound = {};
   var eggQueue = [];
@@ -64,14 +94,49 @@
   var eggItems = {};
   var eggHideTimer = null;
   var finaleDone = false;
+  // Once the notepad has shown up, a little tab stays in the top right corner: click it to open the
+  // list whenever you like (it stays open until you close it). Hover a name for a hint (tap on phones).
+  var eggTab = null, eggManual = false;
+  function openEggPad(manual) {
+    if (!eggPad) buildEggPad();
+    eggManual = !!manual;
+    clearTimeout(eggHideTimer);
+    eggPad.classList.add('is-open');
+    eggPad.classList.toggle('is-manual', eggManual);
+    eggPad.removeAttribute('aria-hidden');
+    if (eggTab) eggTab.setAttribute('aria-expanded', 'true');
+  }
+  function closeEggPad() {
+    if (!eggPad) return;
+    eggManual = false;
+    eggPad.classList.remove('is-open', 'is-manual');
+    eggPad.setAttribute('aria-hidden', 'true');
+    Array.prototype.forEach.call(eggPad.querySelectorAll('.is-hint'), function (r) { r.classList.remove('is-hint'); });
+    if (eggTab) eggTab.setAttribute('aria-expanded', 'false');
+  }
+  function autoCloseEggPad() { if (!eggManual) closeEggPad(); }
+  function updateEggTab() {
+    if (eggTab) eggTab.querySelector('.egg-tab-count').textContent = Object.keys(eggsFound).length + '/' + EGG_ORDER.length;
+  }
   function buildEggPad() {
     eggPad = document.createElement('div');
     eggPad.className = 'egg-pad';
     eggPad.setAttribute('aria-hidden', 'true');
+    var close = document.createElement('button');
+    close.className = 'egg-close';
+    close.type = 'button';
+    close.setAttribute('aria-label', 'Close the easter egg list');
+    close.textContent = '\u00d7';
+    close.addEventListener('click', function (e) { e.stopPropagation(); closeEggPad(); });
+    eggPad.appendChild(close);
     var title = document.createElement('div');
     title.className = 'egg-title';
     title.textContent = 'Easter eggs';
     eggPad.appendChild(title);
+    var sub = document.createElement('div');
+    sub.className = 'egg-sub';
+    sub.textContent = EGG_TOUCH ? '(tap for a hint)' : '(hover for a hint)';
+    eggPad.appendChild(sub);
     EGG_ORDER.forEach(function (id) {
       var row = document.createElement('div');
       row.className = 'egg-row';
@@ -79,10 +144,45 @@
       name.className = 'egg-name';
       name.textContent = EGGS[id];
       row.appendChild(name);
+      var hint = EGG_HINTS[id] || {};
+      var ht = document.createElement('div');
+      ht.className = 'egg-hint';
+      ht.textContent = (EGG_TOUCH && hint.desk ? '(desktop only) ' : '') + (EGG_TOUCH && hint.m ? hint.m : (hint.d || ''));
+      row.appendChild(ht);
+      row.addEventListener('click', function (e) {      // phones: tap a name to show (or hide) its hint
+        e.stopPropagation();
+        var on = !row.classList.contains('is-hint');
+        Array.prototype.forEach.call(eggPad.querySelectorAll('.is-hint'), function (r) { r.classList.remove('is-hint'); });
+        row.classList.toggle('is-hint', on);
+      });
       eggPad.appendChild(row);
       eggItems[id] = row;
     });
+    // hovering the list keeps it from sliding away
+    eggPad.addEventListener('mouseenter', function () { clearTimeout(eggHideTimer); });
+    eggPad.addEventListener('mouseleave', function () {
+      if (!eggManual && !eggBusy) { clearTimeout(eggHideTimer); eggHideTimer = setTimeout(autoCloseEggPad, 1500); }
+    });
+    eggPad.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+    eggPad.addEventListener('click', function (e) { e.stopPropagation(); });
     document.body.appendChild(eggPad);
+    // the tab in the corner
+    eggTab = document.createElement('button');
+    eggTab.type = 'button';
+    eggTab.className = 'egg-tab';
+    eggTab.setAttribute('aria-label', 'Open the easter egg list');
+    eggTab.setAttribute('aria-expanded', 'false');
+    eggTab.innerHTML = '<span class="egg-tab-label">eggs</span> <span class="egg-tab-count"></span>';
+    eggTab.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+    eggTab.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (eggPad.classList.contains('is-open')) closeEggPad(); else openEggPad(true);
+    });
+    document.body.appendChild(eggTab);
+    updateEggTab();
+    setTimeout(function () { eggTab.classList.add('is-in'); }, 1200);
+    // clicking anywhere else closes a list you opened yourself
+    document.addEventListener('pointerdown', function () { if (eggManual) closeEggPad(); });
   }
   // The notepad never covers a show: it waits until Mookie's off screen (and the bird, the cat
   // rain and the swatted words are gone) before sliding in, and tucks itself away if a new show
@@ -103,7 +203,7 @@
       clearTimeout(eggWaitTimer);
       eggWaitTimer = setTimeout(runEggQueue, 400);
     }
-    eggPad.classList.remove('is-open');
+    closeEggPad();
   }
   function runEggQueue() {
     if (eggBusy) return;
@@ -118,19 +218,19 @@
         // the whole list is crossed off: give it a moment to sink in, then the space finale
         finaleDone = true;
         eggHideTimer = setTimeout(function () {
-          if (eggPad) eggPad.classList.remove('is-open');
+          closeEggPad();
           setTimeout(spaceFinale, 600);
         }, 1800);
         return;
       }
-      eggHideTimer = setTimeout(function () { if (eggPad) eggPad.classList.remove('is-open'); }, screenBusy() ? 600 : 4500);
+      if (!eggManual) eggHideTimer = setTimeout(autoCloseEggPad, screenBusy() ? 600 : 4500);
       return;
     }
     eggBusy = true;
     clearTimeout(eggHideTimer);
     var id = eggQueue.shift();
     var wasOpen = eggPad.classList.contains('is-open');
-    eggPad.classList.add('is-open');
+    if (!wasOpen) openEggPad(false);
     eggCrossing = { id: id, crossed: false };
     eggCrossTimer = setTimeout(function () {
       eggItems[id].classList.add('is-crossed');
@@ -154,6 +254,7 @@
       }
     } catch (err) {}
     if (!eggPad) buildEggPad();
+    updateEggTab();
     eggQueue.push(id);
     runEggQueue();
   }
