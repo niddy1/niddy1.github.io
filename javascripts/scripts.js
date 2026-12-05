@@ -147,17 +147,17 @@
     var close = document.createElement('button');
     close.className = 'egg-close';
     close.type = 'button';
-    close.setAttribute('aria-label', 'Close the easter egg list');
+    close.setAttribute('aria-label', 'Close the achievements list');
     close.textContent = '\u00d7';
     close.addEventListener('click', function (e) { e.stopPropagation(); closeEggPad(); });
     eggPad.appendChild(close);
     var title = document.createElement('div');
     title.className = 'egg-title';
-    title.textContent = 'Easter eggs';
+    title.textContent = 'Achievements';
     eggPad.appendChild(title);
     var sub = document.createElement('div');
     sub.className = 'egg-sub';
-    sub.textContent = EGG_TOUCH ? '(tap for a hint)' : '(hover for a hint)';
+    sub.textContent = EGG_TOUCH ? '(click for a hint and a loss of accomplishment)' : '(hover for a hint and a loss of accomplishment)';
     eggPad.appendChild(sub);
     eggPad.appendChild(buildEggReset());
     EGG_ORDER.forEach(function (id) {
@@ -194,9 +194,9 @@
     eggTab = document.createElement('button');
     eggTab.type = 'button';
     eggTab.className = 'egg-tab';
-    eggTab.setAttribute('aria-label', 'Open the easter egg list');
+    eggTab.setAttribute('aria-label', 'Open the achievements list');
     eggTab.setAttribute('aria-expanded', 'false');
-    eggTab.innerHTML = '<span class="egg-tab-label">eggs</span> <span class="egg-tab-count"></span>';
+    eggTab.innerHTML = '<span class="egg-tab-label">achievements</span> <span class="egg-tab-count"></span>';
     eggTab.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
     eggTab.addEventListener('click', function (e) {
       e.stopPropagation();
