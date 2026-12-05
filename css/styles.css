@@ -1322,44 +1322,6 @@ p {
   to   { scale: 1; }
 }
 .glass-fog.is-gone, .glass-smudge.is-gone { transition: opacity 2.5s steps(10, end); opacity: 0; }
-/* Stop, Thief!: the pointer is hidden while he has it in his mouth */
-html.cursor-stolen, html.cursor-stolen * { cursor: none !important; }
-.walker.is-thief { pointer-events: auto; z-index: 26; }
-.stolen-cursor {
-  position: absolute;
-  left: calc(var(--fw) * 0.86);
-  top: calc(var(--fh) * 0.45);
-  display: none;
-}
-.walker.is-left .stolen-cursor { left: calc(var(--fw) * -0.06); scale: -1 1; }
-.walker.is-carrying .stolen-cursor { display: block; }
-.stolen-cursor.is-dropped { display: block; animation: cursor-drop 650ms ease-in forwards; }
-@keyframes cursor-drop {
-  to { translate: 0 120px; rotate: 90deg; opacity: 0; }
-}
-
-/* Stop, Thief! tug of war: the ghost of your real pointer and the line to his mouth */
-.tug-ghost {
-  position: fixed;
-  left: 0; top: 0;
-  z-index: 27;
-  opacity: 0.55;
-}
-.tug-rope {
-  position: fixed;
-  left: 0; top: 0;
-  z-index: 25;
-  pointer-events: none;
-  transform-origin: 0 50%;
-  background: repeating-linear-gradient(90deg, #ffffff 0 6px, #1b130c 6px 9px);
-  opacity: 0.6;
-}
-.tug-rope.is-taut { opacity: 1; }
-.walker.is-tugging .walker-sprite { animation: tug-shake 160ms steps(2, end) infinite; }
-@keyframes tug-shake {
-  0%, 100% { translate: 0 0; }
-  50% { translate: 3px 0; }
-}
 .walker .walker-sprite { transform-origin: 50% 100%; }
 
 /* Mookie Knievel: the bike (outer box moves, .moto-flip faces it, .moto-pic tilts), ramp, speed lines, skid */

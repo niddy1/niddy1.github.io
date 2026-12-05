@@ -52,7 +52,6 @@
     hide: 'Hide and Seek',
     treats: 'Treat Yo Self',
     face: 'Nose Print',
-    thief: 'Stop, Thief!',
     moto: 'Mookie Knievel',
     plane: 'Loop-de-Loop',
     ski: 'Black Diamond',
@@ -84,7 +83,6 @@
     hide: { d: 'someone\u2019s peeking between the bands further down' },
     treats: { d: 'type what he always wants', m: 'shake your phone' },
     face: { d: 'leave your mouse in the middle of the screen', m: 'tap with two fingers' },
-    thief: { d: 'keep your mouse still. he\u2019s watching it.', desk: true },
     moto: { d: 'vroom vroooom', m: 'vroom vroooom (hold a finger still, then drag it sideways)' },
     plane: { d: 'type what planes do', m: 'draw a quick circle with your finger' },
     ski: { d: 'click my name at the top a few times', m: 'tap my name at the top a few times' },
@@ -93,7 +91,7 @@
     heist: { d: 'type what a cat burglar pulls off', m: 'tap the four corners: top left, top right, bottom right, bottom left' }
   };
   var EGG_TOUCH = !!(window.matchMedia && matchMedia('(hover: none)').matches);
-  var EGG_ORDER = ['konami', 'flyby', 'chirp', 'marathon', 'blessing', 'purr', 'laser', 'rainbow', 'kraven', 'hissy', 'bop', 'scrollmaster', 'gravity', 'nap', 'box', 'keyboard', 'surf', 'roomba', 'hide', 'treats', 'face', 'thief', 'moto', 'plane', 'ski', 'scuba', 'yarn', 'heist'];
+  var EGG_ORDER = ['konami', 'flyby', 'chirp', 'marathon', 'blessing', 'purr', 'laser', 'rainbow', 'kraven', 'hissy', 'bop', 'scrollmaster', 'gravity', 'nap', 'box', 'keyboard', 'surf', 'roomba', 'hide', 'treats', 'face', 'moto', 'plane', 'ski', 'scuba', 'yarn', 'heist'];
   var eggsFound = {};
   var eggQueue = [];
   var eggBusy = false;
@@ -872,7 +870,7 @@
 
     document.addEventListener('click', function (e) {
       if (mookieOpen) return;
-      if (e.target.closest('a, button, #mookie, .footer-cat, .mookie-box, .peek-spot, .is-thief, .plane')) return;
+      if (e.target.closest('a, button, #mookie, .footer-cat, .mookie-box, .peek-spot, .plane')) return;
       clickCount++;
       if (clickCount === 1) unlockAudio(); // sound can only start from a click, so get ready early
       if (clickCount === 6) new Image().src = 'css/images/mookie.webp'; // get him ready
@@ -1303,7 +1301,7 @@
   var chase = null;   // the chase state while Mookie is out on the screen
 
   function isInteractive(t) {
-    return !!(t && t.closest && t.closest('a, button, #mookie, .footer-cat, .mookie-box, .peek-spot, .is-thief, .plane, input, textarea, select'));
+    return !!(t && t.closest && t.closest('a, button, #mookie, .footer-cat, .mookie-box, .peek-spot, .plane, input, textarea, select'));
   }
   function cancelPress() { clearTimeout(birdTimer); clearTimeout(laserTimer); }
   function mookieIsOpen() { return typeof mookieOpen !== 'undefined' && mookieOpen; }
@@ -1644,11 +1642,11 @@
     };
     requestAnimationFrame(frame);
   }
-  // now and then a bird just drops by, once per visit at most, a minute or two after you arrive
+  // once in a while a bird just drops by: once per visit at most, 2-5 minutes in, and only 15% of the time
   if (bird && !reduceMotion) {
     setTimeout(function () {
-      if (Math.random() < 0.4 && !document.hidden && !(typeof mookieOpen !== 'undefined' && mookieOpen)) flyBird();
-    }, 60000 + Math.random() * 90000);
+      if (Math.random() < 0.15 && !document.hidden && !(typeof mookieOpen !== 'undefined' && mookieOpen)) flyBird();
+    }, 120000 + Math.random() * 180000);
   }
 
   // Fun: the Konami code (up up down down left right left right B A) sends in Commando Mookie:
@@ -2110,9 +2108,10 @@
     var saved = loadEggs();
     if (!saved || !saved.found.length) return;
     saved.found.forEach(function (id) { eggsFound[id] = true; });
-    if (saved.found.length === EGG_ORDER.length) finaleDone = true;   // don't relaunch it on every visit
-    if (saved.finale && finaleDone) finaleSeen = true;
+    var complete = saved.found.length === EGG_ORDER.length;
+    if (complete && saved.finale) { finaleDone = true; finaleSeen = true; }   // don't relaunch it on every visit
     buildEggPad();
+    if (complete && !saved.finale) setTimeout(runEggQueue, 4000);          // complete but never launched (an egg was retired): launch once
   })();
   // For Ian, to see the finale without finding everything: open the page with #liftoff on the end.
   if (hashHas('liftoff')) setTimeout(spaceFinale, 800);
@@ -2652,7 +2651,7 @@
     boxState = 'away';
     b.classList.remove('is-up', 'is-wiggle');
     setTimeout(function () { b.remove(); if (withMookie) releaseMookie('box'); }, 900);
-    boxTimer = setTimeout(showBox, 90000 + Math.random() * 90000);
+    boxTimer = setTimeout(showBox, 480000 + Math.random() * 240000);   // and again 8-12 minutes later (rare on purpose)
   }
   function boxClicked() {
     if (boxState !== 'empty') return;
@@ -2720,7 +2719,7 @@
     placeWalker(w, x, y);
     requestAnimationFrame(tick);
   }
-  boxTimer = setTimeout(showBox, hashHas('box') ? 1000 : 25000 + Math.random() * 25000);
+  boxTimer = setTimeout(showBox, hashHas('box') ? 1000 : 120000 + Math.random() * 60000);   // first one 2-3 minutes in
 
   // --- 3am zoomies (not on the list): visit between 2 and 4 in the morning, your time, and Mookie
   // tears back and forth across the screen at all heights. Once per visit.
@@ -3259,8 +3258,8 @@
   if (hashHas('surf')) setTimeout(surf, 1000);
 
   // ===================== Even more Mookie =====================
-  // Roomba Rider, Hide and Seek, Treat Yo Self, Nose Print and Stop, Thief!
-  // Test links: #roomba, #treats, #face, #thief (hide and seek is always on: scroll down and look).
+  // Roomba Rider, Hide and Seek, Treat Yo Self and Nose Print
+  // Test links: #roomba, #treats, #face (hide and seek is always on: scroll down and look).
   MOOKIE_PAL.L = '#4dff88';
   MOOKIE_PAL.p = '#e88aa8';
   MOOKIE_PAL.P = '#c45a7c';
@@ -3337,20 +3336,6 @@
     'kqoooOkqk',
     'koooOOkk.',
     '.kkkk.kk.'
-  ];
-  ART.cursor = [
-    'k.......',
-    'kk......',
-    'kwk.....',
-    'kwwk....',
-    'kwwwk...',
-    'kwwwwk..',
-    'kwwwwwk.',
-    'kwwwwwwk',
-    'kwwwkkkk',
-    'kwkwk...',
-    'kk.kwk..',
-    '....kk..'
   ];
   ART.face = [
     '.....kck......................kck.....',
@@ -3487,28 +3472,7 @@
     n.start(t0); n.stop(t0 + 0.12);
     return [n];
   }
-  // a little growl: a low buzzy tone that rumbles (for the tug of war)
-  function growl() {
-    try {
-      var ctx = unlockAudio();
-      if (!ctx) return;
-      var t0 = ctx.currentTime + 0.02;
-      var o = ctx.createOscillator(); o.type = 'sawtooth';
-      o.frequency.setValueAtTime(95 + Math.random() * 20, t0);
-      o.frequency.linearRampToValueAtTime(80, t0 + 0.5);
-      var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 520;
-      var trem = ctx.createGain(); trem.gain.value = 0.5;
-      var lfo = ctx.createOscillator(); lfo.frequency.value = 24;
-      var lfoAmt = ctx.createGain(); lfoAmt.gain.value = 0.5;
-      lfo.connect(lfoAmt); lfoAmt.connect(trem.gain);
-      var gn = ctx.createGain();
-      gn.gain.setValueAtTime(0.0001, t0);
-      gn.gain.exponentialRampToValueAtTime(0.22, t0 + 0.06);
-      gn.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.55);
-      o.connect(lp); lp.connect(trem); trem.connect(gn); gn.connect(ctx.destination);
-      o.start(t0); lfo.start(t0); o.stop(t0 + 0.6); lfo.stop(t0 + 0.6);
-    } catch (err) {}
-  }
+  var hasMouse = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   var pointerNowX = window.innerWidth / 2, pointerNowY = window.innerHeight / 2, pointerStillSince = performance.now(), pointerTarget = null;
   document.addEventListener('mousemove', function (e) {
     pointerNowX = e.clientX; pointerNowY = e.clientY;
@@ -3573,15 +3537,15 @@
     return true;
   }
   document.addEventListener('dblclick', function (e) {
-    if (isInteractive(e.target) || (e.target.closest && e.target.closest('.peek-spot, .is-thief, .mookie-box'))) return;
+    if (isInteractive(e.target) || (e.target.closest && e.target.closest('.peek-spot, .mookie-box'))) return;
     if (e.clientY < window.innerHeight * 0.8) return;          // only on the "floor": the bottom fifth of the screen
     if (roomba()) { try { window.getSelection().removeAllRanges(); } catch (err) {} }   // (a double-click also selects a word)
   });
   (function roombaVisits() {
     setTimeout(function visit() {
-      if (!document.hidden && !reduceMotion && Math.random() < 0.4) roomba();
-      setTimeout(visit, 300000 + Math.random() * 180000);
-    }, 120000 + Math.random() * 120000);
+      if (!document.hidden && !reduceMotion && Math.random() < 0.25) roomba();   // a rare surprise; double-clicking the floor is the real way
+      setTimeout(visit, 900000 + Math.random() * 300000);
+    }, 360000 + Math.random() * 240000);
     if (hashHas('roomba')) setTimeout(function () { roomba(true); }, 1200);
   })();
 
@@ -3836,127 +3800,6 @@
     }, 5200);
   }
   if (hashHas('face')) setTimeout(glassFace, 1000);
-
-  // --- Stop, Thief!: (mouse only) now and then, when the pointer is resting, Mookie runs in,
-  // grabs it in his mouth and runs off with it. The pointer's gone, but a faint ghost of it shows
-  // where it really is, tied to his mouth: click him, or win the tug of war by pulling away (he
-  // braces, shakes and growls), and he lets go. If you leave it, he gives it back after a bit.
-  var canThieve = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-  function cursorThief() {
-    if (!claimMookie('thief')) return false;
-    var P = artPx(), fw = 38 * P, fh = 32 * P;
-    var vw = window.innerWidth, vh = window.innerHeight;
-    var tx = pointerNowX, ty = pointerNowY;
-    var dir = tx < vw / 2 ? 1 : -1;                  // comes in from the nearer side
-    var wk = makeWalker(P, 'is-thief' + (dir < 0 ? ' is-left' : ''));
-    wk.style.setProperty('--pace', '420ms');
-    var cur = artDiv('cursor', P, 'stolen-cursor');
-    wk.appendChild(cur);
-    var y = Math.max(0, Math.min(vh - fh, ty - fh * 0.53));
-    var x = dir > 0 ? -fw : vw;
-    var phase = 'grab', stopX = 0, giveUp = null, last = performance.now();
-    // tug of war: while he has it, your real pointer shows as a faint ghost on the end of a line from
-    // his mouth. Pull away and he braces, shakes and growls; pull hard enough and he lets go.
-    var tug = 0, tugNeed = Math.max(1600, vw * 1.4), lastGrowl = 0, lastGrr = 0, pulling = 0;
-    var ghost = artDiv('cursor', Math.max(2, Math.round(P / 2)), 'tug-ghost');
-    var rope = document.createElement('div');
-    rope.className = 'tug-rope';
-    rope.setAttribute('aria-hidden', 'true');
-    rope.style.height = Math.max(2, Math.round(P / 2)) + 'px';
-    var gx = tx, gy = ty;
-    var onPull = function (e) {
-      var nx = e.clientX, ny = e.clientY;
-      var mx = mouthX(), my = y + fh * 0.5;
-      var before = Math.hypot(gx - mx, gy - my), after = Math.hypot(nx - mx, ny - my);
-      var moved = Math.hypot(nx - gx, ny - gy);
-      gx = nx; gy = ny;
-      if (phase !== 'sit' && phase !== 'run') return;
-      tug += moved * (after > before ? 1 : 0.35);           // pulling away counts most
-      pulling = 0.25;
-      if (tug >= tugNeed) finish(true, true);
-    };
-    document.addEventListener('mousemove', onPull, { passive: true });
-    var mouthX = function () { return dir > 0 ? x + fw * 0.9 : x + fw * 0.1; };
-    var finish = function (caught, wonTug) {
-      if (phase === 'gone' || phase === 'leave') return;
-      clearTimeout(giveUp);
-      phase = 'leave';
-      document.removeEventListener('mousemove', onPull);
-      ghost.remove();
-      rope.remove();
-      wk.classList.remove('is-tugging');
-      wk.firstChild.style.rotate = '';
-      document.documentElement.classList.remove('cursor-stolen');
-      wk.classList.remove('is-standing', 'is-carrying');
-      cur.classList.add('is-dropped');
-      if (caught) { foundEgg('thief'); popWord(wonTug ? 'ok ok, yours' : 'fine...', x + fw / 2, y - 26); }
-      else popWord('pfft', x + fw / 2, y - 26);
-      setTimeout(function () { cur.remove(); }, 700);
-    };
-    wk.addEventListener('click', function (e) { e.stopPropagation(); if (phase === 'sit' || phase === 'run') finish(true); });
-    var tick = function (now) {
-      var dt = Math.min(0.05, (now - last) / 1000);
-      last = now;
-      if (phase === 'grab') {
-        x += dir * fw * 2.6 * dt;
-        if ((dir > 0 && mouthX() >= tx) || (dir < 0 && mouthX() <= tx)) {
-          phase = 'run';
-          document.documentElement.classList.add('cursor-stolen');
-          wk.classList.add('is-carrying');
-          popWord('mine!', x + fw / 2, y - 26);
-          document.body.appendChild(rope);
-          document.body.appendChild(ghost);
-          stopX = dir > 0 ? Math.min(vw - fw * 1.1, x + vw * 0.35) : Math.max(fw * 0.1, x - vw * 0.35);
-          giveUp = setTimeout(function () { finish(false); }, 12000);
-        }
-      } else if (phase === 'run') {
-        x += dir * fw * 2.2 * dt;
-        if ((dir > 0 && x >= stopX) || (dir < 0 && x <= stopX)) {
-          phase = 'sit';
-          wk.classList.add('is-standing');
-        }
-      } else if (phase === 'leave') {
-        x += dir * fw * 2.2 * dt;
-        if (x > vw || x < -fw) {
-          phase = 'gone';
-          wk.remove();
-          releaseMookie('thief');
-          return;
-        }
-      }
-      placeWalker(wk, x, y);
-      if (phase === 'run' || phase === 'sit') {
-        // the line from the cursor in his mouth to where your pointer really is
-        var mx = mouthX() + (dir > 0 ? P * 2 : -P * 2), my = y + fh * 0.5;
-        var len = Math.hypot(gx - mx, gy - my), ang = Math.atan2(gy - my, gx - mx);
-        rope.style.width = Math.round(len) + 'px';
-        rope.style.transform = 'translate(' + Math.round(mx) + 'px,' + Math.round(my) + 'px) rotate(' + ang.toFixed(3) + 'rad)';
-        ghost.style.transform = 'translate(' + Math.round(gx) + 'px,' + Math.round(gy) + 'px)';
-        pulling -= dt;
-        var straining = pulling > 0 && phase === 'sit';
-        wk.classList.toggle('is-tugging', straining);
-        rope.classList.toggle('is-taut', straining);
-        // he leans back, away from the pull, more the harder you've pulled
-        var lean = straining ? (gx > mx ? -1 : 1) * (4 + 8 * Math.min(1, tug / tugNeed)) : 0;
-        wk.firstChild.style.rotate = lean.toFixed(1) + 'deg';
-        if (straining && now - lastGrowl > 650) { lastGrowl = now; growl(); }
-        if (straining && now - lastGrr > 1300) { lastGrr = now; popWord(pick(['grrr', 'grrrr!', 'mrrrgh', 'nope']), x + fw / 2, y - 26); }
-      }
-      requestAnimationFrame(tick);
-    };
-    placeWalker(wk, x, y);
-    requestAnimationFrame(tick);
-    return true;
-  }
-  if (canThieve) {
-    var thiefDue = performance.now() + (hashHas('thief') ? 1500 : 50000 + Math.random() * 50000);
-    setInterval(function () {
-      var now = performance.now();
-      if (now < thiefDue || document.hidden || !mookieFree()) return;
-      if (now - pointerStillSince < 1000 || (pointerTarget && isInteractive(pointerTarget))) return;
-      if (cursorThief()) thiefDue = now + 150000 + Math.random() * 90000;
-    }, 500);
-  }
 
   // --- Mookie Knievel: type "vroom" (more o's, more speed: "vroooooom"), or on a phone hold a
   // finger still for half a second then drag it sideways like a throttle, or press V while the
@@ -4877,7 +4720,7 @@
     var vw = window.innerWidth, vh = window.innerHeight;
     var P = artPx();
     var size = artSize('planeA', P), w = size[0], h = size[1];
-    var touchy = !canThieve;                                   // (no mouse: a phone or tablet)
+    var touchy = !hasMouse;                                   // (no mouse: a phone or tablet)
     // the outer box only moves; the middle one turns to his heading; the inner one rolls him
     var el = document.createElement('div');
     el.className = 'plane';
