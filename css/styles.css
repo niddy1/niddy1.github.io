@@ -1541,7 +1541,10 @@ html.cursor-stolen, html.cursor-stolen * { cursor: none !important; }
 html.moto-cam-on #loop, html.moto-cam-on .last-block { translate: var(--moto-cam, 0px) 0; }
 .blocks::before { transition: opacity 300ms; }
 html.moto-ride .blocks::before, html.ski-ride .blocks::before { opacity: 0; }
-html.ski-ride .blocks { background-image: none; }  /* skiing: the band pictures step aside until the medal */
+html.ski-ride .blocks { background-image: none; }
+/* Mookie Knievel: the bands' black right edge would slide along like a pole through the course */
+html.moto-cam-on .blocks { border-right-color: transparent; }
+html.moto-cam-on .blocks::after { border-right-color: transparent; }  /* skiing: the band pictures step aside until the medal */
 html.moto-cam-on .blocks { background-image: none; } /* the pinned picture can't follow a slid column */
 
 /* Mookie Knievel's crowd, judges and trick hint */

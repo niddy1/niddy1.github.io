@@ -4405,8 +4405,9 @@
     var setCam = function (x) {                              // slide the site and the course together
       camX = x;
       if (x > 0) html.classList.add('moto-cam-on');
-      html.style.setProperty('--moto-cam', (-x).toFixed(1) + 'px');
-      camEl.style.transform = 'translateX(' + (-x).toFixed(1) + 'px)';
+      var xr = Math.round(x);                                // whole pixels, so there's no hairline seam
+      html.style.setProperty('--moto-cam', (-xr) + 'px');
+      camEl.style.transform = 'translateX(' + (-xr) + 'px)';
       if (window.pageYOffset !== y0) window.scrollTo(window.pageXOffset, y0);
     };
     var cleanup = function () {
