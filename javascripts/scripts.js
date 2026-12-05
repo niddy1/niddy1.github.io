@@ -7635,90 +7635,105 @@
   // ===== Movie nods =====
   var MOVIE_ART = {
     runA: [
-      '.......kHHHIIIIIHHHk......',
-      '......kHHHHIIIIIHHHHk.....',
-      '......kHHHHHHHHHHHHHk.....',
-      '.....kkHHHHHHHHHHHHHk.....',
-      '..kkkHHIIIIIIIIIIIIIHkkk..',
-      '.kHHHHHIIIIIIIIIIIIIHHHHk.',
-      '.kHHHHHHHHddddddHHHHHHHHk.',
-      '..kkcHHHddddddddddHHHkck..',
-      '....kckddddddddddddkkck...',
-      '.....kddddddddddddddkk....',
-      '.....kdddkbcccccbkddk.....',
-      '.....kdddbbcccccbbddk.....',
-      '.....kdddccccccccdddk..kk.',
-      '......kddccccccccddk..kcck',
-      '.......kdcccfffccdk..kccck',
-      '........kkccfffckk..kccck.',
-      '.........kddddddk..kcccck.',
-      '.......kkddddddddk.kccck..',
-      '......kccdddddddddkccck...',
-      '.....kcccddddddddddcck....',
-      '....kcccdddddddddddkk.....',
-      '....kcccddmmmmmmdddk......',
-      '...kcccddmmmmmmmmddkk.....',
-      '...kcccddmmmmmmmmddOOk....',
-      '..kccckddmmmmmmmmdOOOOk...',
-      '..kcck.kdmmmmmmmmOOkkOOk..',
-      '...kk...kdmmmmmmdOOkkOOk..',
-      '........kcccdddcccOccOk...',
-      '........kccckkkccckcccck..',
-      '........kccck.kccckkcccck.',
-      '........kccckkccccckkcccck',
-      '........kccckkccccck.kcccc',
-      '........kccck.kkkkk...kkcc',
-      '.......kccccck..........kk',
-      '.......kccccck............',
-      '........kkkkk.............'
+      '............................',
+      '.........kkkk..kkkk.........',
+      '........kHHHHkkHHHHk........',
+      '.......kHJJJHIIHHHHHk.......',
+      '.......kHHHHHHHHHHHHk.......',
+      '......kHHHHHHHHHHHHHHk......',
+      '......kHIIIIIIIIIIIIHk......',
+      '..kkkkHHIIIIIIIIIIIIHHkkkk..',
+      '.kHHHHHHHHHHHHHHHHHHHHHHHHk.',
+      '..kkHHHHHHHHHHHHHHHHHHHHkk..',
+      '....kkkkddddddddddddkkkk....',
+      '.......kdmmmmmmmmmmdk.......',
+      '.......kdmwbmmmmmbwdk.......',
+      '.......kdmBBmmmmmBBdk..kk...',
+      '.......kdddmfeefmdddk.kcck..',
+      '........kdmmffffmmdk.kccck..',
+      '.........kmmmmmmmmk.kccck...',
+      '.........kkmmmmmmkkkcccck...',
+      '........kkddddddddkkccck....',
+      '.......kccdddddddddccck.....',
+      '......kcccdddddddddcck......',
+      '.....kcccdddddddddddk.......',
+      '.....kcccdddmmmmddddk.......',
+      '....kcccdddmmmmmmdddk.......',
+      '....kcccddmmmmmmmmddkkk.....',
+      '...kccckddmmmmmmmmddOOOk....',
+      '...kcck.kddmmmmmmddOkkkOk...',
+      '....kk...kddmmmmddkOkkkOk...',
+      '.........kcccdddcccOcckOk...',
+      '.........kccckkkccckccck....',
+      '.........kccck.kccckkccck...',
+      '.........kccck.kccck.kccck..',
+      '.........kccckkccccck.kccck.',
+      '.........kccckkccccck..kccck',
+      '.........kccck.kkkkk....kcck',
+      '........kccccck..........kk.',
+      '........kccccck.............',
+      '.........kkkkk..............',
+      '............................',
+      '............................',
+      '............................',
+      '............................'
     ],
     runB: [
-      '.......kHHHIIIIIHHHk......',
-      '......kHHHHIIIIIHHHHk.....',
-      '......kHHHHHHHHHHHHHk.....',
-      '.....kkHHHHHHHHHHHHHk.....',
-      '..kkkHHIIIIIIIIIIIIIHkkk..',
-      '.kHHHHHIIIIIIIIIIIIIHHHHk.',
-      '.kHHHHHHHHddddddHHHHHHHHk.',
-      '..kkcHHHddddddddddHHHkck..',
-      '....kckddddddddddddkkck...',
-      '.....kddddddddddddddkk....',
-      '.....kdddkbcccccbkddk.....',
-      '.....kdddbbcccccbbddk.....',
-      '...kkkdddccccccccdddk.....',
-      '..kcckkddccccccccddk......',
-      '..kccckkdcccfffccdk.......',
-      '...kccckkkccfffckk........',
-      '...kcccckkddddddk.........',
-      '....kccckddddddddk.kk.....',
-      '.....kcccdddddddddkcck....',
-      '......kccddddddddddccck...',
-      '......kddddddddddddkccck..',
-      '......kdddmmmmmmdddkccck..',
-      '......kddmmmmmmmmddkkccck.',
-      '......kddmmmmmmmmddOOccck.',
-      '......kddmmmmmmmmdOOOOccck',
-      '.......kdmmmmmmmmOOkkOOcck',
-      '........kdmmmmmmdOOkkOOkk.',
-      '........kcccdddcccOccOk...',
-      '........kccckkkccckcccck..',
-      '........kccck.kccckkcccck.',
-      '.......kccccckkccck.kcccck',
-      '.......kccccckkccck..kcccc',
-      '........kkkkk.kccck...kkcc',
-      '.............kccccck....kk',
-      '.............kccccck......',
-      '..............kkkkk.......'
+      '............................',
+      '.........kkkk..kkkk.........',
+      '........kHHHHkkHHHHk........',
+      '.......kHJJJHIIHHHHHk.......',
+      '.......kHHHHHHHHHHHHk.......',
+      '......kHHHHHHHHHHHHHHk......',
+      '......kHIIIIIIIIIIIIHk......',
+      '..kkkkHHIIIIIIIIIIIIHHkkkk..',
+      '.kHHHHHHHHHHHHHHHHHHHHHHHHk.',
+      '..kkHHHHHHHHHHHHHHHHHHHHkk..',
+      '....kkkkddddddddddddkkkk....',
+      '.......kdmmmmmmmmmmdk.......',
+      '.......kdmwbmmmmmbwdk.......',
+      '....kk.kdmBBmmmmmBBdk.......',
+      '...kcckkdddmfeefmdddk.......',
+      '...kccckkdmmffffmmdk........',
+      '....kccckkmmmmmmmmk.........',
+      '....kcccckkmmmmmmkk.........',
+      '.....kccckddddddddkkk.......',
+      '......kcccdddddddddcck......',
+      '.......kccdddddddddccck.....',
+      '.......kddddddddddddccck....',
+      '.......kddddmmmmddddccck....',
+      '.......kdddmmmmmmdddkccck...',
+      '.......kddmmmmmmmmddkccck...',
+      '.......kddmmmmmmmmddOOOcck..',
+      '........kddmmmmmmddOkkkOck..',
+      '.........kddmmmmddkOkkkOk...',
+      '.........kcccdddcccOcckOk...',
+      '.........kccckkkccckccck....',
+      '.........kccck.kccckkccck...',
+      '.........kccck.kccck.kccck..',
+      '........kccccckkccck..kccck.',
+      '........kccccckkccck...kccck',
+      '.........kkkkk.kccck....kcck',
+      '..............kccccck....kk.',
+      '..............kccccck.......',
+      '...............kkkkk........',
+      '............................',
+      '............................',
+      '............................',
+      '............................'
     ],
     fedora: [
-      '.......kHHHIIIIIHHHk......',
-      '......kHHHHIIIIIHHHHk.....',
-      '......kHHHHHHHHHHHHHk.....',
-      '......kHHHHHHHHHHHHHk.....',
-      '..kkkkHIIIIIIIIIIIIIkkkk..',
-      '.kHHHHHIIIIIIIIIIIIIHHHHk.',
-      '.kHHHHHHHHHHHHHHHHHHHHHHk.',
-      '..kkkkHHHHHHHHHHHHHHkkkk..'
+      '............................',
+      '.........kkkk..kkkk.........',
+      '........kHHHHkkHHHHk........',
+      '.......kHJJJHIIHHHHHk.......',
+      '.......kHHHHHHHHHHHHk.......',
+      '......kHHHHHHHHHHHHHHk......',
+      '......kHIIIIIIIIIIIIHk......',
+      '..kkkkHHIIIIIIIIIIIIHHkkkk..',
+      '.kHHHHHHHHHHHHHHHHHHHHHHHHk.',
+      '..kkHHHHHHHHHHHHHHHHHHHHkk..',
+      '....kkkkddddddddddddkkkk....'
     ],
     yarn: [
       '........................................',
@@ -7821,6 +7836,8 @@
     ]
   };
   var MOVIE_PAL = { k: '#141820', K: '#0b0d12', d: '#c0b19a', m: '#816d52', c: '#422907', D: '#553f1f', b: '#6dc7de', w: '#ffffff', W: '#d9e2ea', x: '#1d2733', X: '#33465c', v: '#19a7c9', T: '#f2a516', U: '#b77408', F: '#ffd23f', Q: '#c99a1c', p: '#e88aa8', r: '#d8263a', R: '#9c1626', o: '#c8925a', O: '#9a6a3a', q: '#e2b27a', n: '#6e4421', g: '#8a96a8', G: '#5d6878', h: '#dfe6ee', e: '#141820', j: '#e7a6f2', J: '#b468d1', i: '#f7d6ff', B: '#3b6fb6', N: '#28508a', l: '#a9c8ee', s: '#f07a2e', S: '#c2531b', y: '#f6c94a', Y: '#d49a1c', t: '#e9ddb0', z: '#5b8f3a', Z: '#3e6b27', a: '#7c6a5a', A: '#57493c', P: '#f7f3ee', u: '#d6a62e', E: '#8f2a1f', H: '#6b4a2b', I: '#3d2a16', M: '#e05a8a', V: '#a8365e', f: '#2c1b0e' };
+  // runner Mookie in his fedora: his own colours (the face is his ski face), plus the hat's browns
+  var RUN_PAL = { k: '#1b130c', c: '#422907', m: '#816d52', d: '#c0b19a', D: '#553f1f', b: '#6dc7de', B: '#4d9caf', e: '#1e120a', E: '#3a2303', w: '#ffffff', W: '#d9e2ea', r: '#d8263a', R: '#9c1626', o: '#c8925a', O: '#9a6a3a', q: '#e2b27a', g: '#f5f0e0', s: '#e0383e', S: '#a2202c', y: '#586070', Y: '#969eb0', G: '#a9e1f2', H: '#6b4a2b', I: '#3d2a16', J: '#8a6440', f: '#2c1b0e' };
   var HEIST_PAL = { k: '#141820', K: '#0b0d12', d: '#c0b19a', m: '#816d52', c: '#422907', D: '#553f1f', b: '#5cff7a', w: '#ffffff', W: '#d9e2ea', x: '#15161c', X: '#26283a', v: '#3a3c4c', T: '#26283a', U: '#15161c', F: '#26283a', Q: '#15161c', p: '#e88aa8', r: '#d8263a', R: '#9c1626', o: '#c8925a', O: '#9a6a3a', q: '#e2b27a', n: '#6e4421', g: '#8a96a8', G: '#5d6878', h: '#dfe6ee', e: '#141820', j: '#e7a6f2', J: '#b468d1', i: '#f7d6ff', B: '#3b6fb6', N: '#28508a', l: '#a9c8ee', s: '#f07a2e', S: '#c2531b', y: '#f6c94a', Y: '#d49a1c', t: '#e9ddb0', z: '#5b8f3a', Z: '#3e6b27', a: '#7c6a5a', A: '#57493c', P: '#f7f3ee', u: '#d6a62e', E: '#8f2a1f' };
   // a seamless patch of wound yarn: scrolled down the ball's face, so it rolls toward you
   MOVIE_ART.yarnTile = [
@@ -7914,7 +7931,7 @@
     try { if (document.fonts) document.fonts.load('20px "Press Start 2P"'); } catch (err) {}
     var made = [];
     var keep = function (n) { made.push(n); return n; };
-    var cat = keep(movieSprite('runA', P, 'yarn-cat'));
+    var cat = keep(movieSprite('runA', P, 'yarn-cat', null, RUN_PAL));
     var BP = Math.round(P * 1.6);
     var ball = keep(movieSprite('yarn', BP, 'yarn-ball'));
     var R = ball.w / 2, roll = 0;
@@ -7967,7 +7984,7 @@
         sy = Math.max(0, Math.min(maxScroll, my - vh * 0.62));
         window.scrollTo(0, sy);
         if (hint && t > 4) { hint.remove(); hint = null; }
-        if (now - frameAt > Math.max(60, 140 - rate * 14)) { frameAt = now; frame = 1 - frame; setMovieArt(cat, frame ? 'runB' : 'runA', P); }
+        if (now - frameAt > Math.max(60, 140 - rate * 14)) { frameAt = now; frame = 1 - frame; setMovieArt(cat, frame ? 'runB' : 'runA', P, null, RUN_PAL); }
         if (now - puffAt > 120) { puffAt = now; dustPuff(mx + (Math.random() - 0.5) * cat.w * 0.5, my - sy - P * 2, (Math.random() - 0.5) * 60, -30, 500, P * 4, false); }
         var gap = my - cat.h - (by + R);
         html.classList.toggle('yarn-rumble', by + R > sy);
@@ -7981,7 +7998,7 @@
         } else if (my >= footerTop + P * 4) {                         // made it: dives into the footer
           phase = 'dive'; at = now;
           cat.pic.classList.add('is-dive');
-          var hat = keep(movieSprite('fedora', P, 'yarn-hat'));
+          var hat = keep(movieSprite('fedora', P, 'yarn-hat', null, RUN_PAL));
           cat.hat = hat; cat.hatX = mx; cat.hatY = footerTop - sy - hat.h * 0.5;
           moveSprite(hat, cat.hatX, cat.hatY - cat.h * 0.6);
         }
@@ -8100,23 +8117,29 @@
     var showLives = function () { lives.textContent = 'ALARMS ' + alarms + '/3'; };
     showLives();
     // the beams
-    var top = vh * 0.26, bottom = fishY - fish.h - cat.h * 0.2, rows = vw < 700 ? 3 : 4;
-    var gapW = cw * 2.4, beams = [];
+    // fair by design: rows at least two of him apart, so there's always somewhere safe to wait
+    // between them, and nothing that moves ever reaches into that space
+    var top = vh * 0.2, bottom = fishY - fish.h - cat.h * 0.2;
+    var rows = Math.max(2, Math.min(4, Math.floor((bottom - top) / (cat.h * 2))));
+    var spacing = (bottom - top) / rows, freeH = spacing - cat.h;     // the free space between two rows
+    var gapW = Math.max(cat.w * 1.7, 72), beams = [];
+    var sweepAmp = Math.min(vh * 0.05, freeH * 0.2);
+    var swingLen = vw * 0.72, swingAmp = Math.asin(Math.min(0.9, freeH * 0.3 / swingLen));
     var kinds = ['gap', 'sweep', 'slide', 'blink', 'swing'];
     for (var i = 0; i < rows; i++) {
       var k = i === 0 ? 'gap' : kinds[Math.floor(Math.random() * kinds.length)];
-      beams.push({ k: k, y: top + (bottom - top) * (i + 0.5) / rows, gx: vw * (0.25 + Math.random() * 0.5), ph: Math.random() * 6, els: [] });
+      beams.push({ k: k, y: top + spacing * (i + 0.5), gx: vw * (0.25 + Math.random() * 0.5), ph: Math.random() * 6, els: [] });
     }
     var beamEl = function () { var d = keep(document.createElement('div')); d.className = 'heist-beam'; document.body.appendChild(d); return d; };
     beams.forEach(function (b) { b.els = [beamEl(), beamEl()]; });
     var segsOf = function (b, t) {                                    // each beam as line segments, right now
       var y = b.y, gx = b.gx;
-      if (b.k === 'sweep') y += Math.sin(t * 1.1 + b.ph) * vh * 0.05;
+      if (b.k === 'sweep') y += Math.sin(t * 1.1 + b.ph) * sweepAmp;
       if (b.k === 'slide') gx = vw / 2 + Math.sin(t * 0.8 + b.ph) * vw * 0.3;
-      if (b.k === 'blink' && (t + b.ph) % 2.4 > 1.5) return [];
+      if (b.k === 'blink' && (t + b.ph) % 2.6 > 1.4) return [];         // off for 1.2s: time to slip through
       if (b.k === 'swing') {                                          // a beam swinging from one wall
-        var a = Math.sin(t * 0.9 + b.ph) * 0.22, fromLeft = b.ph > 3;
-        var x0 = fromLeft ? 0 : vw, len = vw * 0.78;
+        var a = Math.sin(t * 0.9 + b.ph) * swingAmp, fromLeft = b.ph > 3;
+        var x0 = fromLeft ? 0 : vw, len = swingLen;
         return [[x0, y, x0 + (fromLeft ? 1 : -1) * Math.cos(a) * len, y + Math.sin(a) * len]];
       }
       if (b.k === 'blink') return [[0, y, vw, y]];
@@ -8150,6 +8173,8 @@
       }
       return false;
     };
+    // pointer events, not mouse ones: holding the button down to lower him used to stop the mouse
+    // moves arriving, so you couldn't steer while lowering
     var onMove = function (e) { target = e.clientX; };
     var onTouch = function (e) { if (e.touches.length) target = e.touches[0].clientX; };
     var onDown = function (e) { e.preventDefault(); e.stopPropagation(); holding = true; if (e.clientX !== undefined) target = e.clientX; };
@@ -8160,7 +8185,7 @@
       e.preventDefault(); e.stopImmediatePropagation();
       holding = e.type === 'keydown';
     };
-    document.addEventListener('mousemove', onMove, { passive: true });
+    document.addEventListener('pointermove', onMove, { passive: true });
     document.addEventListener('touchmove', onTouch, { passive: true });
     room.addEventListener('pointerdown', onDown);
     room.addEventListener('click', function (e) { e.stopPropagation(); });
@@ -8180,7 +8205,7 @@
     };
     var finish = function () {
       made.forEach(function (n) { n.remove(); });
-      document.removeEventListener('mousemove', onMove);
+      document.removeEventListener('pointermove', onMove);
       document.removeEventListener('touchmove', onTouch);
       window.removeEventListener('pointerup', onUp);
       window.removeEventListener('pointercancel', onUp);
@@ -8265,7 +8290,7 @@
       moveSprite(cat, mx, my);
       if (phase === 'win') moveSprite(fish, mx, my + ch * 0.55);
       else moveSprite(fish, pedX, fishY);
-      wire.style.height = Math.max(0, Math.round(my - cat.h * 0.45)) + 'px';
+      wire.style.height = Math.max(0, Math.round(my - cat.h / 2 + 2)) + 'px';             // down to his feet
       wire.style.transform = 'translateX(' + Math.round(mx) + 'px)';
       requestAnimationFrame(tick);
     };

@@ -1758,3 +1758,4 @@ html.yarn-slam #loop { animation: yarn-rumble 70ms steps(2, end) 6; }
   background-repeat: repeat;
   box-shadow: inset -14px -16px 0 rgba(60, 0, 25, 0.28), inset 10px 9px 0 rgba(255, 255, 255, 0.18);
 }
+.heist-cat .movie-pic { transform-origin: 50% 50%; }   /* flipped round his middle, so the picture is where the game thinks he is */
