@@ -7874,6 +7874,14 @@
     'MMMMVMMMMMVMVMMMVMMMMMVMMMVMVMVM',
     'VMMMMVMMMMMVMMVMMVMMMMMVpMMMVVMV'
   ];
+  // a poison dart (red fletching, wooden shaft, grey tip), flying right
+  MOVIE_ART.dart = [
+    'rr...............',
+    '.rr..............',
+    '..rOOOOOOOOOOOGGk',
+    '.rr..............',
+    'rr...............'
+  ];
   var movieCache = {};
   function movieUrl(name, pal, rows) {
     var key = name + (pal === HEIST_PAL ? '#h' : '');
@@ -7950,6 +7958,29 @@
     var my = vh * 0.62, by = my - vh * 0.75, ang = 0, sy = 0;        // his feet / the ball's centre, in the page
     var taps = [], tapsTotal = 0, phase = 'run', t0 = performance.now(), last = t0, at = t0, frameAt = 0, frame = 0, puffAt = 0;
     var tap = function () { if (phase !== 'run') return; var n = performance.now(); taps.push(n); tapsTotal++; };
+    // poison darts from the temple walls: just for drama, they never hit him. Each one is aimed at a
+    // height clear of him (now and then a close shave just over his hat or behind his tail)
+    var darts = [], dartAt = 0;
+    var fireDart = function (cx, feetY) {
+      var fromLeft = Math.random() < 0.5, headY = feetY - cat.h, y;
+      var r = Math.random();
+      if (r < 0.2) y = headY - P * 5;                                // whizzes just over his hat
+      else if (r < 0.6) y = vh * 0.08 + Math.random() * Math.max(10, headY - vh * 0.08 - P * 14);
+      else y = feetY + P * 8 + Math.random() * Math.max(10, vh * 0.95 - feetY - P * 8);
+      var d = keep(movieSprite('dart', Math.max(2, Math.round(P * 0.6)), 'yarn-dart'));
+      if (!fromLeft) d.pic.classList.add('is-left');
+      darts.push({ el: d, x: fromLeft ? -d.w : vw + d.w, y: y, v: (fromLeft ? 1 : -1) * vw * 1.7 });
+      dustPuff(fromLeft ? 4 : vw - 4, y, (fromLeft ? 1 : -1) * 60, 0, 400, P * 4, true);   // a puff from the hole in the wall
+      if (r < 0.2) setTimeout(function () { if (phase === 'run') popWord(pick(['whoa!', 'yikes!', '!!']), cx, headY - P * 10); }, 250);
+    };
+    var flyDarts = function (dt) {
+      darts = darts.filter(function (d) {
+        d.x += d.v * dt;
+        if (d.x < -d.el.w * 2 || d.x > vw + d.el.w * 2) { d.el.remove(); return false; }
+        moveSprite(d.el, d.x, d.y);
+        return true;
+      });
+    };
     var onKey = function (e) {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.key === 'Escape' || e.key === 'Esc') { phase = 'squish'; at = performance.now(); return; }
@@ -7960,8 +7991,16 @@
     window.addEventListener('keydown', onKey, true);
     ['pointerdown', 'click'].forEach(function (t) { catcher.addEventListener(t, onTap); });
     popWord('RUN!', vw / 2, vh * 0.62 - cat.h - 20);
+    // the hat's flight: up off his head, down onto the footer's edge, a little bounce, then still
+    var hatArcY = function (pt) {
+      var u = Math.min(1, pt / 0.5);
+      if (u < 1) return cat.hatFrom + (cat.hatY - cat.hatFrom) * u - Math.sin(u * Math.PI) * cat.h * 0.6;
+      var b = (pt - 0.5) / 0.18;
+      return cat.hatY - (b < 1 ? Math.round(Math.sin(b * Math.PI) * 2) * P : 0);
+    };
     var finish = function () {
       made.forEach(function (n) { n.remove(); });
+      darts.forEach(function (d) { d.el.remove(); });
       window.removeEventListener('keydown', onKey, true);
       html.classList.remove('sea-ride', 'yarn-rumble');
       html.style.scrollBehavior = oldBehavior;
@@ -7973,6 +8012,7 @@
       last = now;
       var t = (now - t0) / 1000, pt = (now - at) / 1000;
       var mx = vw / 2 + Math.sin(t * 6) * P * 2;
+      flyDarts(dt);
       if (phase === 'run') {
         while (taps.length && now - taps[0] > 1000) taps.shift();
         var rate = t < 1.8 ? 4 : taps.length;                        // a head start while you find the keys
@@ -7986,6 +8026,7 @@
         if (hint && t > 4) { hint.remove(); hint = null; }
         if (now - frameAt > Math.max(60, 140 - rate * 14)) { frameAt = now; frame = 1 - frame; setMovieArt(cat, frame ? 'runB' : 'runA', P, null, RUN_PAL); }
         if (now - puffAt > 120) { puffAt = now; dustPuff(mx + (Math.random() - 0.5) * cat.w * 0.5, my - sy - P * 2, (Math.random() - 0.5) * 60, -30, 500, P * 4, false); }
+        if (t > 2 && now > dartAt) { dartAt = now + 650 + Math.random() * 900; fireDart(mx, my - sy); }
         var gap = my - cat.h - (by + R);
         html.classList.toggle('yarn-rumble', by + R > sy);
         if (gap < vh * 0.12 && !cat.yelped) { cat.yelped = true; popWord(pick(['faster!', 'nope nope nope', 'eek!']), mx, my - sy - cat.h - 14); }
@@ -7999,16 +8040,15 @@
           phase = 'dive'; at = now;
           cat.pic.classList.add('is-dive');
           var hat = keep(movieSprite('fedora', P, 'yarn-hat', null, RUN_PAL));
-          cat.hat = hat; cat.hatX = mx; cat.hatY = footerTop - sy - hat.h * 0.5;
-          moveSprite(hat, cat.hatX, cat.hatY - cat.h * 0.6);
+          cat.hat = hat; cat.hatX = mx; cat.hatY = footerTop - sy - hat.h * 0.5;   // resting on the footer's edge
+          cat.hatFrom = my - sy - cat.h - hat.h * 0.2;
+          cat.hatLand = mx + (mx < vw / 2 ? 1 : -1) * (R + hat.w * 0.75);   // clear of the yarn ball
+          moveSprite(hat, cat.hatX, cat.hatFrom);
         }
       } else if (phase === 'dive') {
         by += base * 1.1 * dt;
         var stopAt = footerTop - R;
-        if (cat.hat) {
-          var hu = Math.min(1, pt / 0.5);
-          moveSprite(cat.hat, cat.hatX + hu * P * 10, cat.hatY - Math.sin(hu * Math.PI) * cat.h * 0.6);
-        }
+        if (cat.hat) { var hu = Math.min(1, pt / 0.5); moveSprite(cat.hat, cat.hatX + (cat.hatLand - cat.hatX) * hu, hatArcY(pt)); }
         if (by >= stopAt) {
           by = stopAt; phase = 'slam'; at = now;
           playCatSound(buildThud, 0.7);
@@ -8018,24 +8058,55 @@
           for (var i = 0; i < 18; i++) dustPuff(mx + (Math.random() - 0.5) * R * 2, footerTop - sy, (Math.random() - 0.5) * 360, -(Math.random() * 160), 900, P * (5 + Math.random() * 4), true);
         }
       } else if (phase === 'slam') {
-        if (pt > 0.9 && !cat.grabbed) {                               // a paw reaches out from the footer and drags the hat in
-          cat.grabbed = true;
-          var paw = keep(artDiv('paw', P, 'yarn-paw'));
-          document.body.appendChild(paw);
-          paw.style.left = Math.round(cat.hatX + P * 10 - P * 6) + 'px';
-          paw.style.top = Math.round(cat.hatY + cat.hat.h * 0.2) + 'px';
-          setTimeout(function () {
-            cat.hat.style.transition = paw.style.transition = 'transform 350ms steps(4, end), opacity 350ms';
-            cat.hat.style.opacity = paw.style.opacity = '0';
-            paw.style.transform = 'translateY(' + (P * 8) + 'px)';
-            popWord('phew!', cat.hatX, cat.hatY - cat.h * 0.5);
+        if (cat.hat && !cat.grab) moveSprite(cat.hat, cat.hatLand, hatArcY(pt + 0.5));
+        if (pt > 0.9 && !cat.grab) {
+          // a little window just above the footer's edge: anything below the edge is hidden, so the paw
+          // seems to come up out of the footer and the hat seems to go down into it
+          var hatW = cat.hat.w, hatH = cat.hat.h, edge = Math.round(cat.hatY + hatH / 2);
+          var box = keep(document.createElement('div'));
+          box.className = 'yarn-grab';
+          var bw = hatW * 2, bh = hatH * 3;
+          box.style.left = Math.round(cat.hatLand - bw / 2) + 'px';
+          box.style.top = (edge - bh) + 'px';
+          box.style.width = bw + 'px'; box.style.height = bh + 'px';
+          document.body.appendChild(box);
+          cat.hat.remove();
+          var hatIn = movieSprite('fedora', P, 'yarn-grab-hat', null, RUN_PAL);
+          box.appendChild(hatIn);
+          var arm = document.createElement('div');                    // paw with its arm, pointing up
+          arm.className = 'yarn-arm';
+          var pw = 13 * P;
+          arm.style.width = pw + 'px'; arm.style.height = (pw + bh) + 'px';
+          var pawPic = artDiv('paw', P, 'yarn-arm-paw');
+          arm.appendChild(pawPic);
+          box.appendChild(arm);
+          cat.grab = { box: box, hat: hatIn, arm: arm, bh: bh, bw: bw, hatH: hatH, pw: pw, t0: now, said: false };
+        }
+        if (cat.grab) {
+          var gb = cat.grab, gt = (now - gb.t0) / 1000;
+          var snap = function (v) { return Math.round(v / P) * P; };
+          var ease = function (u) { return 1 - (1 - u) * (1 - u); };
+          var armTop, sink = 0, wig = 0;
+          var reach = gb.bh - gb.hatH * 0.35 - gb.pw * 0.55;          // paw level with the brim
+          if (gt < 0.35) armTop = gb.bh + (reach - gb.bh) * ease(gt / 0.35);
+          else armTop = reach;
+          if (gt >= 0.35 && gt < 0.65) wig = (Math.floor(gt * 20) % 2 ? 1 : -1) * P;   // a tug
+          if (gt >= 0.65) sink = (gb.hatH + gb.pw) * Math.min(1, Math.pow((gt - 0.65) / 0.4, 2));
+          var armX = gb.bw / 2 + gb.hat.w / 2 - gb.pw * 0.55;         // at the end of the brim, beside the hat
+          gb.arm.style.transform = 'translate(' + Math.round(armX + wig) + 'px,' + snap(armTop + sink) + 'px)';
+          gb.hat.style.transform = 'translate(' + Math.round(gb.bw / 2 - gb.hat.w / 2 + wig) + 'px,' + snap(gb.bh - gb.hatH + sink) + 'px)';
+          if (gt >= 0.65 && !gb.said) {
+            gb.said = true;
+            popWord('phew!', cat.hatLand, cat.hatY - cat.h * 0.4);
             playSample('chirp', 0.7);
-          }, 500);
-          setTimeout(function () {
+          }
+          if (gt > 1.2 && !gb.done) {
+            gb.done = true;
+            gb.box.remove();
             foundEgg('yarn');
             keep(movieCard('ESCAPED!', 'the yarn of doom never stood a chance', tapsTotal + ' taps'));
             html.classList.remove('sea-ride');
-          }, 1100);
+          }
         }
         if (pt > 5.5) { finish(); return; }
       } else if (phase === 'squish') {
