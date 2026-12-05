@@ -5588,7 +5588,7 @@
     var beastPic = 'A';
     document.body.appendChild(beast);
     var bState = 'waiting', bx = vw / 2, bGap = 0, lungeAt = 0, lungeT = -1, shove = 0, bFrameAt = 0, bFrame = 0;
-    var bSadAt = 0, bWalkDir = 1, bWalkX = 0, kickAt = 0, yBase = 0.3;
+    var bSadAt = 0, bWalkDir = 1, bWalkX = 0, kickAt = 0, yBase = 0.2;
     var medal = null;
     var x = vw / 2, vx = 0, sy = 0, yOnScreen = vh * 0.1, pose = 'skiS';
     var target = pointerNowX;
@@ -5815,7 +5815,7 @@
         var steer = Math.max(-1, Math.min(1, vx / 500));
         pose = steer < -0.25 ? 'skiL' : steer > 0.25 ? 'skiR' : 'skiS';
         // down the mountain: a little slower while carving hard
-        yBase += ((bState === 'chase' || bState === 'enter' ? 0.44 : 0.3) - yBase) * Math.min(1, dt * 1.2);
+        yBase += ((bState === 'chase' || bState === 'enter' ? 0.34 : 0.2) - yBase) * Math.min(1, dt * 1.2);
         yOnScreen = vh * (0.1 + (yBase - 0.1) * Math.min(1, t / 1.2));
         if (t > 0.6) sy = Math.min(maxScroll, sy + base * (1 - 0.3 * Math.abs(steer)) * Math.min(1, (t - 0.6) / 1.2) * dt);
         window.scrollTo(0, sy);
