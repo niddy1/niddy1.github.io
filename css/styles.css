@@ -1540,8 +1540,8 @@ html.cursor-stolen, html.cursor-stolen * { cursor: none !important; }
 .moto-course { z-index: 1; image-rendering: pixelated; }
 html.moto-cam-on #loop, html.moto-cam-on .last-block { translate: var(--moto-cam, 0px) 0; }
 .blocks::before { transition: opacity 300ms; }
-html.moto-ride .blocks::before, html.ski-ride .blocks::before { opacity: 0; }
-html.ski-ride .blocks { background-image: none; }
+html.moto-ride .blocks::before, html.ski-ride .blocks::before, html.sea-ride .blocks::before { opacity: 0; }
+html.ski-ride .blocks, html.sea-ride .blocks { background-image: none; }
 /* Mookie Knievel: the bands' black right edge would slide along like a pole through the course */
 html.moto-cam-on .blocks { border-right-color: transparent; }
 html.moto-cam-on .blocks::after { border-right-color: transparent; }  /* skiing: the band pictures step aside until the medal */
@@ -1623,3 +1623,80 @@ html.moto-cam-on .blocks { background-image: none; } /* the pinned picture can't
   .egg-pad { --lh: 25px; font-size: 20px; width: min(240px, 64vw); padding-top: 34px; background-position: 0 34px; }
   .egg-title { font-size: 23px; }
 }
+
+/* Deep Dive: the water, the sea life, the diver, bubbles and gold */
+.sea-surface {
+  position: absolute;
+  left: 0; right: 0;
+  height: 12px;
+  z-index: 21;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 12px 0, transparent 9px, #bfe8ff 9.5px, #bfe8ff 11px, transparent 11.5px) 0 0 / 24px 12px repeat-x;
+  animation: sea-surface 1.6s linear infinite;
+}
+@keyframes sea-surface { to { background-position: 24px 0; } }
+.sea-murk {
+  position: fixed;
+  left: 0; right: 0; bottom: 0; top: 0;
+  z-index: 22;
+  pointer-events: none;
+  transition: opacity 700ms;
+}
+.sea-murk.is-fading { opacity: 0; }
+.sea-floor {
+  position: absolute;
+  left: 0; right: 0;
+  z-index: 20;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(90deg, rgba(0,0,0,0.06) 0 6px, transparent 6px 18px),
+    linear-gradient(#d9c08a, #b89a5e);
+  border-top: 4px solid #8f7444;
+}
+.sea-thing {
+  position: absolute;
+  left: 0; top: 0;
+  z-index: 21;
+  pointer-events: none;
+}
+.sea-thing.is-fixed { position: fixed; z-index: 27; }
+.sea-thing.is-glow { z-index: 23; }
+.sea-thing.is-glow .sea-pic { filter: drop-shadow(0 0 6px #e7a6f2) drop-shadow(0 0 12px #b468d1); }
+.sea-boat { z-index: 23; }
+.sea-pic {
+  width: 100%; height: 100%;
+  background-size: 100% 100%;
+  image-rendering: pixelated;
+}
+.sea-pic.is-left { transform: scaleX(-1); }
+.sea-star .sea-pic { animation: sea-star 3s ease-in-out infinite; }
+@keyframes sea-star { 50% { transform: rotate(14deg); } }
+.sea-bubble {
+  position: fixed;
+  z-index: 28;
+  border: 2px solid rgba(220, 245, 255, 0.85);
+  background: rgba(255, 255, 255, 0.15);
+  pointer-events: none;
+  animation: sea-bubble 1.5s ease-out forwards;
+}
+@keyframes sea-bubble {
+  0% { opacity: 0.9; translate: 0 0; }
+  50% { translate: calc(var(--dx) * -1) calc(var(--rise) * 0.5); }
+  100% { opacity: 0; translate: var(--dx) var(--rise); }
+}
+.sea-coin {
+  position: fixed;
+  z-index: 28;
+  background: #ffd23f;
+  box-shadow: inset -2px -2px 0 #c99a1c;
+  pointer-events: none;
+  animation: sea-coin 1.4s cubic-bezier(0.2, 0.7, 0.4, 1) forwards;
+}
+@keyframes sea-coin {
+  0% { translate: 0 0; opacity: 1; }
+  60% { translate: var(--dx) var(--dy); opacity: 1; }
+  100% { translate: var(--dx) calc(var(--dy) + 60px); opacity: 0; }
+}
+.sea-result-list { font-size: clamp(9px, 1.4vw, 12px); line-height: 1.8; color: #bfe8ff; }
+.moto-hint.sea-hint { top: auto; bottom: 14%; }

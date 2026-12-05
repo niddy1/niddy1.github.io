@@ -54,7 +54,8 @@
     thief: 'Stop, Thief!',
     moto: 'Mookie Knievel',
     plane: 'Loop-de-Loop',
-    ski: 'Black Diamond'
+    ski: 'Black Diamond',
+    scuba: 'Deep Dive'
   };
   // Hints, shown in the notepad when you hover a name (tap it on a phone). d = the hint, m = a phone
   // version where the trick is done differently there, desk = needs a keyboard or mouse.
@@ -83,10 +84,11 @@
     thief: { d: 'keep your mouse still. he\u2019s watching it.', desk: true },
     moto: { d: 'vroom vroooom', m: 'vroom vroooom (hold a finger still, then drag it sideways)' },
     plane: { d: 'type what planes do', m: 'draw a quick circle with your finger' },
-    ski: { d: 'click my name at the top a few times', m: 'tap my name at the top a few times' }
+    ski: { d: 'click my name at the top a few times', m: 'tap my name at the top a few times' },
+    scuba: { d: 'type the sport with a tank and fins', m: 'press and hold the Swap colors button' }
   };
   var EGG_TOUCH = !!(window.matchMedia && matchMedia('(hover: none)').matches);
-  var EGG_ORDER = ['konami', 'flyby', 'chirp', 'marathon', 'blessing', 'purr', 'laser', 'rainbow', 'kraven', 'hissy', 'bop', 'scrollmaster', 'gravity', 'nap', 'box', 'keyboard', 'surf', 'roomba', 'hide', 'treats', 'face', 'thief', 'moto', 'plane', 'ski'];
+  var EGG_ORDER = ['konami', 'flyby', 'chirp', 'marathon', 'blessing', 'purr', 'laser', 'rainbow', 'kraven', 'hissy', 'bop', 'scrollmaster', 'gravity', 'nap', 'box', 'keyboard', 'surf', 'roomba', 'hide', 'treats', 'face', 'thief', 'moto', 'plane', 'ski', 'scuba'];
   var eggsFound = {};
   var eggQueue = [];
   var eggBusy = false;
@@ -5982,6 +5984,903 @@
     if (skiTyped === 'ski') { skiTyped = ''; ski(); }
   });
   if (hashHas('ski')) setTimeout(ski, 1000);
+
+  // --- Deep Dive: type "scuba" (or press and hold the Swap colors button on a phone). A boat bobs on
+  // the water near the top of the page with Mookie aboard in a wetsuit, mask, tank and fins; he tips
+  // backward over the side (backside first, like a pro) and dives to the bottom of the site while
+  // the page scrolls. Steer with the mouse or a finger; point lower to dive faster, higher to slow
+  // down and look. The water gets murkier with depth, until only a pool of light round him is clear.
+  // On the way (random every dive, so he never sees everything): schools of fish that scatter,
+  // sharks, a dolphin pod, jellyfish (glowing in the deep), a whale, pufferfish that puff up when he
+  // gets close, starfish and clams on rocky ledges (clams open: bubbles, or a pearl). At the bottom:
+  // sand, seaweed and a treasure chest that bursts open with gold, then a card of what he spotted.
+  var SEA_ART = {
+    diveA: [
+      '.....kck........kck.....',
+      '....kcck........kcck....',
+      '....kccckkkkkkkkccck....',
+      '....kcccddddddddccck....',
+      '...kcccddddddddddccck...',
+      '....kkKKKKKKKKKKKKkk....',
+      '...kKKKwbbbbKwbbbKKKk...',
+      '...kKKKbbbbbKbbbbKKKk...',
+      '....kdKKKKKKKKKKKKdk....',
+      '....kdddccccccccdddkk...',
+      '.....kddccccccccddUUUk..',
+      '......kddccTTTcddkTTTk..',
+      '.......kddcTTTkkkkTTTk..',
+      '.......kkkkkkkkkkkTTTk..',
+      '....kkkXXXXXXXXXXkTTTk..',
+      '...kxxxXXXXXXXXXXxxxTk..',
+      '...kxxxxxxxvvxxxxxxxk...',
+      '...kxxxxxxxvvxxxxxxxk...',
+      '...kxxxxxxxvvxxxxxxxk...',
+      '...kxxxxxxxvvxxxxxxxk...',
+      '...kxxxxxxxvvxxxxxxxk...',
+      '...kxxxxxxxvvxxxxxxxk...',
+      '...kxxxxxxxvvxxxxxxxk.kk',
+      '...kdddxxxxvvxxxxdddkkcc',
+      '...kdddxxxxvvxxxccddkkcc',
+      '....kkkxxxxvvxxxcccckccc',
+      '.......kxxxkkxxxkccccccc',
+      '.......kxxxkkxxxkkkcccck',
+      '.......kxxxkkxxxk..kkcck',
+      '.......kxxxkkxxxk....kk.',
+      '.......kxxFkkxxxk.......',
+      '......kFFFFkkFFFFk......',
+      '......kFFFFkkFFFFk......',
+      '......kFFFFkkFFFFk......',
+      '......kFFFFkkFFQFFk.....',
+      '......kFFFFk.kkkkk......',
+      '.....kFFFFFk............',
+      '....kFFFQFFk............'
+    ],
+    diveB: [
+      '.....kck........kck.....',
+      '....kcck........kcck....',
+      '....kccckkkkkkkkccck....',
+      '....kcccddddddddccck....',
+      '...kcccddddddddddccck...',
+      '....kkKKKKKKKKKKKKkk....',
+      '...kKKKwbbbbKwbbbKKKk...',
+      '...kKKKbbbbbKbbbbKKKk...',
+      '....kdKKKKKKKKKKKKdk....',
+      '....kdddccccccccdddkk...',
+      '.....kddccccccccddUUUk..',
+      '......kddccTTTcddkTTTk..',
+      '.......kddcTTTkkkkTTTk..',
+      '.......kkkkkkkkkkkTTTk..',
+      '....kkkXXXXXXXXXXkTTTk..',
+      '...kxxxXXXXXXXXXXxxxTk..',
+      '...kxxxxxxxvvxxxxxxxk...',
+      '...kxxxxxxxvvxxxxxxxk...',
+      '...kxxxxxxxvvxxxxxxxk...',
+      '...kxxxxxxxvvxxxxxxxk...',
+      '...kxxxxxxxvvxxxxxxxk...',
+      '...kxxxxxxxvvxxxxxxxk...',
+      '...kxxxxxxxvvxxxxxxxk.kk',
+      '...kdddxxxxvvxxxxdddkkcc',
+      '...kdddxxxxvvxxxccddkkcc',
+      '....kkkxxxxvvxxxcccckccc',
+      '.......kxxxkkxxxkccccccc',
+      '.......kxxxkkxxxkkkcccck',
+      '.......kxxxkkxxxk..kkcck',
+      '.......kxxxkkxxxk....kk.',
+      '.......kxxFkkxxxk.......',
+      '......kFFFFkkFFFFk......',
+      '......kFFFFkkFFFFk......',
+      '......kFFFFkkFFFFk......',
+      '.....kFFQFFkkFFFFk......',
+      '......kkkkk.kFFFFk......',
+      '............kFFFFFk.....',
+      '............kFFQFFFk....'
+    ],
+    boat: [
+      '..............................................................',
+      '..............kkkkkkkkk.......................................',
+      '.............knrrrrrrrwk......................................',
+      '.............knrrrrrwwwk......................................',
+      '.............knrrrrwwwrk......................................',
+      '.............knrrwwwwrrk......................................',
+      '.............knrwwwrrrrk......................................',
+      '.............knwwrrrrrrk..............................kkkkkkk.',
+      '.............knkkkkkkkk..............................kGGGGGGGk',
+      '.............knk.....................................kGgggggGk',
+      '.............knk.....................................kGgggggGk',
+      '...kkkkkkkkkkknkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkGgggggGk',
+      '..koooooooooooooooooooooooooooooooooooooooooooooooooooGGGGGGGk',
+      '..kOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOGGGGGGGk',
+      '...kwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwGGkk.',
+      '....kwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwGGk..',
+      '.....kwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwkGGk..',
+      '......krrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrkGGk..',
+      '......krrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrkGGk..',
+      '.......kRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRkkGGk..',
+      '........kRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRkkGGk..',
+      '.........kRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRkkGGkk.',
+      '..........kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkGGGGGk',
+      '.......................................................kGGGGGk',
+      '........................................................kkkkk.',
+      '..............................................................'
+    ],
+    shark: [
+      '......................kggk....................',
+      '.....................kgggk....................',
+      'k...................kgggggk...................',
+      'gk.........kkkkkkkkkggggggkkkkkkk.............',
+      'gGk....kkkkggggggggggggggggggggggkkkk.........',
+      'gGGk.kkggggggggggggggggggggggggggggggkk.......',
+      'ggGkkggggggggggggggggggggggggggggggwgggk......',
+      'ggGGgggggggggggggggggggggggggggggggeegggk.....',
+      'ggGGGggggggggggggggggggggggggGGGgggggggggk....',
+      'gggggggggggggggggggggggggggggggggggggggggk....',
+      'gggkgggghhhhhhhhhhhhhhhhhhhhhhGGGhhhhhggkk....',
+      'gggkkggghhhhhhhhhhhhhhhhhhhhhhhhhhhhwheeeek...',
+      'ggk..kkggghhhhhhhhhhhhhhhhhhhhhhhheeeekkkk....',
+      'gk.....kkkkgggghhhhhGGGGGhhhhhhggkkkkk........',
+      'gk.........kkkkkkkkkGGGGkkkkkkkkk.............',
+      'k.................kGGGkk......................',
+      '..................kGGk........................',
+      '...................kk.........................'
+    ],
+    jellyA: [
+      '....JJJJJJJJ....',
+      '...JjjjjjjjjJ...',
+      '..JjjiiiiiijjJ..',
+      '.JjjiiiiiiiijjJ.',
+      'JjjjiiiiiiiijjjJ',
+      'JjjjjieiiiejjjjJ',
+      'JjjjjjjjjjjjjjjJ',
+      'JjjjjjjjjjjjjjjJ',
+      '.JJJJJJJJJJJJJJJ',
+      '.JJJJJJJJJJJJJJJ',
+      '..JjJJjJ.JjJJjJ.',
+      '..JjJ.JjJJjJJjJ.',
+      '...JJ..J.JJ.JJ..',
+      '...JjJJjJjJJjJ..',
+      '...JjJjJJjJjJ...',
+      '...JJJJ.JJ.J....',
+      '..JjJjJJjJJjJ...',
+      '.JjJJjJJjJJjJ...',
+      '..J..J..JJ.JJJ..',
+      '.JjJJjJ.JjJ.JjJ.',
+      '.JjJ.JjJ.JjJJjJ.',
+      '..JJ..JJ..J..J..',
+      '................',
+      '................'
+    ],
+    jellyB: [
+      '....JJJJJJJJ....',
+      '...JjjjjjjjjJ...',
+      '..JjjiiiiiijjJ..',
+      '.JjjiiiiiiiijjJ.',
+      'JjjjiiiiiiiijjjJ',
+      'JjjjjieiiiejjjjJ',
+      'JjjjjjjjjjjjjjjJ',
+      'JjjjjjjjjjjjjjjJ',
+      '.JJJJJJJJJJJJJJJ',
+      '.JJJJJJJJJJJJJJJ',
+      '...JjJJjJJjJjJ..',
+      '...JjJJjJjJJjJ..',
+      '...JJ.JJJJ.JJ...',
+      '..JjJJjJjJJjJ...',
+      '..JjJjJJjJJjJ...',
+      '..JJ.J..J..JJ...',
+      '.JjJJjJJjJ.JjJ..',
+      '.JjJJjJ.JjJ.JjJ.',
+      '..JJ.JJJ.JJ..J..',
+      '..JjJ.JjJJjJJjJ.',
+      '...JjJJjJJjJJjJ.',
+      '....J..J..J.JJ..',
+      '................',
+      '................'
+    ],
+    whale: [
+      '....................................................................................',
+      '....................................................................................',
+      '....................................................................................',
+      '....................................................................................',
+      '.................................KKKKKKKKKKKKKKKKKK.....KK..........................',
+      '..........................KKKKKKKBBBBBBBBBBBBBBBBBBKKKKKNNK.........................',
+      'K.....................KKKKBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBNNKKKK......................',
+      'BK.................KKKBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBKKK...................',
+      'BBK.............KKKBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBKKK................',
+      'KBBK..........KKBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBKK..............',
+      'KBBBK........KBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBK.............',
+      '.KBBBK.....KKBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBKK...........',
+      '.KBBBBK...KBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBK..........',
+      '.KBBBBBK.KBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBK.........',
+      '..KBBBBBKBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBwBBBBBBBBK........',
+      '..KBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBeeBBBBBBBK........',
+      '..KBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBK.......',
+      '...KBKKKBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBK.......',
+      '...KBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBK.......',
+      '..KBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBNNNNBK.......',
+      '..KBBBBKKBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBNNNNNNNBBBK........',
+      '..KBBBK.KBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBNNNNBBBBBBBBBK........',
+      '.KBBBK...KBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBK.........',
+      '.KBBBK....KBBBBBBllllllllllllllllllllllllllllllllllllllllllllllllllllllBBK..........',
+      '.KBBK......KKBBBllllllllllllllllllllllllllllllllllllllllllllllllllllllllK...........',
+      'KBBK.........KBBllllllllllllllllllllllllllllllllllllllllllllllllllllllllK...........',
+      'KBK...........KKBlllNllNllNllNllNllNllNllNllNllNllNllNllNllNllNllNlllllK............',
+      'BK..............KKKlllllllllllllllllllllNNNNNNNNNNNllllllllllllllllllKK.............',
+      'BK.................KNllNllNllNllNllNllNNNNNNNNNNllNllNllNllNllNllNlKK...............',
+      'K...................KKKKKlllllllllllllNNNNNNNNlllllllllllllllllKKKK.................',
+      '.........................KKKKKKKKlllllNNNNNllllllllllllKKKKKKKK.....................',
+      '.................................KKKKNNNNKKKKKKKKKKKKKK.............................',
+      '....................................KNKKK...........................................',
+      '.....................................K..............................................'
+    ],
+    starfish: [
+      '......kssk.....',
+      '......kssk.....',
+      '......kssk.....',
+      '......kssk.....',
+      '.kkk.kkssk..kkk',
+      'kssskssssskksss',
+      'ksssssssssyssss',
+      '.kkssssyssssskk',
+      '...kkssssskkk..',
+      '....kysssssk...',
+      '...kssssssssk..',
+      '...kssskksssk..',
+      '..ksssk..ksssk.',
+      '..ksssk..ksssk.',
+      '...kkk....kkk..'
+    ],
+    puffer: [
+      '..........kYk.......',
+      '.........kYYk.......',
+      '......kkkYYYYk......',
+      '....kkyyyyyYYk......',
+      '...kyyyyyyyyyyk.....',
+      'k.kyyyyyYyyyywyk....',
+      'YkyyyyYyyyyyyeyyk...',
+      'YYyyyyyyyyYyyyyykk..',
+      'YYyyyyyyyyyyyyyySSk.',
+      'YkyyyYyyyyyyyyyySSk.',
+      'k.kttttttttttttkkk..',
+      '...kttttttttttk.....',
+      '....kkyyyyyykk......',
+      '......kkkkkk........',
+      '....................',
+      '....................'
+    ],
+    puffed: [
+      '............kYk...........',
+      '.......k....kYk....k......',
+      '......kYk.kkkYkk..kYk.....',
+      '......kYkkyyyYyykkYYk.....',
+      '......kkYyyyyyyyyyYk......',
+      '.....kyyyyyyyyyyyyyyk.....',
+      '..kkkyyyyyyyyyyyyyyyyk.kk.',
+      '.kYYkyyyyyyyyyyyyyyyykkYYk',
+      '..kYYyyyyyyyyyyyyyyyyyYkk.',
+      '...kyyyyywyyyyyyywyyyyk...',
+      '..kyyyyyyeyyyyyyyeyyyyyk..',
+      '..kyyyyyyyyyyyyyyyyyyyyk..',
+      'kkkyyyyyyyyyyyyyyyyyyyykkk',
+      'YYYYyyyyyyyyyyyyyyyyyyyYYY',
+      'kkkyyyyyyyyyyyyyyyyyyyykkk',
+      '..kyyttttttttttttttttyyk..',
+      '...kytttttttSSSttttttyk...',
+      '...kytttttttSSSttttttykk..',
+      '..kYYyttttttttttttttykYYk.',
+      '.kYYkyyttttttttttttyykkYYk',
+      '..kk.kyyyyttttttyyyyk..kk.',
+      '......kkyyyyyyyyyykk......',
+      '.......kYkyyyyyykkYk......',
+      '......kYYkkkkYkk.kYYk.....',
+      '......kYk...kYk...kYk.....',
+      '.......k....kYk....k......'
+    ],
+    dolphin: [
+      '.................kNNk...................',
+      '.................kNNk...................',
+      '................kNNNNk..................',
+      'k...........kkkkkNNNNNkkkk..............',
+      'Nk......kkkkNNNNNNNNNNNNNNkkkk..........',
+      'NNk...kkNNNNNNNNNNNNNNNNNNNNNNkk........',
+      'NNNk.kNNNNNNNNNNNNNNNNNNNNNNNNwNk.......',
+      'NNNNkNNNNNNNNNNNNNNNNNNNNNNNNNeNNk......',
+      'NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNkkkkk.',
+      'NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNk',
+      'NNNNkNNNllllllllllllllllllllllllNNNNNNNk',
+      'NNNk.kNNllllllllllllllllllllllllklllllk.',
+      'NNk...kkNNllllllllllllllllllllkk.kkkkk..',
+      'Nk......kkkkNNNNNNBBBBNNNNkkkk..........',
+      'k...........kkkkkBBBBkkkkk..............',
+      '................kBBkk...................',
+      '...............kBBk.....................',
+      '................kk......................'
+    ],
+    fish: [
+      'k.kkkkkk.',
+      'Skssssssk',
+      'SSsssssek',
+      'SSssssssk',
+      'Skssssssk',
+      'k.kkkkkk.'
+    ],
+    clam: [
+      '..................',
+      '..................',
+      '..................',
+      '..................',
+      '..................',
+      '...kkkkkkkkkkkk...',
+      '..kaaaaaaaaaaaak..',
+      '.kaaaaaaaaaaaaaak.',
+      'kaaAaaAaaAaaAaaAak',
+      'kaaaaaaaaaaaaaaaak',
+      'kaaaaaaaaaaaaaaaak',
+      '.kaAaaAaaAaaAaaAk.',
+      '..kaaaaaaaaaaaak..',
+      '...kkaaaaaaaakk...'
+    ],
+    clamOpen: [
+      '...kkkkkkkkkkkk...',
+      '..kaaaaaaaaaaaak..',
+      '.kaAaaAaaAaaAaaAk.',
+      'kaaaaaaaaaaaaaaaak',
+      'kaaaaaaaaaaaaaaaak',
+      '.kkkkkkkkkkkkkkkk.',
+      '..................',
+      '..................',
+      '..kkkkkkkkkkkkkkk.',
+      '.kpppppppppppppppk',
+      'kapppppppppppppppk',
+      'kaaaaaaaaaaaaaaaak',
+      '.kaAaaAaaAaaAaaAk.',
+      '..kkkaaaaaaaakkk..'
+    ],
+    clamPearl: [
+      '...kkkkkkkkkkkk...',
+      '..kaaaaaaaaaaaak..',
+      '.kaAaaAaaAaaAaaAk.',
+      'kaaaaaaaaaaaaaaaak',
+      'kaaaaaaaaaaaaaaaak',
+      '.kkkkkkkkkkkkkkkk.',
+      '.......kPPk.......',
+      '......kPwPPk......',
+      '..kkkkkPPPPkkkkkk.',
+      '.kppppppPPpppppppk',
+      'kapppppppppppppppk',
+      'kaaaaaaaaaaaaaaaak',
+      '.kaAaaAaaAaaAaaAk.',
+      '..kkkaaaaaaaakkk..'
+    ],
+    ledge: [
+      '........kkzZk......kzZkkkkk......kkzZk......',
+      'kk.....kGGGgk......kGkGgGzZk....kGGkGk......',
+      'zZk..kkkGGgGGk.kk.kGGGgGGGk...kkGGgGGGk.kk.k',
+      'kgkkkzZGGgGGGgkzZkGGGgGGGgGk.kzZGgGGGgGkzZkG',
+      'gGGGgGGGgGGGgGkGgGGGgGGGgGGGkGGGgGGGgGGGgGkG',
+      'GGGgGGGgGGGgGGGgGGGgGGGgGGGgGGGgGGGgGGGgGGGg',
+      'GGgGGGgGGGgGGGgGGGgGGGgGGGgGGGgGGGgGGGgGGGgG',
+      'GgGGGgGGGgGGGgGGGgGGGgGGGgGGGgGGGgGGGgGGGgGG',
+      'gGGGgGGGgGGGgGGGgGGGgGGGgGGGgGGGgGGGgGGGgGGG',
+      'GGGgGGGgGGGgGGGgGGGgGGGgGGGgGGGgGGGgGGGgGGGg',
+      'GGgGGGgGGGgGGGgGGGgGGGgGGGgGGGgGGGgGGGgGGGgG',
+      'GgGGGgGGGgGGGgGGGgGGGgGGGgGGGgGGGgGGGgGGGgGG'
+    ],
+    chest: [
+      '..............................',
+      '..............................',
+      '..............................',
+      '..............................',
+      '..............................',
+      '..............................',
+      '..............................',
+      '.........kkkkkkkkkkkk.........',
+      '......kkkooooooooooookkk......',
+      '....kkooooooouuuuoooooookk....',
+      '..kkooooooooouuuuoooooooookk..',
+      '.kOOOOOOOOOOOuuuuOOOOOOOOOOOk.',
+      '.kOOOOOOOOOOOuuuuOOOOOOOOOOOk.',
+      '.kOOOOOOOOOOOuuuuOOOOOOOOOOOk.',
+      '.kooOOooooooooooooooooooOOook.',
+      '.kooOOooooooooooooooooooOOook.',
+      '.kooOOooooooouuuuoooooooOOook.',
+      '.kuuOOuuuuuuuuuuuuuuuuuuOOuuk.',
+      '.kuuOOuuuuuuuuKKuuuuuuuuOOuuk.',
+      '.kooOOooooooouuuuoooooooOOook.',
+      '.kooOOooooooouuuuoooooooOOook.',
+      '.kooOOooooooooooooooooooOOook.',
+      '.kooOOooooooooooooooooooOOook.',
+      '.kuuOOuuuuuuuuuuuuuuuuuuOOuuk.',
+      '.kuuOOuuuuuuuuuuuuuuuuuuOOuuk.',
+      '.kooOOooooooooooooooooooOOook.'
+    ],
+    chestOpen: [
+      '..kkOOOOOOOOOOOOOOOOOOOOOOkk..',
+      '.kooooooooooooooooooooooooook.',
+      '.kooooooooooooooooooooooooook.',
+      '.kooooooooooooooooooooooooook.',
+      '.kOOOOOOOOOOOOOOOOOOOOOOOOOOk.',
+      '.kOOOOOOOOOOOOOOOOOOOOOOOOOOk.',
+      '..kkkkkkkkkkkkkkkkkvvkkkkkkk..',
+      '.......krrkkkkkkkkvvvvk.......',
+      '......krrrryYyyyyyvvvvkk......',
+      '....kkyrrrryyywyyyYvvyyykk....',
+      '...kyyyYrryyyyyyyyyyyyyyyyk...',
+      '..kyyyyyyyyyyyyyYyyyyyYyyyyk..',
+      '..kyyyyyyyYyyyyyyyyyyyyyyyyk..',
+      '.koyyyyyyyyyyyyyyyyyyyyyyyyok.',
+      '.kooOOooooooooooooooooooOOook.',
+      '.kooOOooooooooooooooooooOOook.',
+      '.kooOOooooooouuuuoooooooOOook.',
+      '.kuuOOuuuuuuuuuuuuuuuuuuOOuuk.',
+      '.kuuOOuuuuuuuuKKuuuuuuuuOOuuk.',
+      '.kooOOooooooouuuuoooooooOOook.',
+      '.kooOOooooooouuuuoooooooOOook.',
+      '.kooOOooooooooooooooooooOOook.',
+      '.kooOOooooooooooooooooooOOook.',
+      '.kuuOOuuuuuuuuuuuuuuuuuuOOuuk.',
+      '.kuuOOuuuuuuuuuuuuuuuuuuOOuuk.',
+      '.kooOOooooooooooooooooooOOook.'
+    ],
+    weedA: [
+      '...KzzK...',
+      '....KzZK..',
+      '....KzZKK.',
+      '.....KzZzK',
+      '.....KzzK.',
+      '.....KzZK.',
+      '.....KzZK.',
+      '....KzZK..',
+      '....KzzK..',
+      '...KzZzK..',
+      '..KzZKK...',
+      '..KzZK....',
+      '.KzzK.....',
+      '.KzZK.....',
+      '.KzZK.....',
+      '.KzZzK....',
+      '..KzzK....',
+      '..KzZK....',
+      '...KzZK...',
+      '....KzZK..',
+      '....KzzKK.',
+      '.....KzZzK',
+      '.....KzZK.',
+      '.....KzZK.',
+      '.....KzzK.',
+      '....KzZK..',
+      '....KzZK..',
+      '...KzZzK..',
+      '..KzzKK...',
+      '..KzZK....'
+    ],
+    weedB: [
+      '.....KzzK.',
+      '.....KzZK.',
+      '.....KzZK.',
+      '....KzZzK.',
+      '...KzzKK..',
+      '...KzZK...',
+      '..KzZK....',
+      '..KzZK....',
+      '.KzzK.....',
+      '.KzZzK....',
+      '.KzZK.....',
+      '.KzZK.....',
+      '..KzzK....',
+      '...KzZK...',
+      '...KzZKK..',
+      '....KzZzK.',
+      '....KzzK..',
+      '.....KzZK.',
+      '.....KzZK.',
+      '.....KzZK.',
+      '.....KzzK.',
+      '....KzZzK.',
+      '...KzZKK..',
+      '...KzZK...',
+      '..KzzK....',
+      '..KzZK....',
+      '.KzZK.....',
+      '.KzZzK....',
+      '.KzzK.....',
+      '.KzZK.....'
+    ]
+  };
+  var SEA_PAL = { k: '#141820', K: '#0b0d12', d: '#c0b19a', m: '#816d52', c: '#422907', D: '#553f1f', b: '#6dc7de', w: '#ffffff', W: '#d9e2ea', x: '#1d2733', X: '#33465c', v: '#19a7c9', T: '#f2a516', U: '#b77408', F: '#ffd23f', Q: '#c99a1c', p: '#e88aa8', r: '#d8263a', R: '#9c1626', o: '#c8925a', O: '#9a6a3a', q: '#e2b27a', n: '#6e4421', g: '#8a96a8', G: '#5d6878', h: '#dfe6ee', e: '#141820', j: '#e7a6f2', J: '#b468d1', i: '#f7d6ff', B: '#3b6fb6', N: '#28508a', l: '#a9c8ee', s: '#f07a2e', S: '#c2531b', y: '#f6c94a', Y: '#d49a1c', t: '#e9ddb0', z: '#5b8f3a', Z: '#3e6b27', a: '#7c6a5a', A: '#57493c', P: '#f7f3ee', u: '#d6a62e', E: '#8f2a1f' };
+  var FISH_COATS = [{ s: '#f07a2e', S: '#c2531b' }, { s: '#4fd1e8', S: '#1f8fb0' }, { s: '#f6c94a', S: '#c99a1c' }, { s: '#ef6aa8', S: '#b83b78' }];
+  var seaCache = {};
+  function seaUrl(name, coat) {
+    var key = name + (coat || '');
+    if (!seaCache[key]) {
+      var pal = SEA_PAL;
+      if (coat !== undefined) { pal = {}; for (var k in SEA_PAL) pal[k] = SEA_PAL[k]; for (var k2 in FISH_COATS[coat]) pal[k2] = FISH_COATS[coat][k2]; }
+      seaCache[key] = pixelUrl(SEA_ART[name], pal);
+    }
+    return seaCache[key];
+  }
+  function seaSize(name, P) { return [SEA_ART[name][0].length * P, SEA_ART[name].length * P]; }
+  // a sea thing: the outer box only moves; the picture inside can flip or turn
+  function seaThing(name, P, cls, fixed) {
+    var o = document.createElement('div');
+    o.className = 'sea-thing ' + (cls || '') + (fixed ? ' is-fixed' : '');
+    o.setAttribute('aria-hidden', 'true');
+    var pic = document.createElement('div');
+    pic.className = 'sea-pic';
+    o.appendChild(pic);
+    o.pic = pic;
+    setSeaArt(o, name, P);
+    return o;
+  }
+  function setSeaArt(o, name, P, coat) {
+    var sz = seaSize(name, P);
+    o.w = sz[0]; o.h = sz[1]; o.art = name;
+    o.style.width = sz[0] + 'px'; o.style.height = sz[1] + 'px';
+    o.pic.style.backgroundImage = 'url(' + seaUrl(name, coat) + ')';
+  }
+  function placeThing(o, x, y) { o.style.transform = 'translate(' + Math.round(x - o.w / 2) + 'px,' + Math.round(y - o.h / 2) + 'px)'; }
+  var SEA_KINDS = { shark: 'shark', dolphin: 'dolphins', whale: 'whale', jelly: 'jellyfish', puffer: 'pufferfish', star: 'starfish', school: 'a school of fish', clam: 'clams' };
+  var diving = false;
+  function scuba() {
+    if (diving || !claimMookie('scuba')) return;
+    diving = true;
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var P = artPx(), DP = P >= 6 ? 4 : 2;                             // the diver's a bit smaller, to fit in the boat
+    var html = document.documentElement;
+    var oldBehavior = html.style.scrollBehavior;
+    html.style.scrollBehavior = 'auto';
+    window.scrollTo(0, 0);
+    var maxScroll = Math.max(0, html.scrollHeight - vh);
+    var pageH = maxScroll + vh;
+    html.classList.add('sea-ride');
+    try { if (document.fonts) document.fonts.load('20px "Press Start 2P"'); } catch (err) {}
+    var made = [];
+    var add = function (n) { document.body.appendChild(n); made.push(n); return n; };
+    var surfY = Math.round(vh * 0.42);
+    var floorH = Math.round(Math.min(vh * 0.2, 160));
+    var floorTop = pageH - floorH;
+
+    // the water: a wavy surface line in the page, and a murk layer over the screen below it
+    var surf = add(document.createElement('div'));
+    surf.className = 'sea-surface';
+    surf.style.top = (surfY - 6) + 'px';
+    var murk = add(document.createElement('div'));
+    murk.className = 'sea-murk';
+    var floor = add(document.createElement('div'));
+    floor.className = 'sea-floor';
+    floor.style.top = floorTop + 'px';
+    floor.style.height = floorH + 'px';
+
+    // everything that lives down there (random every dive)
+    var things = [], spotted = {}, pearls = 0;
+    var span = floorTop - surfY - vh * 0.9;
+    var at = function (a, b) { return surfY + vh * 0.6 + span * (a + Math.random() * (b - a)); };
+    var rnd = function (a, b) { return a + Math.random() * (b - a); };
+    var depthOf = function (y) { return Math.max(0, Math.min(1, (y - surfY) / (floorTop - surfY))); };
+    var spawn = function (kind, name, x, y, extra) {
+      var o = seaThing(name, P, 'sea-' + kind);
+      var d = depthOf(y);
+      if (kind === 'jelly' && d > 0.5) o.classList.add('is-glow');   // deep jellies glow, over the murk
+      else o.pic.style.filter = 'brightness(' + (1 - d * 0.35).toFixed(2) + ')';
+      add(o);
+      var t = { kind: kind, o: o, x: x, y: y, x0: x, y0: y, t0: Math.random() * 10, state: 'idle', dir: 1 };
+      for (var k in extra || {}) t[k] = extra[k];
+      placeThing(o, x, y);
+      things.push(t);
+      return t;
+    };
+    var count = function (p, a, b) { return Math.random() < p ? a + Math.floor(Math.random() * (b - a + 1)) : 0; };
+    var i, n;
+    for (i = count(0.9, 1, 3); i > 0; i--) {                         // schools of little fish
+      var sx = rnd(vw * 0.2, vw * 0.8), syy = at(0, 0.75), coat = Math.floor(Math.random() * FISH_COATS.length);
+      var dirS = Math.random() < 0.5 ? -1 : 1, fishes = [];
+      for (n = 0; n < 10 + Math.floor(Math.random() * 8); n++) {
+        var f = seaThing('fish', P, 'sea-fish');
+        setSeaArt(f, 'fish', P, coat);
+        if (dirS < 0) f.pic.classList.add('is-left');
+        f.pic.style.filter = 'brightness(' + (1 - depthOf(syy) * 0.35).toFixed(2) + ')';
+        add(f);
+        fishes.push({ o: f, ox: rnd(-1, 1) * P * 22, oy: rnd(-1, 1) * P * 12, ph: Math.random() * 6, vx: 0, vy: 0 });
+      }
+      things.push({ kind: 'school', x: sx, y: syy, dir: dirS, fishes: fishes, state: 'idle', t0: 0 });
+    }
+    for (i = count(0.7, 1, 2); i > 0; i--) spawn('shark', 'shark', -999, at(0.2, 0.8), { state: 'wait' });
+    if (Math.random() < 0.65) {                                       // a pod of dolphins, up in the shallows
+      var dy0 = at(0, 0.3), podDir = Math.random() < 0.5 ? -1 : 1;
+      for (n = 0; n < 2 + Math.floor(Math.random() * 2); n++) spawn('dolphin', 'dolphin', -999, dy0 + rnd(-1, 1) * P * 14, { state: 'wait', dir: podDir, lag: n * 0.35 });
+    }
+    if (Math.random() < 0.6) spawn('whale', 'whale', -999, at(0.6, 0.85), { state: 'wait' });
+    for (i = count(0.85, 2, 6); i > 0; i--) spawn('jelly', 'jellyA', rnd(vw * 0.1, vw * 0.9), at(0, 1));
+    for (i = count(0.8, 1, 3); i > 0; i--) spawn('puffer', 'puffer', rnd(vw * 0.15, vw * 0.85), at(0, 0.9));
+    // rocky ledges at the sides, with a starfish and/or a clam on top
+    var ledges = 2 + Math.floor(Math.random() * 3);
+    for (i = 0; i < ledges; i++) {
+      var left = i % 2 === 0, ly = at(i / ledges, (i + 0.8) / ledges);
+      var lsz = seaSize('ledge', P), lx = left ? lsz[0] / 2 - P * 4 : vw - lsz[0] / 2 + P * 4;
+      spawn('ledge', 'ledge', lx, ly);
+      if (Math.random() < 0.6) spawn('star', 'starfish', lx + (left ? 1 : -1) * lsz[0] * 0.25, ly - lsz[1] * 0.45 - seaSize('starfish', P)[1] * 0.35);
+      if (Math.random() < 0.6) spawn('clam', 'clam', lx - (left ? 1 : -1) * lsz[0] * 0.05, ly - lsz[1] * 0.35 - seaSize('clam', P)[1] * 0.35);
+    }
+    // the sea floor: seaweed, a clam or two, a starfish, and the treasure chest
+    var chestX = rnd(vw * 0.35, vw * 0.65);
+    for (i = 0; i < Math.max(4, Math.round(vw / 140)); i++) {
+      var wx = rnd(vw * 0.03, vw * 0.97);
+      if (Math.abs(wx - chestX) < P * 22) continue;
+      spawn('weed', 'weedA', wx, floorTop + P * 4 - seaSize('weedA', P)[1] / 2 + rnd(0, P * 6));
+    }
+    for (i = count(0.8, 1, 2); i > 0; i--) spawn('clam', 'clam', rnd(vw * 0.1, vw * 0.9), floorTop + P * 6);
+    for (i = count(0.6, 1, 2); i > 0; i--) spawn('star', 'starfish', rnd(vw * 0.08, vw * 0.92), floorTop + P * 8);
+    var chest = spawn('chest', 'chest', chestX, floorTop + P * 6 - seaSize('chest', P)[1] / 2 + P * 4);
+
+    // the boat, and Mookie aboard
+    var boat = seaThing('boat', P, 'sea-boat');
+    add(boat);
+    var boatX = -boat.w, boatTo = vw * 0.5;
+    var boatY = surfY - boat.h * 0.38;
+    var diver = seaThing('diveA', DP, 'sea-diver', true);
+    add(diver);
+    var mx = 0, my = 0, rot = 0, tilt = 0, vxM = 0;                  // his centre on screen, his turn
+    var py = 0;                                                       // ...and his depth in the page
+    var target = pointerNowX, targetY = null;
+    var sy = 0, phase = 'boat', t0 = performance.now(), last = t0, phaseAt = t0;
+    var kickAt = 0, kick = 0, bubbleAt = 0, depthHud = null, hint = null, card = null;
+    var base = Math.max(220, Math.min(900, maxScroll / 38));          // the whole site in about 40 seconds
+    var onMove = function (e) { target = e.clientX; targetY = e.clientY; };
+    var onTouch = function (e) { if (e.touches.length) { target = e.touches[0].clientX; targetY = e.touches[0].clientY; } };
+    var onEnd = function () { targetY = null; };
+    var onKey = function (e) { if ((e.key === 'Escape' || e.key === 'Esc') && phase !== 'up' && phase !== 'gone') { phase = 'up'; phaseAt = performance.now(); } };
+    document.addEventListener('mousemove', onMove, { passive: true });
+    document.addEventListener('touchstart', onTouch, { passive: true });
+    document.addEventListener('touchmove', onTouch, { passive: true });
+    document.addEventListener('touchend', onEnd, { passive: true });
+    window.addEventListener('keydown', onKey, true);
+    sampleEl('applause');
+
+    var bubble = function (x, y, big) {
+      var b = document.createElement('div');
+      b.className = 'sea-bubble';
+      b.setAttribute('aria-hidden', 'true');
+      var s = Math.round((big ? 2.5 : 1.4 + Math.random()) * P);
+      b.style.width = b.style.height = s + 'px';
+      b.style.left = Math.round(x - s / 2) + 'px';
+      b.style.top = Math.round(y - s / 2) + 'px';
+      b.style.setProperty('--dx', Math.round((Math.random() - 0.5) * 30) + 'px');
+      b.style.setProperty('--rise', Math.round(-(80 + Math.random() * 120)) + 'px');
+      document.body.appendChild(b);
+      setTimeout(function () { b.remove(); }, 1500);
+    };
+    var finish = function () {
+      made.forEach(function (n) { n.remove(); });
+      document.removeEventListener('mousemove', onMove);
+      document.removeEventListener('touchstart', onTouch);
+      document.removeEventListener('touchmove', onTouch);
+      document.removeEventListener('touchend', onEnd);
+      window.removeEventListener('keydown', onKey, true);
+      html.classList.remove('sea-ride');
+      html.style.scrollBehavior = oldBehavior;
+      diving = false;
+      releaseMookie('scuba');
+    };
+    var openChest = function () {
+      setSeaArt(chest.o, 'chestOpen', P);
+      var cx = chest.x, cy = chest.y - sy;
+      for (var c = 0; c < 22; c++) {                                  // gold everywhere
+        var coin = document.createElement('div');
+        coin.className = 'sea-coin';
+        coin.setAttribute('aria-hidden', 'true');
+        coin.style.width = coin.style.height = (P * 2) + 'px';
+        coin.style.left = Math.round(cx) + 'px';
+        coin.style.top = Math.round(cy - chest.o.h * 0.2) + 'px';
+        coin.style.setProperty('--dx', Math.round((Math.random() - 0.5) * 260) + 'px');
+        coin.style.setProperty('--dy', Math.round(-(90 + Math.random() * 180)) + 'px');
+        coin.style.animationDelay = Math.round(c * 25) + 'ms';
+        add(coin);
+      }
+      playSample('chirp', 0.8);
+      playSample('applause', 0.25);
+      popWord('TREASURE!', cx, cy - chest.o.h - 20);
+      foundEgg('scuba');
+      // what he saw on the way down
+      var seen = Object.keys(SEA_KINDS).filter(function (k) { return spotted[k]; });
+      card = add(document.createElement('div'));
+      card.className = 'ski-result sea-result';
+      card.setAttribute('role', 'status');
+      card.innerHTML = '<div class="ski-result-score">DEEP DIVE: spotted ' + seen.length + ' of ' + Object.keys(SEA_KINDS).length + '</div>' +
+        '<div class="sea-result-list">' + (seen.length ? seen.map(function (k) { return SEA_KINDS[k]; }).join(' · ') : 'just a lot of water') + '</div>' +
+        '<div class="ski-result-medal">' + (pearls ? pearls + (pearls > 1 ? ' pearls' : ' pearl') + ' found' : 'no pearls this time') + ' · treasure found!</div>';
+    };
+    var tick = function (now) {
+      var dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      var pt = (now - phaseAt) / 1000;
+      if (phase === 'boat') {
+        // the boat putters in and bobs; Mookie stands on the side, then tips backward into the water
+        boatX += (boatTo - boatX) * Math.min(1, dt * 2.2);
+        var bob = Math.sin(now / 380) * P * 1.2;
+        placeThing(boat, boatX, boatY + bob);
+        mx = boatX - boat.w * 0.36; my = boatY + bob - boat.h * 0.02 - diver.h / 2;
+        rot = 0;
+        if (pt > 1.4 && !boat.said) {                                  // his motto, in a speech bubble
+          boat.said = true;
+          var q = add(document.createElement('div'));
+          q.className = 'beast-quip';
+          q.textContent = 'If I can\u2019t scuba, then what\u2019s this all been about?';
+          q.style.left = Math.round(Math.max(vw * 0.3, Math.min(vw * 0.7, mx + diver.w))) + 'px';
+          q.style.top = Math.round(Math.max(8, my - diver.h * 1.25)) + 'px';
+          setTimeout(function () { q.remove(); }, 3300);
+        }
+        if (pt > 5) { phase = 'roll'; phaseAt = now; diver.rx = mx; diver.ry = my; }
+      } else if (phase === 'roll') {
+        var u = Math.min(1, pt / 0.75);
+        placeThing(boat, boatX, boatY + Math.sin(now / 380) * P * 1.2);
+        rot = -200 * u;                                               // backward, backside first
+        mx = diver.rx - u * boat.w * 0.22;
+        my = diver.ry - Math.sin(u * Math.PI) * diver.h * 0.35 + u * u * (surfY + diver.h * 0.3 - diver.ry);
+        if (u >= 1) {
+          phase = 'dive'; phaseAt = now; py = my; target = mx;
+          playCatSound(buildThud, 0.3);
+          popWord('SPLASH!', mx, surfY - 40);
+          for (var s2 = 0; s2 < 16; s2++) dustPuff(mx + (Math.random() - 0.5) * diver.w, surfY, (Math.random() - 0.5) * 200, -(80 + Math.random() * 160), 700, P * (3 + Math.random() * 3), true);
+          for (var b2 = 0; b2 < 10; b2++) bubble(mx + (Math.random() - 0.5) * diver.w, surfY + diver.h * 0.4 + Math.random() * diver.h * 0.5, true);
+          hint = add(document.createElement('div'));
+          hint.className = 'moto-hint is-on sea-hint';
+          hint.innerHTML = (window.matchMedia && matchMedia('(hover: none)').matches) ? 'DRAG TO STEER<br>LOWER = DIVE FASTER' : 'STEER WITH THE MOUSE<br>POINT LOWER TO DIVE FASTER';
+          depthHud = add(document.createElement('div'));
+          depthHud.className = 'ski-hud';
+          depthHud.setAttribute('role', 'status');
+        }
+      } else if (phase === 'dive' || phase === 'chest') {
+        if (hint && pt > 5) { hint.remove(); hint = null; }
+        // he swims after the pointer (floaty, not snappy); lower pointer = faster
+        var sxNow = mx;
+        if (phase === 'chest') target = chestX - diver.w * 0.9;
+        mx += (target - mx) * Math.min(1, dt * 3.5);
+        mx = Math.max(diver.w * 0.5, Math.min(vw - diver.w * 0.5, mx));
+        vxM += ((mx - sxNow) / Math.max(dt, 0.001) - vxM) * Math.min(1, dt * 8);
+        tilt = Math.max(-25, Math.min(25, -vxM / 14));
+        var screenY = py - sy;
+        var mult = targetY === null || phase === 'chest' ? 1 : Math.max(0.3, Math.min(2.5, 1 + (targetY - screenY) / (vh * 0.3)));
+        var floorY = floorTop - diver.h * 0.55;
+        py = Math.min(floorY, py + base * mult * Math.min(1, pt / 1.5) * dt);
+        sy = Math.max(0, Math.min(maxScroll, py - vh * 0.32));
+        window.scrollTo(0, sy);
+        my = py - sy;
+        rot = phase === 'chest' ? rot + (0 - rot) * Math.min(1, dt * 3) : rot + (180 + tilt - rot) * Math.min(1, dt * 5);
+        if (now - kickAt > 260 / Math.max(0.6, mult)) { kickAt = now; kick = 1 - kick; setSeaArt(diver, kick ? 'diveB' : 'diveA', DP); }
+        if (now - bubbleAt > 420) { bubbleAt = now; bubble(mx + (phase === 'chest' ? 0 : 0), my + (phase === 'chest' ? -diver.h * 0.25 : diver.h * 0.25)); }
+        var frac = depthOf(py);
+        depthHud.textContent = 'DEPTH ' + Math.round(frac * 320) + ' m';
+        if (phase === 'dive' && py >= floorY - 1 && sy >= maxScroll - 1) { phase = 'chest'; phaseAt = now; }
+        if (phase === 'chest' && Math.abs(mx - (chestX - diver.w * 0.9)) < P * 3 && pt > 1.2 && !chest.open) { chest.open = true; openChest(); }
+        if (chest.open && pt > 7.5) { phase = 'up'; phaseAt = now; if (card) card.classList.add('is-gone'); }
+      } else if (phase === 'up') {
+        // a thumbs-up kind of exit: he kicks off back up and out of sight
+        my -= vh * 0.9 * dt;
+        rot += (0 - rot) * Math.min(1, dt * 4);
+        if (now - bubbleAt > 150) { bubbleAt = now; bubble(mx, my - diver.h * 0.3); }
+        if (now - kickAt > 160) { kickAt = now; kick = 1 - kick; setSeaArt(diver, kick ? 'diveB' : 'diveA', DP); }
+        if (my < -diver.h || pt > 3) { phase = 'gone'; murk.classList.add('is-fading'); setTimeout(finish, 700); }
+      }
+      // the murk: bluer and darker the deeper he is; deep down only a pool of light round him is clear
+      var fr = depthOf(phase === 'boat' || phase === 'roll' ? surfY : py);
+      var cr = Math.round(30 - 26 * fr), cg = Math.round(130 - 118 * fr), cb = Math.round(215 - 185 * fr), al = 0.34 + 0.56 * fr;
+      var col = function (a) { return 'rgba(' + cr + ',' + cg + ',' + cb + ',' + a.toFixed(2) + ')'; };
+      murk.style.top = Math.max(0, surfY - sy) + 'px';
+      if (fr > 0.45) {
+        var R = Math.max(vw, vh) * (0.75 - 0.4 * fr);
+        murk.style.background = 'radial-gradient(circle at ' + Math.round(mx) + 'px ' + Math.round(my - Math.max(0, surfY - sy)) + 'px, ' + col(al * 0.15) + ' 0, ' + col(al * 0.35) + ' ' + Math.round(R * 0.45) + 'px, ' + col(al) + ' ' + Math.round(R) + 'px)';
+      } else {
+        murk.style.background = col(al);
+      }
+      // the sea life near the screen
+      things.forEach(function (t) { seaLife(t, now, dt); });
+      placeThing(diver, mx, my);
+      diver.pic.style.transform = 'rotate(' + rot.toFixed(1) + 'deg)';
+      if (phase !== 'gone') requestAnimationFrame(tick);
+    };
+    var near = function (t, r) { return Math.abs(t.x - mx) < r && Math.abs(t.y - sy - my) < r; };
+    var onScreen = function (t) { return t.y - sy > -vh * 0.1 && t.y - sy < vh * 1.1; };
+    var seaLife = function (t, now, dt) {
+      var o = t.o;
+      if (t.kind !== 'school' && !onScreen(t) && t.state !== 'go') return;
+      if (onScreen(t) && t.y - sy > vh * 0.05 && t.y - sy < vh * 0.95 && t.kind !== 'ledge' && t.kind !== 'weed' && t.kind !== 'chest') spotted[t.kind] = true;
+      var tt = now / 1000 + t.t0;
+      if (t.kind === 'school') {
+        if (!onScreen(t) && t.state === 'idle') return;
+        if (onScreen(t)) spotted.school = true;
+        if (t.state === 'idle') {
+          t.x += t.dir * vw * 0.05 * dt;
+          if (near(t, P * 34)) {                                      // too close: everyone scatters
+            t.state = 'scatter';
+            t.fishes.forEach(function (f) {
+              var ax = t.x + f.ox - mx, ay = t.y + f.oy - sy - my, d = Math.max(1, Math.hypot(ax, ay));
+              f.vx = ax / d * (300 + Math.random() * 200); f.vy = ay / d * (300 + Math.random() * 200);
+              f.o.pic.classList.toggle('is-left', f.vx < 0);
+            });
+          }
+        }
+        t.fishes.forEach(function (f) {
+          if (t.state === 'scatter') { f.ox += f.vx * dt; f.oy += f.vy * dt; f.vx *= 0.985; f.vy *= 0.985; }
+          placeThing(f.o, t.x + f.ox + Math.sin(tt * 3 + f.ph) * P * 2, t.y + f.oy + Math.cos(tt * 2 + f.ph) * P * 1.5);
+        });
+        return;
+      }
+      if (t.kind === 'shark' || t.kind === 'dolphin' || t.kind === 'whale') {
+        if (t.state === 'wait' && t.y - sy < vh * 0.9) {               // he's coming into view: in they swim
+          t.state = 'go';
+          if (t.kind !== 'dolphin') t.dir = Math.random() < 0.5 ? -1 : 1;
+          t.x = t.dir > 0 ? -o.w : vw + o.w;
+          t.x -= t.dir * (t.lag || 0) * vw * 0.3;
+          o.pic.classList.toggle('is-left', t.dir < 0);
+          if (t.kind === 'whale') popWord('~ mmmOOOOooo ~', vw / 2, t.y - sy - o.h * 0.6);
+          if (t.kind === 'dolphin' && !t.lag) popWord('eee-eee!', vw / 2, t.y - sy - o.h);
+        }
+        if (t.state !== 'go') return;
+        var sp = t.kind === 'shark' ? 0.3 : (t.kind === 'dolphin' ? 0.55 : 0.1);
+        t.x += t.dir * vw * sp * dt;
+        var yy = t.y + (t.kind === 'dolphin' ? Math.sin(tt * 4) * P * 6 : Math.sin(tt) * P * 2);
+        placeThing(o, t.x, yy);
+        if (t.kind === 'shark' && !t.eep && near({ x: t.x, y: yy }, o.w * 0.7)) { t.eep = true; popWord('eep!', mx, my - diver.h * 0.7); }
+        if (t.kind === 'whale' && Math.random() < dt * 2) bubble(t.x + t.dir * o.w * 0.2, yy - sy - o.h * 0.4, true);
+        if (t.x < -o.w * 2 || t.x > vw + o.w * 2) { t.state = 'done'; o.style.display = 'none'; }
+        return;
+      }
+      if (t.kind === 'jelly') {
+        t.x = t.x0 + Math.sin(tt * 0.4) * P * 10;
+        t.y = t.y0 + Math.sin(tt * 0.9) * P * 6;
+        var jf = Math.floor(tt * 2) % 2 ? 'jellyB' : 'jellyA';
+        if (o.art !== jf) setSeaArt(o, jf, P);
+      } else if (t.kind === 'puffer') {
+        t.x = t.x0 + Math.sin(tt * 0.6) * P * 8;
+        t.y = t.y0 + Math.sin(tt * 1.4) * P * 3;
+        o.pic.classList.toggle('is-left', Math.cos(tt * 0.6) < 0);
+        if (t.state === 'idle' && near(t, P * 26)) {
+          t.state = 'puffed'; t.until = now + 2600;
+          setSeaArt(o, 'puffed', P);
+          popWord('puff!', t.x, t.y - sy - o.h);
+        } else if (t.state === 'puffed' && now > t.until) {
+          t.state = 'idle'; setSeaArt(o, 'puffer', P);
+        }
+      } else if (t.kind === 'clam') {
+        if (t.state === 'idle' && near(t, P * 24)) {
+          t.state = 'open';
+          spotted.clam = true;
+          if (Math.random() < 0.35) {
+            setSeaArt(o, 'clamPearl', P); pearls++;
+            popWord('a pearl!', t.x, t.y - sy - o.h);
+            playSample('chirp', 0.5);
+          } else {
+            setSeaArt(o, 'clamOpen', P);
+            for (var bb = 0; bb < 7; bb++) bubble(t.x + (Math.random() - 0.5) * o.w * 0.6, t.y - sy - o.h * 0.2, Math.random() < 0.4);
+            popWord('blub', t.x, t.y - sy - o.h);
+          }
+        }
+      } else if (t.kind === 'weed') {
+        var wf = Math.floor(tt * 1.6) % 2 ? 'weedB' : 'weedA';
+        if (o.art !== wf) setSeaArt(o, wf, P);
+      }
+      placeThing(o, t.x, t.y);
+    };
+    requestAnimationFrame(tick);
+  }
+  var scubaTyped = '';
+  window.addEventListener('keydown', function (e) {
+    if (e.key.length !== 1 || e.ctrlKey || e.metaKey || e.altKey || inputish(e.target)) return;
+    scubaTyped = (scubaTyped + e.key.toLowerCase()).slice(-5);
+    if (scubaTyped === 'scuba') { scubaTyped = ''; scuba(); }
+  });
+  // on a phone: press and hold the Swap colors button
+  (function () {
+    var btn = document.getElementById('color-swap');
+    if (!btn) return;
+    var holdTimer = null, swallow = false;
+    btn.addEventListener('pointerdown', function () {
+      clearTimeout(holdTimer);
+      holdTimer = setTimeout(function () { swallow = true; scuba(); }, 900);
+    });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (t) { btn.addEventListener(t, function () { clearTimeout(holdTimer); }); });
+    btn.addEventListener('click', function (e) { if (swallow) { swallow = false; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+    btn.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  })();
+  if (hashHas('scuba')) setTimeout(scuba, 1000);
 
   // Fun: when you switch to another tab, the tab's title tries to get you back.
   var homeTitle = document.title;
