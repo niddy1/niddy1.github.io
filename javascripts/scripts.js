@@ -7822,6 +7822,41 @@
   };
   var MOVIE_PAL = { k: '#141820', K: '#0b0d12', d: '#c0b19a', m: '#816d52', c: '#422907', D: '#553f1f', b: '#6dc7de', w: '#ffffff', W: '#d9e2ea', x: '#1d2733', X: '#33465c', v: '#19a7c9', T: '#f2a516', U: '#b77408', F: '#ffd23f', Q: '#c99a1c', p: '#e88aa8', r: '#d8263a', R: '#9c1626', o: '#c8925a', O: '#9a6a3a', q: '#e2b27a', n: '#6e4421', g: '#8a96a8', G: '#5d6878', h: '#dfe6ee', e: '#141820', j: '#e7a6f2', J: '#b468d1', i: '#f7d6ff', B: '#3b6fb6', N: '#28508a', l: '#a9c8ee', s: '#f07a2e', S: '#c2531b', y: '#f6c94a', Y: '#d49a1c', t: '#e9ddb0', z: '#5b8f3a', Z: '#3e6b27', a: '#7c6a5a', A: '#57493c', P: '#f7f3ee', u: '#d6a62e', E: '#8f2a1f', H: '#6b4a2b', I: '#3d2a16', M: '#e05a8a', V: '#a8365e', f: '#2c1b0e' };
   var HEIST_PAL = { k: '#141820', K: '#0b0d12', d: '#c0b19a', m: '#816d52', c: '#422907', D: '#553f1f', b: '#5cff7a', w: '#ffffff', W: '#d9e2ea', x: '#15161c', X: '#26283a', v: '#3a3c4c', T: '#26283a', U: '#15161c', F: '#26283a', Q: '#15161c', p: '#e88aa8', r: '#d8263a', R: '#9c1626', o: '#c8925a', O: '#9a6a3a', q: '#e2b27a', n: '#6e4421', g: '#8a96a8', G: '#5d6878', h: '#dfe6ee', e: '#141820', j: '#e7a6f2', J: '#b468d1', i: '#f7d6ff', B: '#3b6fb6', N: '#28508a', l: '#a9c8ee', s: '#f07a2e', S: '#c2531b', y: '#f6c94a', Y: '#d49a1c', t: '#e9ddb0', z: '#5b8f3a', Z: '#3e6b27', a: '#7c6a5a', A: '#57493c', P: '#f7f3ee', u: '#d6a62e', E: '#8f2a1f' };
+  // a seamless patch of wound yarn: scrolled down the ball's face, so it rolls toward you
+  MOVIE_ART.yarnTile = [
+    'VMVMMMVMMMMMVMMMVMVMMMMMVMMMMpVM',
+    'MVMMVMMVMMMMpVMMMMVVMMMMMVMMMMMV',
+    'VMVMMMVMVMMMMMVMMMMMVMMMpMVMMMMM',
+    'VVMVMMMpVVMMMMMVMMMMMVVMMMMVMMMM',
+    'MMVMVMMMMMVMMMMMVMMpMMVMVMMMVMMM',
+    'MMpVVVMMMMMVVMMMMVMMMMMVMMVMMVMp',
+    'MMMMVMVMMMMMVMVMMMVMMMMMVMMMVMVM',
+    'MMMMMVMVVMMMMVMMVMMVMMMMMVpMMMVV',
+    'VMMMMMVMVpVMMMVMMMVMVMMMMMVMMMMM',
+    'MVMMMMMVMVMMVMMVMMMMVVMMMMMVMMMM',
+    'VMVMpMMMVMVMMMVMVMMMMMVMMMMMVMMM',
+    'MMVVMMMMMVMVMMMMVVMMMMMVVMMMMVMM',
+    'MMMMVMMMMMVMVMMMMMVMMMMMVMVMpMVM',
+    'MMMMMVVMMMMVMVMMMMMVVMMMMVMMVMMV',
+    'VMMMMMVMVMMMVMVMMMMMVMVpMMVMMMVM',
+    'MVMMMMpVMMVMMVMVMMMMMVMMVMMVMMMM',
+    'MMVMMMMMVMMMVMVMVMpMMMVMMMVMVMMM',
+    'VpMVMMMMMVMMMMVVMVMMMMMVMMMMVVpM',
+    'MMVMVMMMMMVMMpMMVMVMMMMMVMMMMMVM',
+    'MMMMVVMMMMMVMMMMMVVVMMMMMVMMMMMV',
+    'VMMMMMVMpMMMVMMMMMVMVMMMMMVMMMMM',
+    'MVMMMMMVVMMMMVMMMMMVpVVMMMMVMMMM',
+    'MMVpMMMMVMVMMMVMMMMMVMVMVMMMVMMM',
+    'MMMVMMMMMVMMVMMVMMMMMVMVMMVMMVMM',
+    'VMMMVMMMMMVMMMVMVMMMMMVMVMMpVMVM',
+    'MMVMMVMMMMpVMMMMVVMMMMMVMVMMMMVV',
+    'VMMMVMVMMMMMVMMMMMVMMMpMVMVMMMMM',
+    'MVMMMpVVMMMMMVMMMMMVVMMMMVMVMMMM',
+    'MMVMMMMMVMMMMMVMMpMMVMVMMMVMVMMM',
+    'pMMVMMMMMVVMMMMVMMMMMVMMVMMVMVMM',
+    'MMMMVMMMMMVMVMMMVMMMMMVMMMVMVMVM',
+    'VMMMMVMMMMMVMMVMMVMMMMMVpMMMVVMV'
+  ];
   var movieCache = {};
   function movieUrl(name, pal, rows) {
     var key = name + (pal === HEIST_PAL ? '#h' : '');
@@ -7880,8 +7915,13 @@
     var made = [];
     var keep = function (n) { made.push(n); return n; };
     var cat = keep(movieSprite('runA', P, 'yarn-cat'));
-    var ball = keep(movieSprite('yarn', Math.round(P * 1.6), 'yarn-ball'));
-    var R = ball.w / 2;
+    var BP = Math.round(P * 1.6);
+    var ball = keep(movieSprite('yarn', BP, 'yarn-ball'));
+    var R = ball.w / 2, roll = 0;
+    ball.pic.classList.add('is-rolling');
+    ball.pic.style.backgroundImage = 'url(' + movieUrl('yarnTile') + ')';
+    ball.pic.style.backgroundSize = (32 * BP) + 'px ' + (32 * BP) + 'px';
+    ball.pic.style.borderWidth = Math.max(2, Math.round(BP / 1.5)) + 'px';
     var catcher = keep(document.createElement('div'));                // takes the taps, so they don't click the site
     catcher.className = 'yarn-catcher';
     document.body.appendChild(catcher);
@@ -7987,10 +8027,11 @@
         if (pt > 2.2 && !cat.carded) { cat.carded = true; keep(movieCard('FLATTENED!', 'mash faster next time', tapsTotal + ' taps')); html.classList.remove('sea-ride', 'yarn-rumble'); }
         if (pt > 5.5) { finish(); return; }
       }
-      ang += (phase === 'slam' ? 0 : base * 1.1 * dt / R) * 57.3;
+      // the yarn rolls toward you: its strands scroll down the face (in whole pixels), and it bobs
+      if (phase !== 'slam') roll += base * 1.1 * dt * 0.8;
+      ball.pic.style.backgroundPosition = (Math.round(Math.sin(t * 2) * 2) * BP) + 'px ' + (Math.round(roll / BP) * BP) + 'px';
       moveSprite(cat, mx, my - sy - cat.h / 2);
-      moveSprite(ball, mx, by - sy);
-      ball.pic.style.transform = 'rotate(' + Math.round(ang) + 'deg)';
+      moveSprite(ball, mx, by - sy + (phase === 'slam' ? 0 : Math.abs(Math.sin(t * 9)) * -BP));
       requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
@@ -8081,11 +8122,23 @@
       if (b.k === 'blink') return [[0, y, vw, y]];
       return [[0, y, gx - gapW / 2, y], [gx + gapW / 2, y, vw, y]];
     };
-    var hits = function (s) {                                         // does this segment touch his hit box?
-      var n = Math.ceil(Math.hypot(s[2] - s[0], s[3] - s[1]) / 4);
+    // does this beam touch him? Checked against his actual pixels (head down, so the art is read
+    // upside down and back to front), not a box: the old box missed his arms and tail and caught
+    // empty air beside his ears.
+    var artRows = SEA_ART.diveA, artW = artRows[0].length, artH = artRows.length;
+    var solidAt = function (px, py) {
+      var col = Math.floor((px - (mx - cat.w / 2)) / HP), row = Math.floor((py - (my - cat.h / 2)) / HP);
+      if (col < 0 || row < 0 || col >= artW || row >= artH) return false;
+      return artRows[artH - 1 - row].charAt(artW - 1 - col) !== '.';
+    };
+    var hits = function (s) {
+      var x0 = mx - cat.w / 2 - 2, x1 = mx + cat.w / 2 + 2, y0 = my - cat.h / 2 - 2, y1 = my + cat.h / 2 + 2;
+      if (Math.max(s[0], s[2]) < x0 || Math.min(s[0], s[2]) > x1 || Math.max(s[1], s[3]) < y0 || Math.min(s[1], s[3]) > y1) return false;
+      var n = Math.ceil(Math.hypot(s[2] - s[0], s[3] - s[1]) / 1.5);
       for (var j = 0; j <= n; j++) {
         var px = s[0] + (s[2] - s[0]) * j / n, py = s[1] + (s[3] - s[1]) * j / n;
-        if (Math.abs(px - mx) < cw / 2 && Math.abs(py - my) < ch / 2) return true;
+        if (px < x0 || px > x1 || py < y0 || py > y1) continue;
+        if (solidAt(px, py - 1) || solidAt(px, py) || solidAt(px, py + 1)) return true;   // the beam is 3px thick
       }
       return false;
     };
@@ -8228,11 +8281,12 @@
     var seq = [], order = ['tl', 'tr', 'br', 'bl'];
     document.addEventListener('touchstart', function (e) {
       if (e.touches.length !== 1) return;
-      var x = e.touches[0].clientX, y = e.touches[0].clientY, W = window.innerWidth, H = window.innerHeight, m = 80;
+      // generous corners: on phones the browser's own bars cover the very edges
+      var x = e.touches[0].clientX, y = e.touches[0].clientY, W = window.innerWidth, H = window.innerHeight, m = Math.min(140, W * 0.28);
       var c = (y < m ? 't' : y > H - m ? 'b' : '') + (x < m ? 'l' : x > W - m ? 'r' : '');
       var now = performance.now();
       if (c.length !== 2) return;
-      if (seq.length && now - seq[seq.length - 1].t > 2500) seq = [];
+      if (seq.length && now - seq[seq.length - 1].t > 4000) seq = [];
       if (c !== order[seq.length]) seq = c === 'tl' ? [] : seq.slice(0, 0);
       if (c === order[seq.length]) seq.push({ c: c, t: now });
       if (seq.length === 4) { seq = []; heist(); }

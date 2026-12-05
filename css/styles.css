@@ -1750,3 +1750,11 @@ html.yarn-slam #loop { animation: yarn-rumble 70ms steps(2, end) 6; }
 .heist-cat .movie-pic { filter: drop-shadow(0 0 1px #cfe3ff) drop-shadow(0 0 4px rgba(170, 210, 255, 0.7)); }
 .sea-necklace .sea-pic { animation: sea-shine 1.6s ease-in-out infinite; }
 @keyframes sea-shine { 50% { filter: brightness(1.25) drop-shadow(0 0 5px #8fe7ff); } }
+/* the yarn ball: a circle of scrolling yarn, outlined, with pixel-flat shading for roundness */
+.yarn-ball .movie-pic.is-rolling {
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 4px solid #1b130c;
+  background-repeat: repeat;
+  box-shadow: inset -14px -16px 0 rgba(60, 0, 25, 0.28), inset 10px 9px 0 rgba(255, 255, 255, 0.18);
+}
