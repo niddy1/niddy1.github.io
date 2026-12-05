@@ -2706,7 +2706,7 @@
     while (mashTimes.length && now - mashTimes[0] > 1200) { mashTimes.shift(); mashKeys.shift(); }
     var distinct = {};
     mashKeys.forEach(function (k) { distinct[k] = true; });
-    if (mashTimes.length >= 10 && Object.keys(distinct).length >= 4) {
+    if (mashTimes.length >= 10 && Object.keys(distinct).length >= 5) {
       mashTimes = []; mashKeys = [];
       keyboardCat();
     }
@@ -4195,7 +4195,12 @@
     var wheelRow = (32.7 + pad) * P;                         // his wheel line, from the top of the sprite
     var html = document.documentElement;
     var y0 = window.pageYOffset;                             // the page stays at this height for the ride
-    var worldW = Math.round(vw * 6);
+    // a faster "vroooom" means a longer jump: the course stretches to fit, so the landing (and the
+    // judges just past it) always ends up in view as the screen scrolls along with him
+    var boost = Math.min(2, opts.boost || 1);
+    var jumpLen = vw * 0.55 * boost;
+    var landX = vw * 4.8 + jumpLen;
+    var worldW = Math.round(Math.max(vw * 6, landX + vw * 0.65));
     // everything on the course lives in one screen-sized layer; .moto-cam inside it slides with the camera
     var world = document.createElement('div');
     world.className = 'moto-world';
@@ -4314,7 +4319,7 @@
     var cheerAll = function (ms) { fans.forEach(function (f, i) { setTimeout(function () { cheerUp(f, ms); }, i * 40); }); };
     [1.12, 1.27, 1.74, 1.88, 2.8, 2.94, 3.08, 3.5, 3.64, 3.8].forEach(function (f, i) { fanAt(vw * f, (i * 3 + 1) % 4); });
     // the judges' table, near the end where he lands
-    var jx = vw * 5.4, jStep = Math.max(FAN_ART.cheer[0].length * P * 1.25, vw * 0.13);
+    var jx = landX + vw * 0.05, jStep = Math.max(FAN_ART.cheer[0].length * P * 1.25, vw * 0.13);
     for (var j = 0; j < 3; j++) fanAt(jx + j * jStep, [0, 3, 1][j], true);
     var sign = document.createElement('div');               // the judges' table: they sit behind it
     sign.className = 'moto-sign';
@@ -4500,7 +4505,7 @@
           vy = -(normal * Math.sin(a) * 1.25 + 520);
           var drop = groundY - my;                               // he lands lower than he took off
           var airT = (-vy + Math.sqrt(vy * vy + 2 * 1500 * drop)) / 1500;
-          vx = (vw * 0.55) / airT;
+          vx = jumpLen / airT;
           arcAng = ang;
           if (queued) { queued = 0; flipT = 0; }
           popWord('wheee!', screenX(), my - h - 10);
